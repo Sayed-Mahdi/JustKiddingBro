@@ -108,7 +108,8 @@ function WorldView() {
   const inspired = data?.inspired ?? [];
   const highlight = selected && countrySummary(selected,data?.regions ?? [],inspired,t,language);
   const places = [...new Set([...(data?.regions ?? []),...inspired].map(row => row.country))];
-  const totals = [[data?.countries,"Countries & regions joined"],[data?.members,"Total members"],[data?.jokes,"Jokes shared"],[data?.reactions,"Reactions worldwide"]] as const;
+  const totals = [[data?.countries,"Countries & regions joined"],[data?.members,"Total members"],[data?.jokes,"Jokes shared"],[data?.reactions,"Reactions worldwide"],
+    ...(inspired.length ? [[inspired.length,"Countries inspiring our stories"] as const] : [])] as const;
   return <>
     <div className="world-hero">
       <strong className="world-lede">{t("The world is laughing.")}</strong>
@@ -123,7 +124,7 @@ function WorldView() {
       {totals.map(([count,label]) => <div key={label}><dt>{t(label)}</dt><dd>{count?.toLocaleString(language) ?? "–"}</dd></div>)}
     </dl>}
     {!!data?.originals && <p className="world-note">{t("Jokes shared includes {count} JustKiddingBro originals.").replace("{count}",data.originals.toLocaleString(language))}{" "}
-      {t("Round flags show the countries that inspired them: {count}.").replace("{count}",inspired.length.toLocaleString(language))}</p>}
+      {t("Round flags and dotted arrows show the countries that inspired them.")}</p>}
   </>;
 }
 

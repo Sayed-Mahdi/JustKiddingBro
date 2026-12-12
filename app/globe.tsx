@@ -122,6 +122,7 @@ export default function Globe({ regions, inspired = none, selected, onSelect }: 
     let activeCountries = new Set<string>();
     let storyCountries = new Set<string>();
     let connections: Connection[] = [];
+    let storyConnections: Connection[] = [];
     const arcs = new Map<string,Vector[]>();
     // Only runs while the globe moves, so pausing holds every arrow where it is.
     let clock = 0;
@@ -240,14 +241,18 @@ export default function Globe({ regions, inspired = none, selected, onSelect }: 
       if (surface) context.drawImage(surface.draw(pixels,{ longitude:lon,latitude:lat,zoom:zoomScale,selected:selectedCode,active:activeCountries }),0,0,width,width);
 
       const shown = [...activeCountries].filter(code => data.centers[code]);
+      const stored = [...storyCountries].filter(code => data.centers[code] && !activeCountries.has(code));
       const spot = (code: string) => vector(code === islandCode ? islandCenter : data.centers[code]);
       const at = (code: string) => project(spot(code));
       connections = advance(connections,clock,shown,islandCode,code => at(code).depth);
+      storyConnections = advance(storyConnections,clock,stored,islandCode,code => at(code).depth);
       const size = Math.max(.85,Math.min(1.25,width/340));
       const yellow = "#ffd94a", outline = "rgba(23,23,23,.5)";
       context.lineCap = context.lineJoin = "round";
       drawIsland(context,project,{ width,size,zoom:level,clock:media.matches ? 0 : clock,mascot:flagImage(islandCode) });
-      for (const connection of connections) {
+      // Solid arrows come from visitors. Dotted ones come from countries that inspired a story of ours.
+      for (const connection of [...storyConnections,...connections]) {
+        const dotted = storyConnections.includes(connection);
         const name = connection.from+connection.to;
         if (!arcs.has(name)) arcs.set(name,arc(spot(connection.from),spot(connection.to)));
         const line = arcs.get(name)!;
@@ -268,8 +273,10 @@ export default function Globe({ regions, inspired = none, selected, onSelect }: 
             flat.forEach((point,index) => { if (seen(point)) { if (index && seen(flat[index-1])) context.lineTo(point.x,point.y); else context.moveTo(point.x,point.y); } });
             context.stroke();
           };
-          context.strokeStyle = outline; context.lineWidth = 2.5*size; route();
-          context.strokeStyle = yellow; context.lineWidth = 1.35*size; route();
+          if (dotted) context.setLineDash([.1,5*size]);
+          context.strokeStyle = outline; context.lineWidth = (dotted ? 3.2 : 2.5)*size; route();
+          context.strokeStyle = yellow; context.lineWidth = (dotted ? 2.2 : 1.35)*size; route();
+          context.setLineDash([]);
           const tip = flat.at(-1)!, before = flat.at(-3) ?? flat[0];
           if (seen(tip) && now.reach>.03) {
             context.save();
@@ -292,8 +299,8 @@ export default function Globe({ regions, inspired = none, selected, onSelect }: 
         context.globalAlpha = 1;
       }
 
-      const ends = new Set(connections.flatMap(item => [item.from,item.to]));
-      const pins = [...new Set([...shown,...[...storyCountries].filter(code => data.centers[code]),...(selectedCode && data.centers[selectedCode] ? [selectedCode] : [])])]
+      const ends = new Set([...connections,...storyConnections].flatMap(item => [item.from,item.to]));
+      const pins = [...new Set([...shown,...stored,...(selectedCode && data.centers[selectedCode] ? [selectedCode] : [])])]
         .map(code => ({ code,...at(code) })).filter(pin => pin.depth>.12).sort((one,two) => one.y-two.y);
       const placed: typeof pins = [];
       for (const pin of [...pins].sort((one,two) => Number(two.code === selectedCode)-Number(one.code === selectedCode) || Number(activeCountries.has(two.code))-Number(activeCountries.has(one.code)) || Number(ends.has(two.code))-Number(ends.has(one.code)))) {

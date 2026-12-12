@@ -324,5 +324,6 @@
   "Inspired by {country}": "Terinspirasi dari {country}",
   "Enter 1–3500 characters.": "Enter 1–3500 characters.",
   "Jokes shared includes {count} JustKiddingBro originals.": "Lelucon yang dibagikan termasuk {count} karya asli JustKiddingBro.",
-  "Round flags show the countries that inspired them: {count}.": "Bendera bulat menunjukkan negara yang menginspirasinya: {count}."
+  "Countries inspiring our stories": "Negara yang menginspirasi cerita kami",
+  "Round flags and dotted arrows show the countries that inspired them.": "Bendera bulat dan panah titik-titik menunjukkan negara yang menginspirasinya."
 }

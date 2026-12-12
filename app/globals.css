@@ -448,6 +448,7 @@ html[data-loading-language] body { visibility: hidden; }
 .globe-countries button:not(:focus-visible) { clip-path: inset(50%); width: 1px; height: 1px; padding: 0; overflow: hidden; white-space: nowrap; }
 .world-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0 0; }
 .world-metrics div { display: flex; flex-direction: column-reverse; justify-content: flex-end; border: 1px solid var(--line); border-radius: 6px; padding: 6px 11px 7px; }
+.world-metrics div:nth-child(5) { grid-column: 1 / -1; }
 .world-metrics dt { color: var(--muted); font-size: 12px; line-height: 1.25; }
 .world-metrics dd { margin: 0; font: 400 25px/1.1 var(--serif); overflow-wrap: anywhere; }
 
