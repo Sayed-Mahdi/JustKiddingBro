@@ -14,7 +14,7 @@ const queue = "SELECT r.post,r.reason,COUNT(*) reports,p.hidden FROM reports r J
 // The id was checked above, so it is safe to place in the statement.
 const change = [`UPDATE posts SET hidden=${command === "hide" ? 1 : 0} WHERE id='${id}' AND body<>'' RETURNING id,hidden`,"DELETE FROM page_cache"];
 if (remote) {
-  const result = spawnSync("npx",["wrangler","d1","execute","justkiddingbro","--remote","--command",command === "queue" ? queue : change.join(";")],{ stdio:"inherit" });
+  const result = spawnSync("node",["scripts/wrangler.mjs","d1","execute","justkiddingbro","--remote","--command",command === "queue" ? queue : change.join(";")],{ stdio:"inherit" });
   process.exitCode = result.status ?? 1;
 } else {
   const database = new DatabaseSync(resolve(process.env.NOBIO_LOCAL_DB ?? ".nobio/d1.sqlite"));

@@ -20,5 +20,5 @@
   "triggers": { "crons": ["17 3 * * *"] },
   "observability": { "enabled": true },
   // Secrets (APP_SECRET, TURNSTILE_SECRET_KEY, STAFF_KEY, STAFF_TOTP_SECRET) are set with `wrangler secret put`. See docs/CLOUDFLARE_SETUP.md.
-  "vars": { "NOBIO_PUBLIC_URL": "https://justkiddingbro.com", "TURNSTILE_SITE_KEY": "" }
+  "vars": { "NOBIO_PUBLIC_URL": "https://justkiddingbro.com", "TURNSTILE_SITE_KEY": "0x4AAAAAAGr7dPhrparAP7nS" }
 }

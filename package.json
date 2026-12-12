@@ -16,12 +16,12 @@
     "verify:translation": "node --env-file-if-exists=.env.development.local --env-file-if-exists=.env.local --experimental-transform-types scripts/verify-translation.mjs",
     "test:worker": "next build && NOBIO_TEST_TARGET=worker playwright test",
     "preview": "next build && wrangler dev",
-    "deploy": "npm run release:check && next build && wrangler deploy",
+    "deploy": "npm run release:check && next build && node scripts/wrangler.mjs deploy --strict --secrets-file=\"$HOME/.config/justkiddingbro/production-secrets.json\"",
     "db:local": "wrangler d1 migrations apply justkiddingbro --local",
-    "db:remote": "wrangler d1 migrations apply justkiddingbro --remote",
+    "db:remote": "node scripts/wrangler.mjs d1 migrations apply justkiddingbro --remote",
     "data:import": "node --experimental-transform-types --no-warnings scripts/import-development-data.mjs",
     "release:check": "node --experimental-transform-types --no-warnings scripts/release-check.mjs",
-    "secrets:setup": "node scripts/setup-secrets.mjs"
+    "secrets:setup": "node --experimental-transform-types --no-warnings scripts/setup-secrets.mjs"
   },
   "dependencies": {
     "franc-min": "6.2.0",

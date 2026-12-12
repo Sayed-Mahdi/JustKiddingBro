@@ -6,13 +6,10 @@ Built for free Cloudflare plans. Setup and release steps: [CLOUDFLARE_SETUP.md](
 
 | Blocker | Who |
 | --- | --- |
-| API token lacks D1 and Turnstile permissions (last checked: 401 and 403) | Sayed |
-| Turnstile widget and site key | Sayed |
 | Operator name, contact, minimum age, governing law and date in `lib/legal.ts` | Sayed |
-| Production secrets (`npm run secrets:setup`) | Sayed, in a private terminal |
-| Remote migration, first deploy, then smoke test on the real domain | After approval |
+| Approval for the remote migration and first deploy, then a smoke test on the real domain | Sayed |
 
-`npm run release:check` fails until the first three settings exist.
+Ready: Wrangler OAuth, empty production D1 with one pending migration, Turnstile widget, production secrets, domain in the same account with no conflicting records.
 
 ## Only provable after the first deploy
 

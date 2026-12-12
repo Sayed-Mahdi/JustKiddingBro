@@ -18,6 +18,7 @@
 - `npm run dev` uses the same API and migrations over SQLite in `.nobio/d1.sqlite`. The pre-D1 store `.nobio/development.sqlite` is a backup. Do not delete it.
 - Tests: `npm run test:unit` (API, security, translation allowance, locales), `npm test` (browser, dev server), `npm run test:worker` (same browser tests against the release build in the Workers runtime with local D1). Run the last one before a release: it caught `redirect: "error"`, which Workers rejects.
 - Wrangler reads `.env.local` by itself. Keep test servers isolated from it, or tests will spend the real Workers AI allowance.
+- Run production Wrangler commands through `node scripts/wrangler.mjs`, which uses the OAuth login. The translation token in `.env.local` otherwise overrides it. Production secrets live in `~/.config/justkiddingbro/`, never in the repository.
 - Country sharing is opt-in and off by default, through the composer switch. Keep it off by default unless a lawful basis is documented.
 - The globe shows live connections only when two or more countries qualify. Otherwise it is labeled decorative.
 - Blockers and post-launch work: `docs/LAUNCH_READINESS.md`. Public deployment needs Sayed's explicit approval.
