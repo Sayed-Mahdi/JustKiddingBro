@@ -64,9 +64,7 @@ export function CountryFlag({ code }: { code: string }) {
 }
 
 export function countryStats(region: RegionActivity | undefined, t: (message:string)=>string, language: string) {
-  if (!region) return t("Not enough activity yet");
-  const guests = ([[region.active,"active"],[region.joins,"joined in 24h"]] as const).flatMap(([count,label]) => count === null ? [] : [count.toLocaleString(language)+"+ "+t(label)]);
-  return [t("Jokes")+": "+region.jokes.toLocaleString(language),...guests].join(" · ");
+  return t("Jokes")+": "+(region?.jokes ?? 0).toLocaleString(language);
 }
 
 const flagImages = new Map<string,HTMLImageElement>();
@@ -338,13 +336,12 @@ export default function Globe({ regions, selected, onSelect }: {
 
   return <div className="geographic-globe">
     {!ready && <Image src="/world/globe-textured-static.png" width={440} height={440} alt="Static simplified view of Earth" />}
-    <canvas ref={canvas} hidden={!ready} tabIndex={ready ? 0 : -1} aria-label={t("Interactive Earth. Drag or use arrow keys to rotate. Select a country on the map or use the activity table.")} />
+    <canvas ref={canvas} hidden={!ready} tabIndex={ready ? 0 : -1} aria-label={t("Interactive Earth. Drag or use arrow keys to rotate. Select a country on the map.")} />
     {ready && <button type="button" className="globe-motion" aria-pressed={paused} onClick={() => setPaused(!paused)}>{t(paused ? "Resume motion" : "Pause motion")}</button>}
     {ready && <div className="globe-zoom" aria-label={t("Globe zoom")}>
       <button type="button" onClick={() => setZoom(level => level-1)} disabled={zoom === 0} aria-label={t("Zoom out")}>−</button>
       <button type="button" onClick={() => setZoom(level => level+1)} disabled={zoom === zoomLevels.length-1} aria-label={t("Zoom in")}>+</button>
     </div>}
-    {ready && <p className="globe-legend">{t(regions.length ? "Flags show where shared jokes come from. Arrows carry them to JustKiddingBro Island, which is fictional." : "JustKiddingBro Island is fictional.")}</p>}
     {hover && <div className="flag-preview" role="tooltip">
       <strong>{countryName(hover,language)}</strong>
       <span>{countryStats(country,t,language)}</span>

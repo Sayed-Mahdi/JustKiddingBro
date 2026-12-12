@@ -83,10 +83,9 @@ export function LanguageSettings({ prefs, save }: { prefs: Preferences; save: (v
   </Panel>;
 }
 
-function WorldView({ hosted }: { hosted: boolean }) {
+function WorldView() {
   const t = useText();
   const { language } = useInterface();
-  const metric = (value: number | null) => value === null ? t("Not enough activity yet") : value.toLocaleString(language) + "+";
   const [data,setData] = useState<WorldActivity>();
   const [failed,setFailed] = useState(false);
   const [selected,setSelected] = useState<string>();
@@ -107,39 +106,27 @@ function WorldView({ hosted }: { hosted: boolean }) {
     return () => { controller.abort(); clearInterval(timer); document.removeEventListener("visibilitychange",refresh); };
   },[]);
   const highlight = data?.regions.find(row => row.country === selected);
+  const totals = [[data?.countries,"Countries & regions joined"],[data?.members,"Total members"],[data?.jokes,"Jokes shared"],[data?.reactions,"Reactions worldwide"]] as const;
   return <>
     <div className="world-hero">
-      <div className="world-lede">
-        <strong>{t("The world is laughing.")}</strong>
-        <p>{t(hosted ? "Privacy-filtered community activity" : "Local development activity")}</p>
-
-      </div>
+      <strong className="world-lede">{t("The world is laughing.")}</strong>
       <Globe regions={data?.regions ?? []} selected={selected} onSelect={setSelected} />
+      {selected ? <p className="globe-caption" role="status">
+        <CountryFlag code={selected} /><span><strong>{countryName(selected,language)}</strong> · {countryStats(highlight,t,language)}</span>
+      </p> : <p className="globe-caption">{t("JustKiddingBro Island is fictional.")}</p>}
+      {/* The keyboard's way to choose a country. Each button shows once focused. */}
+      <div className="globe-countries">{data?.regions.map(row => <button key={row.country} type="button" aria-pressed={selected === row.country} onClick={() => setSelected(row.country)}>{countryName(row.country,language)}</button>)}</div>
     </div>
-    {selected && <p className="country-selection" role="status">
-      <CountryFlag code={selected} /><span><strong>{countryName(selected,language)}</strong> · {countryStats(highlight,t,language)}</span>
-    </p>}
-    {failed ? <p className="world-note" role="status">{t("Activity is temporarily unavailable.")}</p> : !data ? <p className="world-note" role="status">{t("Loading activity…")}</p> : <>
-      <div className="world-metrics">
-        <div><strong className={data.active === null ? "world-metric-empty" : undefined}>{metric(data.active)}</strong><span>{t("Active guests")}</span></div>
-        <div><strong>{data.activeCountries.toLocaleString(language)}</strong><span>{t("Reported active countries")}</span></div>
-        <div><strong className={data.jokes == null ? "world-metric-empty" : undefined}>{metric(data.jokes ?? null)}</strong><span>{t("Jokes published · 24h")}</span></div>
-        <div><strong className={data.laughs == null ? "world-metric-empty" : undefined}>{metric(data.laughs ?? null)}</strong><span>{t("Eligible laughs · 24h")}</span></div>
-      </div>
-      <p className="world-note">{t("Guest counts cover the last 30 minutes, rounded down in fives.")}</p>
-      {data.regions.length ? <div className="world-table"><table>
-        <caption>{t("Activity by country")}</caption>
-        <thead><tr><th scope="col">{t("Country")}</th><th scope="col">{t("Jokes")}</th><th scope="col">{t("Active")}</th><th scope="col">{t("Joined · 24h")}</th></tr></thead>
-        <tbody>{data.regions.map(row => <tr key={row.country}><th scope="row"><button className="plain" aria-pressed={selected === row.country} onClick={() => setSelected(row.country)}>{countryName(row.country,language)}</button></th><td>{row.jokes.toLocaleString(language)}</td>{[row.active,row.joins].map((count,index) => <td key={index}>{count === null ? "—" : metric(count)}</td>)}</tr>)}</tbody>
-      </table></div> : <p className="world-note">{t("No country has enough activity to display yet.")}</p>}
-    </>}
+    {failed && !data ? <p className="world-note" role="status">{t("Activity is temporarily unavailable.")}</p> : <dl className="world-metrics" aria-busy={!data}>
+      {totals.map(([count,label]) => <div key={label}><dt>{t(label)}</dt><dd>{count?.toLocaleString(language) ?? "–"}</dd></div>)}
+    </dl>}
   </>;
 }
 
-export function WorldControl({ hosted }: { hosted: boolean }) {
+export function WorldControl() {
   const t = useText();
   return <Panel label={t("World activity")} icon={<Image src="/world/globe-static.png" width={22} height={22} alt="" className="globe-thumbnail" />}>
-    {() => <WorldView hosted={hosted} />}
+    {() => <WorldView />}
   </Panel>;
 }
 

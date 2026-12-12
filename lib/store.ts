@@ -4,7 +4,7 @@ import { eligibleReactionSql, isReaction, pulseWindows, type Reaction } from "./
 import { db, RequestError, sql, type Row, type Statement } from "./database";
 import type { Activity, Comment, CountryPrivacy, Post, Snapshot } from "./model";
 import { withTranslations } from "./translation-store";
-import { day, isCountry, isLanguage, presenceBucket, presenceThreshold, publishedCount, type WorldActivity } from "./world";
+import { day, isCountry, isLanguage, presenceBucket, type WorldActivity } from "./world";
 
 const secretPattern = /^[a-f0-9]{64}$/;
 const newSecret = () => randomBytes(32).toString("hex");
@@ -353,31 +353,20 @@ export async function heartbeat(owner: string, detectedCountry: string | null, n
 }
 
 type Sized = { size: number; activity: WorldActivity };
-// Counting reads every joke and reply, so the copy is kept longer as the site grows. That holds daily database reads steady.
+// Counting reads every joke and member, so the copy is kept longer as the site grows. That holds daily database reads steady.
 const worldLifetime = ({ size }: Sized) => Math.max(60,Math.min(3600,size/15));
 
-export const worldActivity = async () => (await cached("world",worldLifetime,async (): Promise<Sized> => {
-  const asOf = Math.floor(Date.now()/presenceBucket)*presenceBucket;
-  const current = asOf-30*60*1000;
-  const dayStart = asOf-day;
-  const [active,shared,presence,jokes,laughs,size] = (await db().batch<Row>([
-    sql("SELECT COUNT(DISTINCT owner) n FROM presence_buckets WHERE bucket>=? AND bucket<?",current,asOf),
+export const worldActivity = async () => (await cached("world-totals",worldLifetime,async (): Promise<Sized> => {
+  const [shared,totals,members,size] = (await db().batch<Row>([
     sql("SELECT country,COUNT(*) jokes FROM posts WHERE hidden=0 AND country IS NOT NULL GROUP BY country"),
-    sql(`SELECT country,SUM(active) active,SUM(joins) joins FROM (
-        SELECT p.country,COUNT(DISTINCT p.owner) active,0 joins FROM presence_buckets b JOIN presence p USING(owner)
-          WHERE p.country IS NOT NULL AND b.bucket>=?1 AND b.bucket<?2 GROUP BY p.country
-        UNION ALL SELECT country,0,COUNT(*) FROM presence WHERE country IS NOT NULL AND joined>=?3 AND joined<?2 GROUP BY country
-      ) GROUP BY country`,current,asOf,dayStart),
-    sql("SELECT COUNT(*) n,COUNT(DISTINCT owner) contributors FROM posts WHERE hidden=0 AND created>=? AND created<?",dayStart,asOf),
-    sql(`SELECT COUNT(*) n,COUNT(DISTINCT owner) contributors FROM likes WHERE active=1 AND first>=? AND first<? AND kind IN (${eligibleReactionSql})`,dayStart,asOf),
-    sql("SELECT (SELECT COALESCE(MAX(rowid),0) FROM posts)+(SELECT COALESCE(MAX(rowid),0) FROM comments) n"),
+    sql("SELECT COUNT(*) jokes,COALESCE(SUM(reactions),0) reactions FROM posts WHERE hidden=0"),
+    // Restoring an account ends its first session and leaves a token. Deleting one leaves neither.
+    sql("SELECT COUNT(*) n FROM sessions WHERE expires>0 OR id IN (SELECT owner FROM guest_tokens)"),
+    sql("SELECT (SELECT COALESCE(MAX(rowid),0) FROM posts)+(SELECT COUNT(*) FROM sessions) n"),
   ])).map(result => result.results);
-  const here = new Map(presence.map(row => [row.country,row]));
-  const regions = shared.map(row => ({ country:String(row.country),jokes:Number(row.jokes),
-    active:publishedCount(Number(here.get(row.country)?.active ?? 0)),joins:publishedCount(Number(here.get(row.country)?.joins ?? 0)) }))
+  const regions = shared.map(row => ({ country:String(row.country),jokes:Number(row.jokes) }))
     .sort((a,b) => b.jokes-a.jokes || a.country.localeCompare(b.country));
-  const total = (row: Row) => Number(row.contributors)>=presenceThreshold ? publishedCount(Number(row.n)) : null;
-  return { size:Number(size[0].n),activity:{ asOf,active:publishedCount(Number(active[0].n)),activeCountries:regions.length,jokes:total(jokes[0]),laughs:total(laughs[0]),regions } };
+  return { size:Number(size[0].n),activity:{ countries:regions.length,members:Number(members[0].n),jokes:Number(totals[0].jokes),reactions:Number(totals[0].reactions),regions } };
 })).activity;
 
 /* Recovery */

@@ -10,7 +10,7 @@ JustKiddingBro Island is a fictional island in the open Pacific (8°N, 135°W) w
 
 The dialog refreshes every 30 seconds while visible. The server recounts at most once a minute, and less often as the site grows, to stay within free database reads. Removing a label or hiding a joke clears the count at once.
 
-Active guests and joins still come from the separate aggregate setting. They cover 30 minutes and 24 hours, need five guests, and are rounded down in fives.
+The dialog fits one laptop screen: the globe on top and four exact, all-time totals below in a 2×2 grid. Countries & regions joined counts countries with a visible joke that shows one, so it always matches the flags. Total members counts guest accounts, created on a first post, reply or reaction, without deleted ones. Jokes shared counts visible jokes. Reactions worldwide counts current reactions on them. The separate aggregate setting and guest presence are still recorded but no longer shown.
 
 Country choices are self-reported. No service resolves IPs, coordinates, device locale or time zones into a location. The browser stores the preference locally. Enabling aggregate country activity sends the country to the presence endpoint during visible sessions. Switching it off clears the stored presence country when the server receives the update. Posting country is independent and off per post. Authors can later remove the country from their own post. Public pages must avoid adding any other cross-post identifier. External copies of public content and country labels may persist.
 

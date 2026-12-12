@@ -281,7 +281,7 @@ export default function NoBio({ focus, hosted = false, fixtures = false }: { foc
       <div className="mast-inner">
         <Link className="wordmark" href="/" aria-label={t("{brand} home").replace("{brand}",brand.name)}><Mascot mood="laughing" size={36} /><span>{brand.name}</span></Link>
         <nav aria-label={t("Main menu")}>{navigation.map(item => <button key={t(item.label)} aria-current={view === item.label ? "page" : undefined} onClick={() => navigate(item.label)}><Icon name={item.icon} /><span>{t(item.label)}</span></button>)}</nav>
-        <div className="mast-controls"><LanguageSettings prefs={prefs} save={savePreferences} /><WorldControl hosted={hosted} /><button className="theme" suppressHydrationWarning aria-label={t("Toggle color mode")} onClick={() => setDark(!dark)}><Icon name="moon" /></button></div>
+        <div className="mast-controls"><LanguageSettings prefs={prefs} save={savePreferences} /><WorldControl /><button className="theme" suppressHydrationWarning aria-label={t("Toggle color mode")} onClick={() => setDark(!dark)}><Icon name="moon" /></button></div>
       </div>
     </header>
     <main id="main" className="shell">

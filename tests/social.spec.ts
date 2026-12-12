@@ -186,8 +186,9 @@ test("language settings and private fallback when country detection is unavailab
   await page.goto("/");
   await page.getByRole("button", { name: "World activity" }).click();
   const world = page.getByRole("dialog", { name: "World activity" });
-  await expect(world.getByText(process.env.NOBIO_TEST_TARGET === "worker" ? "Privacy-filtered community activity" : "Local development activity")).toBeVisible();
-  await expect(world.getByText("No country has enough activity to display yet.")).toBeVisible();
+  for (const label of ["Countries & regions joined","Total members","Jokes shared","Reactions worldwide"]) await expect(world.getByText(label, { exact: true })).toBeVisible();
+  await expect(world.locator(".world-metrics > div")).toHaveCount(4);
+  await expect(world.getByRole("table")).toHaveCount(0);
   await page.keyboard.press("Escape");
   await expect(world).not.toBeVisible();
 
@@ -198,7 +199,7 @@ test("language settings and private fallback when country detection is unavailab
   await expect(page.getByRole("navigation").getByRole("button",{name:"Inicio"})).toBeVisible();
   await page.keyboard.press("Escape");
   await page.getByRole("button",{name:"Actividad mundial"}).click();
-  await expect(page.getByRole("dialog",{name:"Actividad mundial"}).getByText("Aún no hay suficiente actividad").first()).toBeVisible();
+  await expect(page.getByRole("dialog",{name:"Actividad mundial"}).getByText("Países y regiones participantes")).toBeVisible();
   await page.keyboard.press("Escape");
   await page.getByRole("button",{name:"Mi espacio"}).click();
   await page.getByRole("button",{name:"Ajustes"}).click();
@@ -261,8 +262,8 @@ function globePoint(width: number, camera: number[], position: number[], zoom = 
   };
 }
 
-test("textured country polygons are selectable with privacy-filtered activity", async ({ request, page }, info) => {
-  expect((await request.get("/api/world")).ok()).toBeTruthy();
+test("textured country polygons are selectable and the totals are real", async ({ request, page }, info) => {
+  const before = await (await request.get("/api/world")).json();
   execFileSync(process.execPath, ["-e", `
     const { DatabaseSync } = require("node:sqlite");
     const db = new DatabaseSync(process.argv[1]);
@@ -278,29 +279,31 @@ test("textured country polygons are selectable with privacy-filtered activity", 
     const post = db.prepare("INSERT INTO posts(id,owner,body,created,hidden,country,language) VALUES (?,?,?,?,?,?,'en')");
     const old = time - 40 * 86400000;
     for (const [id,owner,country,hidden] of [["de",0,"DE",0],["be",6,"BE",0],["au",11,"AU",0],["hidden",16,"NZ",1],["private",17,null,0]]) post.run("isolated-world-"+id,"isolated-presence-test-"+owner,"World fixture "+id,old,hidden,country);
+    const like = db.prepare("INSERT INTO likes(post,owner,first,active,kind) VALUES (?,?,?,?,'heart')");
+    for (const [post,owner,active] of [["de",1,1],["de",2,1],["be",1,1],["au",1,0],["hidden",1,1]]) like.run("isolated-world-"+post,"isolated-presence-test-"+owner,time,active);
+    // 16 was deleted. 17 was restored, which ends the first session and leaves a token.
+    db.prepare("UPDATE sessions SET expires=0 WHERE id IN ('isolated-presence-test-16','isolated-presence-test-17')").run();
+    db.prepare("INSERT INTO guest_tokens(token,owner,expires) VALUES ('isolated-token','isolated-presence-test-17',?)").run(window + 86400000);
     db.close();
   `, String(info.config.metadata.database)]);
   const world = await (await request.get("/api/world")).json();
-  expect(world.active).toBe(15);
-  expect(world.activeCountries).toBe(3);
-  expect(world.regions).toEqual([
-    { country: "AU", jokes: 1, active: 5, joins: 5 },
-    { country: "BE", jokes: 1, active: 5, joins: 5 },
-    { country: "DE", jokes: 1, active: 5, joins: 5 },
-  ]);
+  expect(world).toEqual({
+    countries: 3, members: before.members+17, jokes: before.jokes+4, reactions: before.reactions+3,
+    regions: ["AU","BE","DE"].map(country => ({ country, jokes: 1 })),
+  });
   expect(JSON.stringify(world)).not.toContain("isolated-presence-test");
   await page.setViewportSize({ width: 375, height: 740 });
   await page.goto("/");
   await page.getByRole("button", { name: "World activity" }).click();
   const dialog = page.getByRole("dialog", { name: "World activity" });
-  await expect(dialog.getByRole("button", { name: "Germany" })).toBeVisible();
+  await expect(dialog.locator(".world-metrics dd")).toHaveText([world.countries,world.members,world.jokes,world.reactions].map(count => count.toLocaleString("en")));
   await expect(dialog.getByRole("button", { name: "New Zealand" })).toHaveCount(0);
-  await expect(dialog.getByText("Arrows carry them to JustKiddingBro Island, which is fictional.")).toBeVisible();
+  await expect(dialog.getByText("JustKiddingBro Island is fictional.")).toBeVisible();
   await stopGlobe(dialog);
   const globe = dialog.locator("canvas");
   await expect(globe).toBeVisible();
-  await dialog.getByRole("button", { name: "Germany" }).click();
-  await expect(dialog.getByRole("status")).toContainText("Germany · Jokes: 1 · 5+ active");
+  await dialog.getByRole("button", { name: "Germany" }).press("Enter");
+  await expect(dialog.getByRole("status")).toHaveText("Germany · Jokes: 1");
   await dialog.getByRole("button", { name: "Zoom in" }).click();
   await dialog.getByRole("button", { name: "Zoom in" }).click();
   await globe.scrollIntoViewIfNeeded();
@@ -311,13 +314,13 @@ test("textured country polygons are selectable with privacy-filtered activity", 
   const hoverY = boundsBefore.y+belgium.y;
   await page.mouse.move(hoverX,hoverY);
   await expect(dialog.getByRole("tooltip")).toContainText("Belgium");
-  await expect(dialog.getByRole("tooltip")).toContainText("5+ active");
+  await expect(dialog.getByRole("tooltip")).toContainText("Jokes: 1");
 
   const tap = await page.context().newCDPSession(page);
   await tap.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x:hoverX,y:hoverY }] });
   await tap.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
   await tap.detach();
-  await expect(dialog.getByRole("status")).toContainText("Belgium · Jokes: 1 · 5+ active");
+  await expect(dialog.getByRole("status")).toHaveText("Belgium · Jokes: 1");
 
   await globe.scrollIntoViewIfNeeded();
   const render = () => globe.evaluate(canvas => (canvas as HTMLCanvasElement).toDataURL());
@@ -385,7 +388,7 @@ test("world supplies a geographic fallback when Canvas is unavailable", async ({
   await page.goto("/");
   await page.getByRole("button", { name: "World activity" }).click();
   await expect(page.getByRole("img", { name: "Static simplified view of Earth" })).toBeVisible();
-  await expect(page.getByRole("dialog").getByText("Reported active countries")).toBeVisible();
+  await expect(page.getByRole("dialog").getByText("Countries & regions joined")).toBeVisible();
 });
 
 test("the flag surface covers countries and disconnected island territories", async ({ page }) => {
@@ -409,7 +412,7 @@ test("the flag surface covers countries and disconnected island territories", as
 test("the globe lights only countries with shared jokes, sends their arrows to the island and refreshes itself", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.clock.install();
-  let activity: object = { asOf: 0, active: null, activeCountries: 0, regions: [] };
+  let activity: object = { countries: 0, members: 0, jokes: 0, reactions: 0, regions: [] };
   await page.route("**/api/world", route => route.fulfill({ json: activity }));
   await page.goto("/");
   await page.getByRole("button", { name: "World activity" }).click();
@@ -433,15 +436,29 @@ test("the globe lights only countries with shared jokes, sends their arrows to t
   await page.clock.runFor(200);
   expect(await frame()).toEqual(beforeZoom);
 
-  activity = { asOf: 0, active: null, activeCountries: 2, regions: ["IN","US"].map(country => ({ country, jokes: 1, active: null, joins: null })) };
+  activity = { countries: 2, members: 1234, jokes: 2, reactions: 5, regions: ["IN","US"].map(country => ({ country, jokes: 1 })) };
   await page.clock.runFor(31000);
-  await expect(dialog.getByRole("button", { name: "India" })).toBeVisible();
+  await expect(dialog.locator(".world-metrics dd")).toHaveText(["2","1,234","2","5"]);
   await page.clock.runFor(500);
   await expect.poll(async () => { await page.clock.runFor(50); return frame(); }).not.toBe(empty);
-  await dialog.getByRole("button", { name: "India" }).click();
+  await dialog.getByRole("button", { name: "India" }).press("Enter");
   await expect(dialog.getByRole("status")).toContainText("India · Jokes: 1");
-  await expect(dialog.getByText("Arrows carry them to JustKiddingBro Island, which is fictional.")).toBeVisible();
-  await expect(dialog.locator(".country-selection .country-flag-badge")).toBeVisible();
+  await expect(dialog.locator(".globe-caption .country-flag-badge")).toBeVisible();
+});
+
+test("world activity fits one screen without scrolling", async ({ page }) => {
+  await page.route("**/api/world", route => route.fulfill({ json: { countries: 102, members: 1234567, jokes: 234567, reactions: 9876543, regions: [{ country: "US", jokes: 4 }] } }));
+  await page.goto("/");
+  await page.getByRole("button", { name: "World activity" }).click();
+  const dialog = page.getByRole("dialog", { name: "World activity" });
+  await expect(dialog.locator("canvas")).toBeVisible();
+  await expect(dialog.getByText("1,234,567")).toBeVisible();
+  for (const [width,height] of [[1280,580],[1366,625],[1440,780],[1920,950],[390,664]]) {
+    await page.setViewportSize({ width, height });
+    await expect.poll(() => dialog.evaluate(element => element.scrollHeight-element.clientHeight)).toBe(0);
+    for (const part of [dialog.getByRole("button", { name: "Close World activity" }),dialog.locator("canvas"),...await dialog.locator(".world-metrics > div").all()]) await expect(part).toBeInViewport({ ratio: 1 });
+    expect((await dialog.locator("canvas").boundingBox())!.width).toBeGreaterThan(230);
+  }
 });
 
 test("authors can revise and remove their joke and recover or export privately", async ({ page, browser }) => {

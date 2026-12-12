@@ -17,16 +17,11 @@ export function countryName(code: string, locale = "en") {
   return new Intl.DisplayNames([locale],{ type:"region" }).of(code) ?? code;
 }
 
-// `jokes` counts visible jokes that publicly say "Someone from" the country. Presence stays rounded and hidden below the threshold.
-export type RegionActivity = { country: string; jokes: number; active: number | null; joins: number | null };
-export type WorldActivity = { asOf: number; active: number | null; activeCountries: number; jokes?: number | null; laughs?: number | null; regions: RegionActivity[] };
-export const presenceThreshold = 5;
+// `jokes` counts visible jokes that publicly say "Someone from" the country.
+export type RegionActivity = { country: string; jokes: number };
+export type WorldActivity = { countries: number; members: number; jokes: number; reactions: number; regions: RegionActivity[] };
 export const presenceBucket = 60 * 1000;
 export const day = 24 * 60 * 60 * 1000;
-export function publishedCount(count: number) {
-  return count >= presenceThreshold ? Math.floor(count / presenceThreshold) * presenceThreshold : null;
-}
-
 export function authorIdentity(value: unknown, locale = "en") {
   const country = isCountry(value) ? value : null;
   if (!country) return { country, label: "Someone somewhere" };
