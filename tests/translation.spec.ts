@@ -326,11 +326,13 @@ test("server translation appears automatically on the feed and Pulse using the s
     const card=page.locator("article");
     await expect(card.getByTitle("Translated from German")).toBeVisible();
     const translated=await card.locator(".post-body").textContent();
-    await expect(page.locator(".ranking a").filter({hasText:translated!})).toHaveCount(1);
     await expect(card.locator(".translation-actions")).toHaveText("View original");
     await expect(card.locator("select")).toHaveCount(0);
     await card.getByRole("button",{name:"View original"}).click();
     await expect(card.getByText(original,{exact:true})).toBeVisible();
+    await page.goto("/");
+    await page.getByRole("button",{name:"The Pulse"}).click();
+    await expect(page.locator(".pulse-result .post-body").filter({hasText:translated!})).toHaveCount(1);
     const cached=await request.post("/api/translate",{headers,data:{target:"en",items:[{kind:"post",id}]}});
     expect((await cached.json()).items[0]).toMatchObject({state:"done",value:translated});
   } finally {

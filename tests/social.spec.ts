@@ -111,7 +111,9 @@ test("isolated guests can converse, rank, save and report a joke", async ({ page
     await expect(jokeCard.getByRole("link", { name:"Open joke" })).toHaveAttribute("href",url!);
   }
   await reader.getByRole("button", { name: "The Pulse" }).click();
-  await expect(reader.getByRole("link", { name: joke })).toHaveAttribute("href", url!);
+  await expect(reader.locator(".pulse-result").getByText(joke)).toHaveCount(1);
+  await expect(reader.locator(".pulse-result .author-label")).toHaveCount(1);
+  await expect(reader.locator(".pulse-result .post-meta a")).toHaveAttribute("href", url!);
   await expect(reader.getByText("1 laugh", { exact: true })).toBeVisible();
   await expect(reader.locator(".pulse-result").getByRole("button",{name:"Replies"})).toBeVisible();
   await reader.getByRole("button", { name: "My Space" }).click();

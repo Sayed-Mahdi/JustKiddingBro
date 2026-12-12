@@ -149,8 +149,6 @@ textarea::placeholder { color: var(--muted); }
 .text-action:hover { text-decoration: underline; }
 .rail-foot { text-align: center; color: var(--muted); font-size: 11px; }
 .rail-foot span { padding: 0 4px; }
-.ranking li { display: grid; grid-template-columns: 24px 1fr auto; align-items: baseline; gap: 8px; padding: 10px 0; border-bottom: 1px solid var(--line); }
-.ranking a { overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .rank-number { color: var(--accent); font: italic 17px var(--serif); }
 .rank-score { color: var(--muted); font-size: 12px; }
 .post { margin-top: 13px; }
@@ -358,8 +356,6 @@ body { background-image: radial-gradient(#4537000c .7px, transparent .7px); back
 #feed-heading { margin-top: 22px; }
 
 .author-label { font-weight: 650; }
-.ranking-joke { min-width: 0; }
-.ranking-joke small { display: block; }
 .reply-country { display: flex; align-items: center; gap: 6px; font-size: 12px; margin: 6px 0; }
 .remove-country { margin-inline-start: 8px; }
 .author-label { display: inline-flex; align-items: center; gap: 5px; }
@@ -427,8 +423,7 @@ body { background-image: radial-gradient(#4537000c .7px, transparent .7px); back
 .panel-fields input[type="search"] { width: 100%; min-height: 36px; border: 1px solid var(--line); border-radius: 5px; padding: 6px; color: var(--ink); background: var(--paper); }
 .panel-fields select[size] option { padding: 4px 2px; }
 
-.rank-heading .rank-copy { flex: 1; min-width: 0; }
-.rank-copy small { display: block; font-size: inherit; }
+.rank-heading .rank-score { margin-left: auto; }
 .reply-tool { margin-inline-start: 10px; }
 .comment .warning { color: var(--error); }
 
@@ -450,3 +445,14 @@ html[data-loading-language] body { visibility: hidden; }
 .legal li { margin-block: .5em; }
 
 .composer .composer-country { display: inline-flex; align-items: center; gap: 6px; margin: 0; font: inherit; font-size: 13px; letter-spacing: normal; color: var(--muted); min-height: 32px; }
+
+/* Homepage: the challenge sits beside the composer, and the feed takes the full width below. */
+@media (min-width: 741px) {
+  .home { gap: 0 28px; }
+  .home .main-column, .home .rail { display: contents; }
+  .home .main-column > *, .home .rail-foot { grid-column: 1 / -1; }
+  .home .main-column > .plain { justify-self: start; }
+  .home .main-column > .composer { grid-column: 1; grid-row: 1; }
+  .home .challenge { grid-column: 2; grid-row: 1; align-self: stretch; }
+  .home .rail-foot { margin-top: 18px; }
+}

@@ -263,16 +263,14 @@ export default function NoBio({ focus, hosted = false, fixtures = false }: { foc
     setChallengeView(false);
     requestAnimationFrame(() => { composer.current?.focus(); composer.current?.scrollIntoView({ block: "center" }); });
   }
-  const pulsePanel = (full = false) => <section className={full ? "rail-card pulse-full" : "rail-card"} aria-label={t("Pulse rankings")}>
+  const pulsePanel = <section className="rail-card pulse-full" aria-label={t("Pulse rankings")}>
     <div className="rail-title"><Icon name="pulse" /><h2>{t("The Pulse")}</h2></div>
     <p className="muted">{t("Five spots for the jokes getting the most laughs.")}</p>
     <div className="segmented" aria-label={t("Ranking window")}>{ranges.map(item => <button key={item} aria-pressed={item === range} onClick={() => setRange(item)}>{t(labels[item])}</button>)}</div>
-    {full ? <div>{trending.map((post,index) => <div className="pulse-result" key={post.id}>
-      <div className="rank-heading"><span className="rank-number">{String(index+1).padStart(2,"0")}</span>
-        <div className="rank-copy"><small><AuthorLabel country={post.country} /></small><ContentText id={post.id} body={post.body} kind="post" language={post.language} translation={post.translation} prefs={prefs} href={"/p/"+post.id} /></div><span className="rank-score">{ranked[index].score.toLocaleString(language)} {t(ranked[index].score === 1 ? "laugh" : "laughs")}</span></div>
+    <div>{trending.map((post,index) => <div className="pulse-result" key={post.id}>
+      <div className="rank-heading"><span className="rank-number">{String(index+1).padStart(2,"0")}</span><span className="rank-score">{ranked[index].score.toLocaleString(language)} {t(ranked[index].score === 1 ? "laugh" : "laughs")}</span></div>
       {cards([post])}
-    </div>)}</div> :
-    <ol className="ranking">{ranked.map((item,index) => { const post=postById(item.id); return <li key={item.id}><span className="rank-number">{String(index+1).padStart(2,"0")}</span><div className="ranking-joke"><small><AuthorLabel country={post?.country} /></small>{post && <ContentText id={post.id} body={post.body} kind="post" language={post.language} translation={post.translation} prefs={prefs} href={"/p/"+post.id} />}</div><span className="rank-score">{item.score.toLocaleString(language)} {t(item.score === 1 ? "laugh" : "laughs")}</span></li>;})}</ol>}
+    </div>)}</div>
     {!ranked.length && <p className="rail-empty">{t(snap ? "No laughs in this window yet." : "Loading rankings…")}</p>}
   </section>;
   const challengePanel = <section id="challenge" className="rail-card challenge">
@@ -302,7 +300,7 @@ export default function NoBio({ focus, hosted = false, fixtures = false }: { foc
         <button className="plain" onClick={openRecoverySettings}>{t("Recovery settings")}</button>
         <button aria-label={t("Dismiss recovery reminder")} onClick={dismissRecoveryReminder}>×</button>
       </aside>}
-      <div className="columns">
+      <div className={view === "Feed" && !focus ? "columns home" : "columns"}>
         <section className="main-column">
           {view === "Feed" && (focus ? <>
             <Link className="back" href="/">{t("← Back to the comedy feed")}</Link>
@@ -340,7 +338,7 @@ export default function NoBio({ focus, hosted = false, fixtures = false }: { foc
               </div>}
             </div>
           </>)}
-          {view === "The Pulse" && <><h1 className="page-title">{t("The Pulse")}</h1>{pulsePanel(true)}</>}
+          {view === "The Pulse" && <><h1 className="page-title">{t("The Pulse")}</h1>{pulsePanel}</>}
           {view === "My Space" && <>
             <h1 className="page-title">{t("My Space")}</h1><p className="muted">{t("Your private history of jokes, laughs, replies and bookmarks in this browser.")}</p>
             <div className="space-tabs" aria-label={t("Activity type")}>{tabs.map(item => <button key={item} aria-pressed={item === tab} onClick={() => setTab(item)}>{t(item)}</button>)}</div>
@@ -359,7 +357,7 @@ export default function NoBio({ focus, hosted = false, fixtures = false }: { foc
             })()}
           </>}
         </section>
-        <aside className="rail">{view !== "The Pulse" && pulsePanel()}{challengePanel}<p className="rail-foot">{brand.name} <span>·</span> {t(brand.tagline)}<br /><a href="/privacy">{t("Privacy")}</a> · <a href="/terms">{t("Terms")}</a> · <a href="/guidelines">{t("Guidelines")}</a></p></aside>
+        <aside className="rail">{challengePanel}<p className="rail-foot">{brand.name} <span>·</span> {t(brand.tagline)}<br /><a href="/privacy">{t("Privacy")}</a> · <a href="/terms">{t("Terms")}</a> · <a href="/guidelines">{t("Guidelines")}</a></p></aside>
       </div>
     </main>
   </>;
