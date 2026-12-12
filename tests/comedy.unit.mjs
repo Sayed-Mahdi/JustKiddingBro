@@ -4,9 +4,9 @@ import { isReaction, reactions, eligibleReactionSql, feedFilters, pulseWindows }
 
 test("reaction options are distinct and only positive laugh reactions qualify", () => {
   const eligible = Object.keys(reactions).filter(key => reactions[key].eligible);
-  assert.deepEqual(eligible,["laugh","hilarious","dead","tears"]);
-  assert.equal(eligibleReactionSql,"'laugh','hilarious','dead','tears'");
-  assert.equal(new Set(Object.values(reactions).map(reaction => reaction.icon)).size,6);
+  assert.deepEqual(eligible,["heart","laugh","hilarious","dead","tears"]);
+  assert.equal(eligibleReactionSql,"'heart','laugh','hilarious','dead','tears'");
+  assert.equal(new Set(Object.values(reactions).map(reaction => reaction.icon)).size,7);
   assert.equal(isReaction("clown"),true);
   assert.equal(isReaction("toString"),false);
   assert.equal(isReaction(null),false);

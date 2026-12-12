@@ -8,18 +8,22 @@ test("isolated guests can converse, rank, save and report a joke", async ({ page
   await expect(page).toHaveTitle("JustKiddingBro — No faces. Just funny.");
   await expect(page.getByRole("heading", { name: "Make a stranger laugh." })).toBeVisible();
   await expect(page.getByText("Nobody’s cracked a joke yet. Tough crowd.")).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Daily Comedy Challenge" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Daily Comedy Challenge" })).toHaveCount(0);
+  await expect(page.locator("aside")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Explore submissions" })).toHaveCount(0);
   await expect(page.getByRole("link",{name:"JustKiddingBro home"})).toBeVisible();
   await expect(page.locator(".hero")).toHaveCount(0);
   await expect(page.getByRole("combobox", { name: "Category" })).toHaveCount(0);
   await page.getByRole("button", { name: "Surprise me", exact: true }).click();
   await expect(page.getByText("No community jokes to surprise you with yet.")).toBeVisible();
   await page.getByRole("button", { name: "Latest", exact: true }).click();
-  await page.getByRole("button", { name: "Take the challenge" }).click();
+  await page.getByRole("button", { name: "Challenge", exact: true }).click();
   await page.getByRole("textbox", { name: "Your take on today’s challenge" }).fill(joke);
   await page.getByRole("button", { name: "Drop the joke 😂" }).click();
   await expect(page.getByText(joke, { exact: true })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Laugh", exact: true })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Heart", exact: true })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Explore submissions" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Challenge", exact: true }).click();
   await page.getByRole("button",{name:"Explore submissions"}).click();
   await expect(page.getByRole("heading",{name:"Challenge submissions"})).toBeVisible();
   await expect(page.locator("article")).toContainText(joke);
@@ -34,15 +38,17 @@ test("isolated guests can converse, rank, save and report a joke", async ({ page
   const post = reader.locator("article");
   await expect(post.getByText(joke)).toBeVisible();
   await expect(post.getByText("Daily Comedy Challenge")).toBeVisible();
-  await post.getByRole("button", { name: "Laugh", exact: true }).click();
+  await post.getByRole("button", { name: "Heart", exact: true }).click();
   await expect(post.getByRole("button", { name: "Remove reaction" }).locator(".reaction-count")).toHaveText("1");
-  await post.getByRole("button", { name: "Choose a reaction" }).click();
+  await reader.mouse.move(2,2);
+  await post.getByRole("button", { name: "Remove reaction" }).hover();
   await post.getByRole("button", { name: "Clown moment" }).click();
   await expect(post.getByRole("button", { name: "Remove reaction" }).locator(".reaction-count")).toHaveText("1");
   await reader.getByRole("button", { name: "Trending", exact: true }).click();
   await expect(reader.getByText("No jokes in this view yet.")).toBeVisible();
   await reader.getByRole("button", { name: "Latest", exact: true }).click();
-  await post.getByRole("button", { name: "Choose a reaction" }).click();
+  await reader.mouse.move(2,2);
+  await post.getByRole("button", { name: "Remove reaction" }).hover();
   await post.getByRole("button", { name: "Absolutely hilarious" }).click();
   await expect(post.getByRole("button", { name: "Remove reaction" }).locator(".reaction-count")).toHaveText("1");
   const permalink = await post.locator(".post-meta a").getAttribute("href");
@@ -90,7 +96,7 @@ test("isolated guests can converse, rank, save and report a joke", async ({ page
   for (const [name, navigate] of [
     ["Trending",async () => { await reader.getByRole("button", { name:"Trending",exact:true }).click(); }],
     ["Pulse",async () => { await reader.getByRole("button", { name:"The Pulse" }).click(); }],
-    ["Challenge",async () => { await reader.getByRole("button", { name:"Explore submissions" }).click(); }],
+    ["Challenge",async () => { await reader.getByRole("button", { name:"Feed",exact:true }).click(); await reader.getByRole("button", { name:"Challenge",exact:true }).click(); await reader.getByRole("button", { name:"Explore submissions" }).click(); }],
     ["Surprise",async () => { await reader.getByRole("button", { name:"Surprise me",exact:true }).click(); }],
   ] as const) {
     await navigate();
@@ -444,8 +450,6 @@ test("the globe lights only countries with shared jokes, draws only real links a
 test("authors can revise and remove their joke and recover or export privately", async ({ page, browser }) => {
   await page.goto("/");
   await page.getByRole("textbox",{name:"Make a stranger laugh."}).fill("My to-do list applied for an extension.");
-  await page.getByRole("button",{name:"Add emoji"}).click();
-  await page.getByRole("button",{name:"Insert 😂"}).click();
   await page.getByRole("button",{name:"Drop the joke 😂"}).click();
   await expect(page.getByText("Your joke is out in the wild.",{exact:false})).toBeVisible();
   const post=page.locator("article").filter({hasText:"My to-do list applied for an extension."});
@@ -572,7 +576,7 @@ test("compact feed paginates beneath its filters and renders circular author fla
     await region.evaluate(element=>element.scrollTop=0);
     await page.screenshot({path:info.outputPath("compact-desktop.png")});
     await page.setViewportSize({width:390,height:844});
-    await expect(first.getByRole("button",{name:"Laugh",exact:true})).toHaveCSS("min-height","44px");
+    await expect(first.getByRole("button",{name:"Heart",exact:true})).toHaveCSS("min-height","44px");
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(390);
     await page.getByRole("button",{name:"Toggle color mode"}).click();
     await page.screenshot({path:info.outputPath("compact-mobile-dark.png")});

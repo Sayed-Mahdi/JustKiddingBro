@@ -1,4 +1,5 @@
 export const reactions = {
+  heart: { icon: "❤️", label: "Heart", eligible: true },
   laugh: { icon: "😂", label: "Made me laugh", eligible: true },
   hilarious: { icon: "🤣", label: "Absolutely hilarious", eligible: true },
   dead: { icon: "💀", label: "I’m dead", eligible: true },

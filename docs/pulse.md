@@ -14,4 +14,4 @@ Verify boundary timestamps, zero to five results, equal scores, older posts retu
 
 The storage and ranking contracts keep their existing names, including `likes`, `post_likes` and `first_liked_at`. Existing eligible reactions count as laughs with their original timestamps. Fixtures belong only in isolated test databases.
 
-Qualifying reactions are 😂 Made me laugh, 🤣 Absolutely hilarious, 💀 I’m dead and 😭 Too funny. 🤡 Clown moment and 🫠 Painfully relatable count in the public reaction total and leave Pulse scores unchanged. Switching reaction keeps one active row and its original timestamp. The local implementation emits one private notice when a joke first enters a window during a reaction change.
+Qualifying reactions are the ❤️ heart, 😂 Made me laugh, 🤣 Absolutely hilarious, 💀 I’m dead and 😭 Too funny. 🤡 Clown moment and 🫠 Painfully relatable count in the public reaction total and leave Pulse scores unchanged. Switching reaction keeps one active row and its original timestamp. The local implementation emits one private notice when a joke first enters a window during a reaction change.

@@ -113,7 +113,6 @@ svg { width: 19px; height: 19px; flex: 0 0 auto; }
 .primary:hover:not(:disabled) { filter: brightness(.9); }
 .local-mode { display: flex; align-items: center; gap: 7px; font-size: 11px; color: var(--muted); margin: 13px 0 23px; }
 .local-mode span { background: var(--accent); width: 5px; height: 5px; }
-.columns { display: grid; grid-template-columns: minmax(0,1fr) minmax(250px,31%); gap: 28px; align-items: start; }
 .section-heading { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 13px; }
 .section-heading h2, .page-title { font: 400 41px/1 var(--serif); letter-spacing: -.055em; }
 .section-heading span, .muted, small { color: var(--muted); }
@@ -128,12 +127,13 @@ textarea::placeholder { color: var(--muted); }
 .composer-actions small { display: inline-flex; align-items: center; gap: 6px; margin-right: auto; }
 .composer-actions small svg { width: 14px; height: 14px; }
 .composer-actions > span { font-size: 11px; color: var(--muted); }
-.answer-prompt { margin-top: 8px; background: var(--soft); padding: 8px; display: flex; justify-content: space-between; }
+.answer-prompt { margin-top: 8px; background: var(--soft); padding: 8px; display: flex; align-items: center; gap: 12px; }
+.answer-prompt > span { flex: 1; min-width: 0; }
+.composer-tools .plain[aria-pressed="true"] { font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
 .empty { margin-top: 13px; text-align: center; border-style: dashed; color: var(--muted); padding: 28px 16px; }
 .empty svg { margin: 0 auto 7px; color: var(--accent); }
 .empty h3 { color: var(--ink); font: 400 23px var(--serif); }
 .empty p { margin-top: 5px; font-size: 13px; }
-.rail { display: grid; gap: 13px; }
 .rail-title { gap: 8px; }
 .rail-title svg, .challenge-mark { color: var(--accent); }
 .rail-title h2 { font: 400 27px/1.15 var(--serif); letter-spacing: -.045em; }
@@ -144,10 +144,9 @@ textarea::placeholder { color: var(--muted); }
 .segmented button[aria-pressed="true"], .space-tabs button[aria-pressed="true"] { background: var(--soft); color: var(--ink); font-weight: 650; }
 .rail-empty { margin-top: 12px; color: var(--muted); font-size: 13px; }
 .challenge-mark { font: italic 24px/1 var(--serif); width: 19px; text-align: center; }
-.challenge-text { font: italic 24px/1.2 var(--serif); letter-spacing: -.025em; margin: 12px 0 15px; }
 .text-action { color: var(--accent); font-weight: 650; font-size: 13px; display: inline-flex; align-items: center; gap: 7px; }
 .text-action:hover { text-decoration: underline; }
-.rail-foot { text-align: center; color: var(--muted); font-size: 11px; }
+.rail-foot { margin-top: 18px; text-align: center; color: var(--muted); font-size: 11px; }
 .rail-foot span { padding: 0 4px; }
 .rank-number { color: var(--accent); font: italic 17px var(--serif); }
 .rank-score { color: var(--muted); font-size: 12px; }
@@ -170,7 +169,6 @@ textarea::placeholder { color: var(--muted); }
 .activity { margin-top: 10px; display: flex; justify-content: space-between; gap: 12px; overflow-wrap: anywhere; }
 .space-tabs { margin: 15px 0; }
 @media (max-width: 740px) {
-  .columns { grid-template-columns: minmax(0,1fr); gap: 18px; }
   .shell { padding: 15px 15px 48px; }
   .mast-inner { min-height: 64px; padding: 0 15px; gap: 8px; }
   .mast-inner nav { gap: 1px; }
@@ -296,8 +294,6 @@ textarea::placeholder { color: var(--muted); }
 .reaction-count { padding-left: 3px; font-variant-numeric: tabular-nums; }
 .challenge-tag { background: var(--soft); color: var(--accent); border-radius: 4px; padding: 2px 6px; }
 .rank-score { white-space: nowrap; font-variant-numeric: tabular-nums; }
-.challenge .rail-title { flex-wrap: nowrap; }
-.challenge .rail-title h2 { font-size: 24px; }
 .challenge-mark { flex: 0 0 19px; }
 
 /* Sunshine & Midnight */
@@ -310,9 +306,6 @@ body { background-image: radial-gradient(#4537000c .7px, transparent .7px); back
 .composer textarea { background: repeating-linear-gradient(transparent 0 25px,var(--line) 25px 26px); line-height: 26px; padding: 0 3px; margin: 9px 0; }
 .composer-tools { display:flex; flex-wrap:wrap; gap:9px; align-items:center; margin-bottom:7px; }
 .composer-tools select, .settings select, .post-edit select { border:1px solid var(--line); padding:6px; background:var(--paper); border-radius:5px; color:var(--ink); }
-.emoji-picker, .reaction-picker { display:flex; flex-wrap:wrap; gap:4px; margin:5px 0; }
-.emoji-picker button,.reaction-picker button { min-width:40px; min-height:40px; background:var(--soft); border:1px solid var(--line); border-radius:6px; font-size:18px; }
-.reaction-picker button[aria-pressed="true"] { border-color:var(--ink); }
 .feed-filters { display:flex; gap:5px; overflow:auto; margin:0 0 12px; padding:3px 1px; }
 .feed-filters button { border:1px solid var(--line); background:var(--paper); border-radius:50px; white-space:nowrap; padding:7px 11px; font-size:12px; font-weight:600; }
 .feed-filters button[aria-pressed="true"] { background:var(--sun); color:var(--midnight); border-color:var(--midnight); }
@@ -320,8 +313,6 @@ body { background-image: radial-gradient(#4537000c .7px, transparent .7px); back
 .notice { align-items:center; justify-content:flex-start; }
 .notice button { margin-left:auto; }
 .notice.error { color:var(--error); border-color:currentColor; }
-.challenge .rail-title { align-items:center; }
-.challenge img { flex:0 0 44px; transform:rotate(-10deg); }
 .pulse-result { position:relative; margin:14px 0; }
 .pulse-result .rank-heading { display:flex; align-items:center; gap:9px; color:var(--muted); font-size:12px; padding-left:3px; }
 .pulse-result .rank-number { font:700 25px/1 var(--hand); color:var(--accent); }
@@ -445,13 +436,17 @@ html[data-loading-language] body { visibility: hidden; }
 
 .composer .composer-country { display: inline-flex; align-items: center; gap: 6px; margin: 0; font: inherit; font-size: 13px; letter-spacing: normal; color: var(--muted); min-height: 32px; }
 
-/* Homepage: the challenge sits beside the composer, and the feed takes the full width below. */
-@media (min-width: 741px) {
-  .home { gap: 0 28px; }
-  .home .main-column, .home .rail { display: contents; }
-  .home .main-column > *, .home .rail-foot { grid-column: 1 / -1; }
-  .home .main-column > .plain { justify-self: start; }
-  .home .main-column > .composer { grid-column: 1; grid-row: 1; }
-  .home .challenge { grid-column: 2; grid-row: 1; align-self: stretch; }
-  .home .rail-foot { margin-top: 18px; }
+/* Reactions: a heart, with the emojis floating above it. */
+.reaction-control { display: flex; }
+.reaction-control .laugh-action { touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.laugh-action > span:first-child { display: inline-grid; place-items: center; min-width: 18px; }
+.post-actions .laugh-action svg { width: 18px; height: 18px; }
+.reaction-picker { position: fixed; z-index: 20; display: flex; gap: 4px; width: max-content; max-width: calc(100vw - 16px); padding: 6px; background: var(--paper); border: 1px solid var(--line); border-radius: 28px; box-shadow: 0 8px 28px #17171733; }
+.post-actions .reaction-picker button { flex: 1 1 44px; min-width: 0; width: 44px; min-height: 44px; padding: 0; font-size: 22px; border-radius: 50%; }
+@media (prefers-reduced-motion: no-preference) {
+  .reaction-picker { animation: reaction-in .12s ease-out; }
+  .reaction-picker button { transition: transform .12s; }
+  .reaction-picker button:hover { transform: scale(1.18); }
 }
+@keyframes reaction-in { from { opacity: 0; transform: translateY(5px); } }
+@media (min-width: 741px) { .feed-scroll { margin-inline-end: calc(-5px - var(--scrollbar,0px)); } }

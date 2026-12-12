@@ -2,7 +2,7 @@
 
 import { useInterface, useText } from "../lib/i18n";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { FormEvent, ReactNode } from "react";
@@ -14,7 +14,8 @@ import { useFeedPages } from "./feed-pages";
 import { authorIdentity } from "../lib/world";
 import { isLanguage } from "../lib/world";
 import type { Language } from "../lib/world";
-import { feedFilters, reactions } from "../lib/comedy";
+import { feedFilters } from "../lib/comedy";
+import { ReactionControl } from "./reactions";
 import type { FeedFilter, Reaction } from "../lib/comedy";
 import { Mascot } from "./mascot";
 import { downloadJokeCard, type CardFormat } from "../lib/joke-card";
@@ -50,7 +51,6 @@ const emptyActivity: Record<Tab,string> = {
 };
 const navigation: { label: View; icon: IconName }[] = [{ label: "Feed", icon: "feed" }, { label: "The Pulse", icon: "pulse" }, { label: "My Space", icon: "space" }];
 const labels: Record<Pulse,string> = { Daily:"Today", Weekly:"This Week", "All time":"All Time" };
-const emoji = ["😂","🤣","💀","😭","🤡","🫠","🙃","✨","👀","🎭","💸","🫡"];
 const date = (time: number, language: string) => new Date(time).toLocaleDateString(language,{ month: "short", day: "numeric" });
 async function request(options?: RequestInit, focus?: string, language?: string | null) {
   const query = new URLSearchParams({ ...(focus ? { post:focus } : {}),...(language ? { translate:language } : {}) }).toString();
@@ -73,7 +73,6 @@ export default function NoBio({ focus, hosted = false, fixtures = false }: { foc
   const [range, setRange] = useState<Pulse>("Daily");
   const [dark, setDark] = useState(() => typeof window !== "undefined" && window.localStorage.getItem("nobio-theme") === "dark");
   const [draft, setDraft] = useState("");
-  const [showEmoji,setShowEmoji] = useState(false);
   const [filter,setFilter] = useState<FeedFilter | "Surprise Me">("Latest");
   const [challengeView,setChallengeView] = useState(false);
   const [random,setRandom] = useState<Post | null>(null);
@@ -256,12 +255,14 @@ export default function NoBio({ focus, hosted = false, fixtures = false }: { foc
     if (focus && label === "Feed") { router.push("/"); return; }
     setView(label);
   }
-  function openComposer(isAnswer = false) {
-    if (focus) { router.push(isAnswer ? "/#answer" : "/#compose"); return; }
-    setView("Feed");
-    setAnswer(isAnswer);
+  // The scrollbar sits in the page margin, so jokes line up with the composer whatever its width.
+  useEffect(() => {
+    const feed = feedScroller.current;
+    feed?.style.setProperty("--scrollbar",feed.offsetWidth-feed.clientWidth+"px");
+  },[view,focus,feedScroller]);
+  function leaveChallenge() {
+    setAnswer(false);
     setChallengeView(false);
-    requestAnimationFrame(() => { composer.current?.focus(); composer.current?.scrollIntoView({ block: "center" }); });
   }
   const pulsePanel = <section className="rail-card pulse-full" aria-label={t("Pulse rankings")}>
     <div className="rail-title"><Icon name="pulse" /><h2>{t("The Pulse")}</h2></div>
@@ -272,13 +273,6 @@ export default function NoBio({ focus, hosted = false, fixtures = false }: { foc
       {cards([post])}
     </div>)}</div>
     {!ranked.length && <p className="rail-empty">{t(snap ? "No laughs in this window yet." : "Loading rankings…")}</p>}
-  </section>;
-  const challengePanel = <section id="challenge" className="rail-card challenge">
-    <div className="rail-title"><Mascot mood="terrible" size={44} /><h2>{t("Daily Comedy Challenge")}</h2></div>
-    <p className="challenge-text">{t(snap?.challenge.body ?? "Loading today’s challenge…")}</p>
-    <div className="composer-tools"><button className="text-action" disabled={!snap} onClick={() => openComposer(true)}>{t("Take the challenge")} <Icon name="arrow" /></button>
-    {!focus && <button className="plain" disabled={!snap} onClick={() => { setView("Feed"); setChallengeView(true);
-      requestAnimationFrame(()=>document.getElementById("feed-heading")?.scrollIntoView()); }}>{t("Explore submissions")}</button>}</div>
   </section>;
 
   return <>
@@ -300,7 +294,7 @@ export default function NoBio({ focus, hosted = false, fixtures = false }: { foc
         <button className="plain" onClick={openRecoverySettings}>{t("Recovery settings")}</button>
         <button aria-label={t("Dismiss recovery reminder")} onClick={dismissRecoveryReminder}>×</button>
       </aside>}
-      <div className={view === "Feed" && !focus ? "columns home" : "columns"}>
+      <div>
         <section className="main-column">
           {view === "Feed" && (focus ? <>
             <Link className="back" href="/">{t("← Back to the comedy feed")}</Link>
@@ -309,20 +303,15 @@ export default function NoBio({ focus, hosted = false, fixtures = false }: { foc
           </> : <>
             <form id="compose" className="composer" onSubmit={publish}>
               <h1 className="composer-title"><label htmlFor="joke">{t(answer ? "Your take on today’s challenge" : "Make a stranger laugh.")}</label></h1>
-              {answer && <div className="answer-prompt">{t(snap?.challenge.body ?? "")}<button type="button" onClick={() => setAnswer(false)} aria-label={t("Remove Daily Comedy Challenge")}>×</button></div>}
+              {answer && <div className="answer-prompt"><span>{t(snap?.challenge.body ?? "")}</span>
+                <button type="button" className="plain" onClick={() => { setChallengeView(true); requestAnimationFrame(() => document.getElementById("feed-heading")?.scrollIntoView({ block:"nearest" })); }}>{t("Explore submissions")}</button>
+                <button type="button" onClick={leaveChallenge} aria-label={t("Remove Daily Comedy Challenge")}>×</button></div>}
               <textarea ref={composer} id="joke" dir="auto" placeholder={t("Go on, make us laugh…")} maxLength={500} value={draft} onChange={event => { setDraft(event.target.value); }} required />
               <div className="composer-tools">
-                <button className="plain" type="button" aria-expanded={showEmoji} onClick={() => setShowEmoji(!showEmoji)}>{t("Add emoji")}</button>
+                <button className="plain" type="button" aria-pressed={answer} disabled={!snap} onClick={() => { if (answer) leaveChallenge(); else { setAnswer(true); composer.current?.focus(); } }}>{t("Challenge")}</button>
                 <label className="check-setting composer-country"><input type="checkbox" checked={showCountry} disabled={!detected || pending} onChange={event => void toggleCountry(event.target.checked)} /> {t("Show my country")}</label>
                 {snap && <AuthorLabel country={showCountry ? detected : null} />}
               </div>
-              {showEmoji && <div className="emoji-picker" aria-label={t("Composer emojis")}>{emoji.map(item => <button key={item} type="button" aria-label={t("Insert")+" "+item} onClick={() => {
-                const field=composer.current; const start=field?.selectionStart ?? draft.length;
-                const end=field?.selectionEnd ?? start;
-                if (draft.length-end+start+item.length>500) return;
-                setDraft(draft.slice(0,start)+item+draft.slice(end));
-                requestAnimationFrame(()=>{ field?.focus(); field?.setSelectionRange(start+item.length,start+item.length); });
-              }}>{t(item)}</button>)}</div>}
               <div className="composer-actions"><small><Icon name="lock" /> {t("Public and anonymous")}</small><span>{draft.length}/500</span><button className="primary" disabled={!snap || pending || !draft.trim()}>{t("Drop the joke 😂")}</button></div>
             </form>
             <div className="section-heading" id="feed-heading"><h2>{t(challengeView ? "Challenge submissions" : filter === "Surprise Me" ? "Surprise Me" : "Comedy Feed")}</h2>{challengeView && <button className="plain" onClick={()=>setChallengeView(false)}>{t("Back to feed")}</button>}</div>
@@ -357,7 +346,7 @@ export default function NoBio({ focus, hosted = false, fixtures = false }: { foc
             })()}
           </>}
         </section>
-        <aside className="rail">{challengePanel}<p className="rail-foot">{brand.name} <span>·</span> {t(brand.tagline)}<br /><a href="/privacy">{t("Privacy")}</a> · <a href="/terms">{t("Terms")}</a> · <a href="/guidelines">{t("Guidelines")}</a></p></aside>
+        <footer><p className="rail-foot">{brand.name} <span>·</span> {t(brand.tagline)}<br /><a href="/privacy">{t("Privacy")}</a> · <a href="/terms">{t("Terms")}</a> · <a href="/guidelines">{t("Guidelines")}</a></p></footer>
       </div>
     </main>
   </>;
@@ -379,7 +368,6 @@ function PostCard({ post, snap, change, tell, pending, initialOpen, prefs }: {
   const { language } = useInterface();
   const [open,setOpen] = useState(initialOpen);
   const [share,setShare] = useState(false);
-  const [picker,setPicker] = useState(false);
   const [editing,setEditing] = useState(false);
   const [deleting,setDeleting] = useState(false);
   const [editText,setEditText] = useState(post.body);
@@ -391,12 +379,11 @@ function PostCard({ post, snap, change, tell, pending, initialOpen, prefs }: {
   const [parent,setParent] = useState<string | null>(null);
   const [reply,setReply] = useState("");
   const commentInput = useRef<HTMLTextAreaElement>(null);
-  const laughCountId = useId();
   const reaction = snap.myReactions[post.id];
   const owned = snap.mine.includes(post.id);
   const publicLink = () => new URL("/p/"+post.id,window.location.origin).href;
   async function react(kind: Reaction) {
-    if (await change({ action:"reaction",post:post.id,kind,active:reaction !== kind })) setPicker(false);
+    await change({ action:"reaction",post:post.id,kind,active:reaction !== kind });
   }
   async function card(format: CardFormat) {
     try { await downloadJokeCard(post,format,t,language); } catch { tell("The joke card could not be made. Try again."); }
@@ -469,12 +456,7 @@ function PostCard({ post, snap, change, tell, pending, initialOpen, prefs }: {
       <div className="inline-actions"><button className="primary" disabled={pending || !editText.trim()}>{t("Save joke")}</button><button className="plain" type="button" onClick={()=>setEditing(false)}>{t("Cancel")}</button></div>
     </form> : <ContentText key={post.edited ?? post.id} id={post.id} body={post.body} language={post.language} translation={post.translation} kind="post" prefs={prefs} />}
     <div className="post-actions">
-      <button className="laugh-action" aria-label={t(reaction ? "Remove reaction" : "Laugh")} aria-describedby={laughCountId}
-        aria-pressed={!!reaction} disabled={pending || owned} onClick={() => void react(reaction ?? "laugh")}>
-        <span aria-hidden="true">{reactions[reaction ?? "laugh"].icon}</span>
-        <span className="reaction-count">{post.reactions}</span><span id={laughCountId} className="sr-only">{post.reactions.toLocaleString(language)} {t(post.reactions === 1 ? "reaction" : "reactions")}</span>
-      </button>
-      <button aria-label={t("Choose a reaction")} aria-expanded={picker} disabled={pending || owned} onClick={()=>setPicker(!picker)}>⌄</button>
+      <ReactionControl reaction={reaction} count={post.reactions} disabled={pending || owned} react={react} />
       <button aria-label={t("Replies")} aria-expanded={open} onClick={() => setOpen(!open)}><Icon name="reply" />{post.comments.length}</button>
       <button aria-label={t("Share")} aria-expanded={share} onClick={() => setShare(!share)}><Icon name="share" /></button>
       <button aria-label={t(saved ? "Remove bookmark" : "Bookmark")} aria-pressed={saved} disabled={pending} onClick={() => void change({ action: "bookmark", post: post.id, active: !saved })}><Icon name="bookmark" /></button>
@@ -490,9 +472,6 @@ function PostCard({ post, snap, change, tell, pending, initialOpen, prefs }: {
         </div>
       </details>
     </div>
-    {picker && <div className="reaction-picker" aria-label={t("Comedy reactions")}>{Object.entries(reactions).map(([kind,item]) =>
-      <button key={kind} aria-label={t(item.label)} aria-pressed={reaction===kind} title={t(item.label)} disabled={pending}
-        onClick={()=>void react(kind as Reaction)}>{item.icon}</button>)}</div>}
     {deleting && <div className="inline-actions">
       <button className="plain warning" disabled={pending} onClick={()=>void change({ action:"delete",post:post.id },"Joke deleted.")}>{t("Confirm delete joke")}</button>
       <button className="plain" onClick={()=>setDeleting(false)}>{t("Keep joke")}</button>
