@@ -17,4 +17,4 @@ Cloudflare's country value on real requests, real Turnstile challenges, translat
 
 ## After launch
 
-Email recovery (needs Resend), remaining wording in 17 interface languages, humor quality of translations, legal review of the policy pages, error alerts.
+Google and email sign-in credentials (see CLOUDFLARE_SETUP.md), remaining wording in 17 interface languages, humor quality of translations, legal review of the policy pages, error alerts.

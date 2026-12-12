@@ -6,13 +6,11 @@ import { useState } from "react";
 import type { Preferences } from "./world-controls";
 import { defaults, InterfaceOptions } from "./world-controls";
 import type { CountryPrivacy } from "../lib/model";
-import { turnstileToken } from "../lib/turnstile";
 import type { InterfaceLocale } from "../lib/interface-locale";
 import { countryName } from "../lib/world";
 
-export function PrivateSettings({ session, recovery, detectedCountry, countryPrivacy, changeCountry, prefs, save, refresh, send }: {
+export function PrivateSettings({ session, detectedCountry, countryPrivacy, changeCountry, prefs, save, refresh, send }: {
   session: boolean;
-  recovery: { key:boolean; email:boolean; available:boolean; captchaSiteKey?:string };
   detectedCountry: string | null;
   countryPrivacy: CountryPrivacy;
   changeCountry: (field: keyof CountryPrivacy,enabled: boolean) => Promise<boolean>;
@@ -22,9 +20,6 @@ export function PrivateSettings({ session, recovery, detectedCountry, countryPri
   send: (input: Record<string,unknown>) => Promise<unknown>;
 }) {
   const t = useText();
-  const [code,setCode] = useState("");
-  const [input,setInput] = useState("");
-  const [email,setEmail] = useState("");
   const [confirmation,setConfirmation] = useState("");
   const [busy,setBusy] = useState(false);
   const [message,setMessage] = useState("");
@@ -34,10 +29,6 @@ export function PrivateSettings({ session, recovery, detectedCountry, countryPri
     try { await action(); } catch (error) {
       setMessage(error instanceof Error ? error.message : "This request could not be completed.");
     } finally { setBusy(false); }
-  }
-
-  async function verifyHuman() {
-    return recovery.captchaSiteKey ? { captchaToken:await turnstileToken(recovery.captchaSiteKey,t,prefs.language) } : {};
   }
 
   return <section className="settings" aria-label={t("Private settings")}>
@@ -52,42 +43,7 @@ export function PrivateSettings({ session, recovery, detectedCountry, countryPri
     {session && !countryPrivacy.disclose && <button className="plain" disabled={busy} onClick={()=>void perform(async()=>{
       if (await changeCountry("disclose",false)) setMessage("Country removed from your previous jokes and replies.");
     })}>{t("Hide country on previous jokes and replies")}</button>}
-    <h2>{t("Guest recovery")}</h2>
-    <p className="muted">{t("Recovery is optional. Clearing browser data without setting it up may permanently lock you out of your previous activity.")}</p>
-    <h3>{t("Private email recovery")}</h3>
-    {recovery.email && <p>{t("Recovery email verified.")}</p>}
-    {!recovery.available ? <p className="muted">{t("Email delivery is unavailable on this instance.")}</p> :
-      <form onSubmit={event => {
-        event.preventDefault();
-        void perform(async()=>{
-          await send({ action:session ? "verify-recovery-email" : "request-recovery-email",email,...(!session ? await verifyHuman() : {}) });
-          setEmail("");
-          setMessage(session ? "Check your inbox and open the verification link in this browser." :
-            "If that email is linked, you’ll receive a recovery link. Open it in a browser without an active guest session.");
-        });
-      }}>
-        <label>{t("Private recovery email")} <input type="email" autoComplete="email" required value={email}
-          onChange={event=>setEmail(event.target.value)} /></label>
-        <button className="primary" disabled={busy || !email.trim()}>
-          {t(session ? "Send verification link" : "Send magic link")}
-        </button>
-      </form>}
-    {session && recovery.email && <button className="plain" disabled={busy} onClick={()=>void perform(async()=>{
-      await send({action:"remove-recovery-email"}); await refresh(); setMessage("Recovery email removed.");
-    })}>{t("Remove recovery email")}</button>}
-    <h3>{t("Recovery key")}</h3>
-    <p className="muted">{t("A recovery key works without email. It expires after one year and can be used once. Anyone with the key can restore your activity, so keep it somewhere private.")}</p>
-    {session ? <>
-      <button className="primary" disabled={busy} onClick={() => void perform(async () => {
-        const result = await send({ action:"issue-recovery" }) as { code:string };
-        setCode(result.code);
-        await refresh();
-        setMessage("Save this key now. Generating another key replaces it.");
-      })}>{t("Generate recovery key")}</button>
-      {recovery.key && <button className="plain" disabled={busy} onClick={()=>void perform(async()=>{
-        await send({action:"revoke-recovery"}); setCode(""); await refresh(); setMessage("Recovery key revoked.");
-      })}>{t("Revoke recovery key")}</button>}
-      {code && <label>{t("Recovery key")} <input value={code} readOnly onFocus={event => event.target.select()} /></label>}
+    {session && <>
       <h2>{t("Your data")}</h2>
       <button className="primary" disabled={busy} onClick={() => void perform(async () => {
         const response = await send({ action:"export" }) as object;
@@ -101,7 +57,7 @@ export function PrivateSettings({ session, recovery, detectedCountry, countryPri
         event.preventDefault();
         void perform(async()=> {
           await send({ action:"delete-guest",confirm:confirmation });
-          setCode(""); setConfirmation(""); save(defaults); await refresh();
+          setConfirmation(""); save(defaults); await refresh();
           setMessage("Your guest data was deleted from this instance.");
         });
       }}>
@@ -110,17 +66,7 @@ export function PrivateSettings({ session, recovery, detectedCountry, countryPri
         </label>
         <button className="warning" disabled={busy || confirmation !== "DELETE"}>{t("Delete guest data")}</button>
       </form>
-    </> : <form onSubmit={event => {
-      event.preventDefault();
-      void perform(async()=> {
-        await send({ action:"restore-guest",code:input,...await verifyHuman() });
-        setInput(""); await refresh();
-        setMessage("Guest activity restored. Generate a new key if you need to recover again.");
-      });
-    }}>
-      <label>{t("Recovery key")} <input value={input} onChange={event => setInput(event.target.value)} autoComplete="off" /></label>
-      <button className="primary" disabled={busy || !input.trim()}>{t("Restore guest")}</button>
-    </form>}
+    </>}
     {message && <p role="status">{t(message)}</p>}
   </section>;
 }

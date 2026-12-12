@@ -1,4 +1,5 @@
 import { setTimeout as delay } from "node:timers/promises";
+import { createHash } from "node:crypto";
 import { createServer } from "node:http";
 
 const flaky=new Set();
@@ -15,6 +16,16 @@ createServer(async (request, response) => {
   }
   const chunks = [];
   for await (const chunk of request) chunks.push(chunk);
+  if (url.pathname==="/google") {
+    // Stands in for Google's token endpoint. The test's code carries what Google would remember about the request.
+    const form=new URLSearchParams(Buffer.concat(chunks).toString());
+    const { sub,nonce,challenge }=JSON.parse(Buffer.from(form.get("code"),"base64url").toString());
+    const proven=createHash("sha256").update(form.get("code_verifier") ?? "").digest("base64url")===challenge && form.get("client_secret")==="fixture-secret";
+    response.statusCode=proven ? 200 : 400;
+    const part=value=>Buffer.from(JSON.stringify(value)).toString("base64url");
+    response.end(JSON.stringify(proven ? { id_token:[part({alg:"RS256"}),part({iss:"https://accounts.google.com",aud:form.get("client_id"),exp:Date.now()/1000+600,sub,nonce}),"x"].join(".") } : {}));
+    return;
+  }
   const input = JSON.parse(Buffer.concat(chunks).toString());
   response.setHeader("Content-Type", "application/json");
   if (url.pathname==="/mail") {

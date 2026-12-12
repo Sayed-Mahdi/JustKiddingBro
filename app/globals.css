@@ -449,3 +449,7 @@ html[data-loading-language] body { visibility: hidden; }
 .staff-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 9px; }
 .staff-actions input { flex: 1 1 220px; min-width: 0; }
 .staff-actions input, .staff-actions select { border: 1px solid var(--line); border-radius: 5px; padding: 7px; background: var(--paper); color: var(--ink); max-width: 100%; }
+
+.recovery-key { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; }
+.recovery-key label { flex: 1 1 240px; min-width: 0; }
+.recovery-key input { width: 100%; }

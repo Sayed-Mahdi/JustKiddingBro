@@ -11,6 +11,20 @@ Production commands use your `npx wrangler login` session through `scripts/wrang
 
 To review reports, open `/staff` with `STAFF_KEY` and an authenticator app set up with `STAFF_TOTP_SECRET` (time based, 6 digits).
 
-Optional email recovery: `node scripts/wrangler.mjs secret put NOBIO_RECOVERY_MAIL_KEY` (a Resend key) and `NOBIO_RECOVERY_MAIL_FROM`. Without them, recovery keys still work and the email form says it is unavailable.
+## Optional sign-in
+
+Recovery keys need no setup. Google and email stay hidden or say they are unavailable until their values exist. Each command asks for the value, so it never appears in the shell history.
+
+**Google** (free). In Google Cloud Console, create a project, then set up Google Auth Platform:
+- Branding: app name, support email, home page `https://justkiddingbro.com`, privacy policy `https://justkiddingbro.com/privacy`, terms `https://justkiddingbro.com/terms`, authorized domain `justkiddingbro.com`.
+- Audience: External, then Publish app. While it is in Testing, only listed test users can sign in.
+- Data access: only `openid`.
+- Clients: type Web application, authorized redirect URI exactly `https://justkiddingbro.com/recover`. No JavaScript origin is needed.
+- `node scripts/wrangler.mjs secret put GOOGLE_CLIENT_ID`, then the same for `GOOGLE_CLIENT_SECRET`.
+
+**Email** (Resend free plan). Cloudflare's own email sending to any address needs the paid Workers plan, so it is not used.
+- Add and verify the sending domain in Resend, and add the DNS records it shows to Cloudflare DNS. Create an API key limited to sending.
+- `node scripts/wrangler.mjs secret put NOBIO_RECOVERY_MAIL_KEY`, then `NOBIO_RECOVERY_MAIL_FROM`, for example `JustKiddingBro <signin@justkiddingbro.com>`.
+- The free plan pauses sending at its daily limit. The app then asks the visitor to try later.
 
 **Undo a release:** `node scripts/wrangler.mjs rollback`. **Restore the database:** `node scripts/wrangler.mjs d1 time-travel restore justkiddingbro --timestamp=<ISO time>` (last 7 days). **Hide a joke from a terminal:** `npm run moderate -- hide <id> --remote`. Everyday review is at `/staff`.

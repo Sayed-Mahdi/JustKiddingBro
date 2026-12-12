@@ -23,7 +23,7 @@ export async function sendRecoveryEmail(to: string, token: string, purpose: "ver
   if (!config) throw new Error("Recovery mail is unavailable");
   const link = new URL("/recover",config.origin);
   link.hash = new URLSearchParams({ token,purpose }).toString();
-  const subject = purpose === "verify" ? "Verify your "+brand.name+" recovery email" : "Restore your "+brand.name+" guest";
+  const subject = purpose === "verify" ? "Link this email to "+brand.name : "Sign in to "+brand.name;
   const response = await fetch(config.endpoint,{
     method:"POST", redirect:"manual", signal:AbortSignal.timeout(8000),
     headers:{

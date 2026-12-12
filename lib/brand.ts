@@ -5,6 +5,9 @@ export const brand = {
   description: "Jokes, sharp takes and funny stories from around the world. Anonymous comedy in any language.",
 } as const;
 
+// Shown when a sign-in belongs to another guest. The app offers to move the current guest's activity there.
+export const accountTaken = "That account belongs to another guest. You can move this browser’s jokes, replies, reactions and bookmarks into it.";
+
 export const challengePrefix = "comedy:";
 
 export const reportReasons = [

@@ -22,6 +22,7 @@ import { downloadJokeCard, type CardFormat } from "../lib/joke-card";
 import { turnstileToken } from "../lib/turnstile";
 import { PrivateSettings } from "./private-settings";
 import { Decisions } from "./decisions";
+import { Account } from "./account";
 import type { Comment, Post, Pulse, Snapshot } from "../lib/model";
 
 type View = "Feed" | "The Pulse" | "My Space";
@@ -104,7 +105,7 @@ export default function NoBio({ focus, hosted = false, fixtures = false }: { foc
   }
   const session = snap?.session;
   const showRecoveryReminder = preferencesReady && !reminderDismissed && !!snap?.session &&
-    !snap.recovery.key && !snap.recovery.email && (snap.mine.length + snap.laughed.length + snap.comments.length + snap.saved.length)>0;
+    !snap.recovery.key && !snap.recovery.email && !snap.recovery.google && (snap.mine.length + snap.laughed.length + snap.comments.length + snap.saved.length)>0;
   function openRecoverySettings() {
     setView("My Space");
     setTab("Settings");
@@ -265,6 +266,8 @@ export default function NoBio({ focus, hosted = false, fixtures = false }: { foc
     setAnswer(false);
     setChallengeView(false);
   }
+  const reload = async () => setSnap(await request(undefined,undefined,readerLanguage));
+  const account = snap && <Account key={String(snap.session)} session={snap.session} recovery={snap.recovery} language={language} refresh={reload} send={send} tell={text => { setErrorState(false); setPosted(false); setMessage(text); }} />;
   const pulsePanel = <section className="rail-card pulse-full" aria-label={t("Pulse rankings")}>
     <div className="rail-title"><Icon name="pulse" /><h2>{t("The Pulse")}</h2></div>
     <p className="muted">{t("Five spots for the jokes getting the most laughs.")}</p>
@@ -331,13 +334,14 @@ export default function NoBio({ focus, hosted = false, fixtures = false }: { foc
           {view === "The Pulse" && <><h1 className="page-title">{t("The Pulse")}</h1>{pulsePanel}</>}
           {view === "My Space" && <>
             <h1 className="page-title">{t("My Space")}</h1><p className="muted">{t("Your private history of jokes, laughs, replies and bookmarks in this browser.")}</p>
+            {!snap?.session && account}
             <div className="space-tabs" aria-label={t("Activity type")}>{tabs.map(item => <button key={item} aria-pressed={item === tab} onClick={() => setTab(item)}>{t(item)}</button>)}</div>
             {(() => {
               if (!snap) return <p className="empty">{t("Loading activity…")}</p>;
-              if (tab === "Settings") return <PrivateSettings session={snap.session} recovery={snap.recovery} detectedCountry={snap.detectedCountry ?? null}
+              if (tab === "Settings") return <>{snap.session && account}<PrivateSettings session={snap.session} detectedCountry={snap.detectedCountry ?? null}
                 countryPrivacy={{ aggregate:!!aggregateCountry,disclose:session ? !!snap.countryPrivacy?.disclose : countryChoice }}
                 changeCountry={(field,enabled)=>field === "disclose" ? toggleCountry(enabled,false) : change({ action:"country-privacy",field,enabled })} prefs={prefs} save={savePreferences}
-                refresh={async()=>setSnap(await request(undefined,undefined,readerLanguage))} send={send} />;
+                refresh={reload} send={send} /></>;
               if (tab === "Received") return snap.received.length ? snap.received.map(item => <a className="activity" key={item.id} href={"/p/"+item.id}>{postById(item.id)?.body}<small>{item.count.toLocaleString(language)} {t(item.count === 1 ? "reaction" : "reactions")}</small></a>) : <p className="empty">{t(emptyActivity.Received)}</p>;
               if (tab === "Notifications" && snap.decisions.length && !snap.notifications.length) return <Decisions decisions={snap.decisions} change={change} pending={pending} />;
               const activity = tab === "Replies" ? snap.comments : tab === "Notifications" ? snap.notifications : tab === "Pulse" ? snap.appearances : null;

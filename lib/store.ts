@@ -7,9 +7,9 @@ import { appeal, decisions, flagStatement, mayPublish, ownDecisions, type Kind }
 import { withTranslations } from "./translation-store";
 import { day, isCountry, isLanguage, presenceBucket, type WorldActivity } from "./world";
 
-const secretPattern = /^[a-f0-9]{64}$/;
-const newSecret = () => randomBytes(32).toString("hex");
-const digest = (value: string) => createHash("sha256").update(value).digest("hex");
+export const secretPattern = /^[a-f0-9]{64}$/;
+export const newSecret = () => randomBytes(32).toString("hex");
+export const digest = (value: string) => createHash("sha256").update(value).digest("hex");
 export const guestLifetime = 365*day;
 
 /* Shared pages. One reader per interval pays for the query and everyone else reads a single row. */
@@ -51,7 +51,8 @@ export async function renewGuest(token: string | undefined, now = Date.now()) {
   return updated.some(result => result.results.length>0);
 }
 
-export async function guest() {
+// `also` links a sign-in in the same transaction, so an account can never exist twice.
+export async function guest(also: (id: string) => Statement[] = () => []) {
   const token = newSecret();
   const id = digest(token);
   const now = Date.now();
@@ -59,6 +60,7 @@ export async function guest() {
     sql("INSERT INTO sessions(id,expires) VALUES (?,?)",id,now+guestLifetime),
     sql("INSERT INTO presence(owner,joined,seen,country) VALUES (?,?,?,NULL)",id,now,now),
     sql("INSERT OR IGNORE INTO presence_buckets(bucket,owner) VALUES (?,?)",Math.floor(now/presenceBucket)*presenceBucket,id),
+    ...also(id),
   ]);
   return { id,token };
 }
@@ -380,8 +382,9 @@ export const worldActivity = async () => (await cached("world-totals",worldLifet
   const [shared,totals,members,size] = (await db().batch<Row>([
     sql("SELECT country,COUNT(*) jokes FROM posts WHERE hidden=0 AND country IS NOT NULL GROUP BY country"),
     sql("SELECT COUNT(*) jokes,COALESCE(SUM(reactions),0) reactions FROM posts WHERE hidden=0"),
-    // Restoring an account ends its first session and leaves a token. Deleting one leaves neither.
-    sql("SELECT COUNT(*) n FROM sessions WHERE expires>0 OR id IN (SELECT owner FROM guest_tokens)"),
+    // Signing out or restoring ends the first session, but the account is still there. Deleting one leaves none of these.
+    sql(`SELECT COUNT(*) n FROM sessions WHERE expires>0 OR id IN (SELECT owner FROM guest_tokens UNION ALL SELECT owner FROM google_accounts
+      UNION ALL SELECT owner FROM recovery_email UNION ALL SELECT owner FROM recovery)`),
     sql("SELECT (SELECT COALESCE(MAX(rowid),0) FROM posts)+(SELECT COUNT(*) FROM sessions) n"),
   ])).map(result => result.results);
   const regions = shared.map(row => ({ country:String(row.country),jokes:Number(row.jokes) }))
@@ -389,99 +392,11 @@ export const worldActivity = async () => (await cached("world-totals",worldLifet
   return { size:Number(size[0].n),activity:{ countries:regions.length,members:Number(members[0].n),jokes:Number(totals[0].jokes),reactions:Number(totals[0].reactions),regions } };
 })).activity;
 
-/* Recovery */
-
-// Ends every existing session and starts one for the new token. `owner` selects the guest from a still-valid secret.
-const rotate = (token: string, now: number, owner: string, ...values: (string | number)[]) => {
-  const holder = "(SELECT owner FROM guest_tokens WHERE token=?)";
-  return [
-    sql(`INSERT INTO guest_tokens(token,owner,expires) SELECT ?,owner,? FROM (${owner}) RETURNING owner`,digest(token),now+guestLifetime,...values),
-    sql(`UPDATE sessions SET expires=0 WHERE id=${holder}`,digest(token)),
-    sql(`DELETE FROM guest_tokens WHERE owner=${holder} AND token<>?`,digest(token),digest(token)),
-    sql(`DELETE FROM recovery_email_tokens WHERE owner=${holder}`,digest(token)),
-  ];
-};
-
-export async function issueRecovery(owner: string) {
-  const code = newSecret();
-  await sql("INSERT INTO recovery(owner,code,expires) VALUES (?,?,?) ON CONFLICT(owner) DO UPDATE SET code=excluded.code,expires=excluded.expires",owner,digest(code),Date.now()+365*day).run();
-  return code;
-}
-export const revokeRecovery = (owner: string) => sql("DELETE FROM recovery WHERE owner=?",owner).run();
-
-export async function restoreGuest(code: unknown) {
-  const invalid = () => new RequestError("Invalid or expired recovery code.");
-  if (typeof code !== "string" || !secretPattern.test(code.trim())) throw invalid();
-  const token = newSecret();
-  const now = Date.now();
-  const results = await db().batch([...rotate(token,now,"SELECT owner FROM recovery WHERE code=? AND expires>?",digest(code.trim()),now),
-    sql("DELETE FROM recovery WHERE code=?",digest(code.trim()))]);
-  if (!results[0].results.length) throw invalid();
-  return token;
-}
-
-export function normalizeRecoveryEmail(value: unknown) {
-  if (typeof value !== "string") throw new RequestError("Enter a valid email address.");
-  const email = value.trim().toLowerCase();
-  if (email.length>254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new RequestError("Enter a valid email address.");
-  return email;
-}
 export const keyedDigest = (purpose: string, value: string) => {
   const key = process.env.APP_SECRET;
   if (!key || key.length<32) throw new RequestError("This instance is not configured.",503);
   return createHmac("sha256",key).update(purpose+":"+value).digest("hex");
 };
-
-export async function recoveryStatus(owner: string | null) {
-  if (!owner) return { key:false,email:false };
-  const row = await sql("SELECT EXISTS(SELECT 1 FROM recovery WHERE owner=?1 AND expires>?2) key,EXISTS(SELECT 1 FROM recovery_email WHERE owner=?1) email",owner,Date.now())
-    .first<{ key: number; email: number }>();
-  return { key:!!row?.key,email:!!row?.email };
-}
-
-export async function createEmailLink(owner: string | null, email: string, purpose: "verify" | "restore") {
-  const address = keyedDigest("email",email);
-  await consumeQuota("recovery-email:"+address,2);
-  if (purpose === "restore") {
-    owner = (await sql("SELECT owner FROM recovery_email WHERE email_digest=?",address).first<{ owner: string }>())?.owner ?? null;
-    if (!owner) return null;
-  }
-  if (!owner) throw new RequestError("Guest session required.",401);
-  if (purpose === "verify") await consumeQuota("recovery-email-owner:"+owner,3);
-  const value = newSecret();
-  await sql(`INSERT INTO recovery_email_tokens(token,owner,email_digest,purpose,expires) VALUES (?,?,?,?,?)
-    ON CONFLICT(owner,purpose) DO UPDATE SET token=excluded.token,email_digest=excluded.email_digest,expires=excluded.expires`,
-    digest(value),owner,address,purpose,Date.now()+15*60000).run();
-  return value;
-}
-export const revokeEmailLink = (value: string) => sql("DELETE FROM recovery_email_tokens WHERE token=?",digest(value)).run();
-
-export async function redeemEmailLink(value: unknown, purpose: unknown, viewerId: string | null) {
-  const invalid = () => new RequestError("Invalid or expired email link.");
-  if (typeof value !== "string" || !secretPattern.test(value) || (purpose !== "verify" && purpose !== "restore")) throw invalid();
-  const now = Date.now();
-  if (purpose === "restore") {
-    if (viewerId) throw new RequestError("Restore from a browser without an active guest session.",409);
-    const token = newSecret();
-    const [inserted] = await db().batch(rotate(token,now,`SELECT t.owner FROM recovery_email_tokens t JOIN recovery_email e ON e.owner=t.owner AND e.email_digest=t.email_digest
-      WHERE t.token=? AND t.purpose='restore' AND t.expires>?`,digest(value),now));
-    if (!inserted.results.length) throw invalid();
-    return token;
-  }
-  const link = await sql("SELECT owner,email_digest FROM recovery_email_tokens WHERE token=? AND purpose='verify' AND expires>?",digest(value),now).first<{ owner: string; email_digest: string }>();
-  if (!link) throw invalid();
-  if (viewerId !== link.owner) throw new RequestError("Open this verification link in the browser that requested it.",403);
-  const [saved] = await db().batch([
-    sql(`INSERT INTO recovery_email(owner,email_digest) SELECT ?1,?2 WHERE NOT EXISTS(SELECT 1 FROM recovery_email WHERE email_digest=?2 AND owner<>?1)
-      ON CONFLICT(owner) DO UPDATE SET email_digest=excluded.email_digest RETURNING owner`,link.owner,link.email_digest),
-    sql("DELETE FROM recovery_email_tokens WHERE owner=?",link.owner),
-  ]);
-  if (!saved.results.length) throw new RequestError("This email cannot be used for this guest.",409);
-  return null;
-}
-
-export const removeRecoveryEmail = (owner: string) => db().batch([
-  sql("DELETE FROM recovery_email_tokens WHERE owner=?",owner),sql("DELETE FROM recovery_email WHERE owner=?",owner)]);
 
 /* A guest's own data */
 
@@ -502,7 +417,7 @@ export const deleteGuest = (owner: string) => db().batch([
   sql("DELETE FROM flags WHERE item IN (SELECT id FROM posts WHERE owner=?1 UNION ALL SELECT id FROM comments WHERE owner=?1)",owner),
   sql("UPDATE posts SET body='',hidden=1,question=NULL,country=NULL,language=NULL,fingerprint=NULL WHERE owner=?",owner),
   sql("UPDATE comments SET body='',moderated_body=NULL,country=NULL,language=NULL,fingerprint=NULL WHERE owner=?",owner),
-  ...["likes","bookmarks","reports","reply_reports","presence_buckets","presence","guest_settings","recovery","recovery_email","recovery_email_tokens","guest_tokens","appeals","restrictions"]
+  ...["likes","bookmarks","reports","reply_reports","presence_buckets","presence","guest_settings","recovery","recovery_email","recovery_email_tokens","guest_tokens","google_accounts","sign_in_attempts","appeals","restrictions"]
     .map(table => sql(`DELETE FROM ${table} WHERE owner=?`,owner)),
   sql("UPDATE sessions SET expires=0 WHERE id=?",owner),
   refreshEverything(),
@@ -513,6 +428,7 @@ export const cleanUp = (now = Date.now()) => db().batch([
   sql("DELETE FROM quotas WHERE expires<?",now),
   sql("DELETE FROM presence_buckets WHERE bucket<?",now-day),
   sql("DELETE FROM recovery_email_tokens WHERE expires<?",now),
+  sql("DELETE FROM sign_in_attempts WHERE expires<?",now),
   sql("DELETE FROM guest_tokens WHERE expires<?",now),
   sql("DELETE FROM page_cache WHERE made<?",now-day),
   sql("DELETE FROM evidence WHERE expires<?",now),

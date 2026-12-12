@@ -54,16 +54,17 @@ test("optional email recovery verifies ownership and restores the same guest aft
     const device=await fresh.newPage();
     await device.goto("/#recovery-settings");
     await device.getByRole("textbox",{name:"Private recovery email"}).fill(email);
-    await device.getByRole("button",{name:"Send magic link"}).click();
+    await device.getByRole("button",{name:"Continue with email"}).click();
     const recovery=await linkAt(1);
     await device.goto(recovery);
-    await device.getByRole("button",{name:"Restore my guest"}).click();
-    await expect(device.getByRole("status")).toHaveText("Guest activity restored.");
+    await device.getByRole("button",{name:"Sign in",exact:true}).click();
+    await expect(device.getByRole("status")).toHaveText("You’re signed in.");
     const reused=await stranger.request.post("/api/nobio",{headers:{origin},data:{
       action:"redeem-email",purpose:"restore",token:new URLSearchParams(new URL(recovery).hash.slice(1)).get("token"),
     }});
     expect(reused.status()).toBe(400);
-    expect((await (await persistent.request.get(origin+"/api/nobio")).json()).session).toBe(false);
+    // Signing in on a second device leaves the first one signed in.
+    expect((await (await persistent.request.get(origin+"/api/nobio")).json()).session).toBe(true);
     const state=await (await fresh.request.get("/api/nobio")).json();
     expect(state.mine).toHaveLength(1);
     expect(JSON.stringify(state)).not.toContain(email);

@@ -25,5 +25,5 @@ export type Snapshot = {
   decisions: Decision[];
   challenge: { id: string; body: string };
   session: boolean;
-  recovery: { key: boolean; email: boolean; available: boolean; captchaSiteKey?:string };
+  recovery: { key: boolean; email: boolean; google: boolean; available: boolean; googleAvailable: boolean; captchaSiteKey?:string };
 };

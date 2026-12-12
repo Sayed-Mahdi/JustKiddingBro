@@ -1,54 +1,57 @@
 "use client";
 
+import { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { accountTaken } from "../../lib/brand";
 import { useText } from "../../lib/i18n";
 
-import { useEffect, useState } from "react";
-import Link from "next/link";
-
+// Finishes a sign-in that left the site: an emailed link, or the way back from Google.
 export default function RecoverPage() {
   const t = useText();
-  const [link,setLink]=useState<{ token:string; purpose:string } | null>(null);
-  const [message,setMessage]=useState("");
-  const [busy,setBusy]=useState(false);
-  const [complete,setComplete]=useState(false);
+  const [link,setLink] = useState<{ action: string; purpose?: string } & Record<string,string>>();
+  const [message,setMessage] = useState("");
+  const [busy,setBusy] = useState(false);
+  const [complete,setComplete] = useState(false);
+  const started = useRef(false);
 
-  useEffect(()=>{
-    const params=new URLSearchParams(window.location.hash.slice(1));
-    const token=params.get("token");
-    const purpose=params.get("purpose");
-    if (!token || !["verify","restore"].includes(purpose ?? "")) return;
-    const frame=requestAnimationFrame(()=>{
-      window.history.replaceState(null,"",window.location.pathname);
-      setLink({token,purpose:purpose!});
-    });
-    return ()=>cancelAnimationFrame(frame);
-  },[]);
-
-  async function redeem() {
-    if (!link || busy) return;
+  const redeem = useCallback(async (request: Record<string,string>, bring = false) => {
     setBusy(true);
     try {
-      const response=await fetch("/api/nobio",{
-        method:"POST",credentials:"same-origin",headers:{ "Content-Type":"application/json" },
-        body:JSON.stringify({action:"redeem-email",...link}),
-      });
-      const result=await response.json();
+      const response = await fetch("/api/nobio",{ method:"POST",credentials:"same-origin",headers:{ "Content-Type":"application/json" },body:JSON.stringify({ ...request,bring }) });
+      const result = await response.json();
       if (!response.ok) throw new Error(result.error);
-      setMessage(link.purpose.endsWith("verify") ? "Recovery email verified." : "Guest activity restored.");
-      setLink(null);
+      setMessage(request.purpose === "verify" && !bring ? "Recovery email verified." : "You’re signed in.");
+      setLink(undefined);
       setComplete(true);
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "The request could not be completed.");
     } finally { setBusy(false); }
-  }
+  },[]);
+
+  useEffect(() => {
+    if (started.current) return;
+    const mail = new URLSearchParams(location.hash.slice(1)), google = new URLSearchParams(location.search);
+    const token = mail.get("token"), purpose = mail.get("purpose"), state = google.get("state"), code = google.get("code");
+    if (!state && (!token || !["verify","restore"].includes(purpose ?? ""))) return;
+    started.current = true;
+    // One-time values leave the address bar and the history at once.
+    history.replaceState(null,"",location.pathname);
+    requestAnimationFrame(() => {
+      if (!state) return setLink({ action:"redeem-email",token:token!,purpose:purpose! });
+      if (!code) return setMessage("Couldn’t sign in with Google. Please try again.");
+      const request = { action:"google-finish",state,code };
+      setLink(request);
+      void redeem(request);
+    });
+  },[redeem]);
 
   return <main className="shell">
     <section className="settings" aria-labelledby="recover-title">
       <h1 id="recover-title" className="page-title">{t("Guest recovery")}</h1>
-      {link && <button className="primary" disabled={busy} onClick={()=>void redeem()}>
-        {t(link.purpose.endsWith("verify") ? "Verify recovery email" : "Restore my guest")}
-      </button>}
-      {!link && !complete && <p>{t("Open your latest recovery email to continue.")}</p>}
+      {link?.purpose && message !== accountTaken && <button className="primary" disabled={busy} onClick={() => void redeem(link)}>
+        {t(link.purpose === "verify" ? "Verify recovery email" : "Sign in")}</button>}
+      {link && message === accountTaken && <button className="primary" disabled={busy} onClick={() => void redeem(link,true)}>{t("Move my activity there")}</button>}
+      {!link && !complete && !message && <p>{t("Open your latest recovery email to continue.")}</p>}
       {message && <p role="status">{t(message)}</p>}
       <Link className="text-action" href="/#recovery-settings">{t("Go to My Space")}</Link>
     </section>

@@ -5,8 +5,8 @@ import ts from "typescript";
 // The JSON list holds labels that reach t() through a variable, such as tab names and challenge prompts.
 export function interfaceMessageKeys() {
   const keys=new Set(JSON.parse(readFileSync(new URL("./interface-dynamic-keys.json",import.meta.url),"utf8")));
-  const files=["app/nobio.tsx","app/reactions.tsx","app/decisions.tsx","app/private-settings.tsx","app/world-controls.tsx","app/globe.tsx","app/recover/page.tsx","lib/turnstile.ts",
-    "lib/translation.ts","lib/joke-card.ts","lib/store.ts","lib/moderation.ts","lib/api.ts","lib/turnstile-server.ts"];
+  const files=["app/nobio.tsx","app/reactions.tsx","app/decisions.tsx","app/account.tsx","app/private-settings.tsx","app/world-controls.tsx","app/globe.tsx","app/recover/page.tsx","lib/turnstile.ts",
+    "lib/translation.ts","lib/joke-card.ts","lib/store.ts","lib/moderation.ts","lib/accounts.ts","lib/api.ts","lib/turnstile-server.ts"];
   for (const name of files) {
     const tree=ts.createSourceFile(name,readFileSync(resolve(name),"utf8"),ts.ScriptTarget.Latest,true);
     function literals(node) {

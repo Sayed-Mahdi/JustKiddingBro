@@ -484,17 +484,27 @@ test("authors can revise and remove their joke and recover or export privately",
   await page.getByRole("button",{name:"My Space"}).click();
   await page.getByRole("button",{name:"Settings",exact:true}).click();
   await page.getByRole("button",{name:"Generate recovery key"}).click();
-  const code=await page.getByRole("textbox",{name:"Recovery key"}).inputValue();
+  const shown=page.getByRole("textbox",{name:"Your recovery key"});
+  const code=await shown.inputValue();
   expect(code).toMatch(/^[a-f0-9]{64}$/);
+  await page.context().grantPermissions(["clipboard-read","clipboard-write"]);
+  await page.getByRole("button",{name:"Copy key"}).click();
+  await expect(page.getByText("Recovery key copied.")).toBeVisible();
+  expect(await page.evaluate(()=>navigator.clipboard.readText())).toBe(code);
+  await expect(shown).toHaveValue("•".repeat(12)+code.slice(-4));
 
   const restored=await browser.newContext({baseURL:"http://127.0.0.1:3100"});
   const device=await restored.newPage();
   await device.goto("/");
   await device.getByRole("button",{name:"My Space"}).click();
-  await device.getByRole("button",{name:"Settings",exact:true}).click();
+  // A new visitor sees this straight away, without opening Settings.
+  await device.getByRole("textbox",{name:"Recovery key"}).fill("0".repeat(64));
+  await device.getByRole("button",{name:"Restore guest"}).click();
+  await expect(device.getByText("Invalid or expired recovery code.")).toBeVisible();
   await device.getByRole("textbox",{name:"Recovery key"}).fill(code);
   await device.getByRole("button",{name:"Restore guest"}).click();
   await expect(device.getByText("Guest activity restored.",{exact:false})).toBeVisible();
+  await device.getByRole("button",{name:"Settings",exact:true}).click();
   const download=device.waitForEvent("download");
   await device.getByRole("button",{name:"Download my data"}).click();
   expect((await download).suggestedFilename()).toBe("nobio-export.json");

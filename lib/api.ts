@@ -6,8 +6,9 @@ import { recoveryEmailAvailable, sendRecoveryEmail } from "./recovery-mail";
 import { batchLimit, translateBatch, type Claim, type TranslationItem } from "./server-translation";
 import { screen } from "./moderation";
 import { staffDecision, staffQueue, staffSignIn, staffVerified } from "./staff";
-import { consumeQuota, createEmailLink, deleteGuest, exportGuest, feedPage, guest, guestLifetime, heartbeat, issueRecovery, keyedDigest, mutate, normalizeRecoveryEmail,
-  randomJoke, recoveryStatus, redeemEmailLink, removeRecoveryEmail, renewGuest, restoreGuest, revokeEmailLink, revokeRecovery, snapshot, viewer, worldActivity } from "./store";
+import { createEmailLink, finishGoogle, googleAvailable, issueRecovery, normalizeRecoveryEmail, recoveryStatus, redeemEmailLink, removeRecoveryEmail, restoreGuest,
+  revokeEmailLink, revokeRecovery, signOut, startGoogle, unlinkGoogle } from "./accounts";
+import { consumeQuota, deleteGuest, exportGuest, feedPage, guest, guestLifetime, heartbeat, keyedDigest, mutate, randomJoke, renewGuest, snapshot, viewer, worldActivity } from "./store";
 import { providers } from "./translation-provider";
 import { slowDownBots, turnstileSiteKey, verifyHuman } from "./turnstile-server";
 import { isCountry } from "./world";
@@ -20,6 +21,8 @@ const send = (payload: unknown, status = 200, headers: Record<string,string> = {
 const secure = () => (process.env.NOBIO_PUBLIC_URL ?? "").startsWith("https:");
 // Browsers accept a __Host- cookie only over HTTPS and only from this exact host.
 const guestCookie = () => secure() ? "__Host-jkb_guest" : "nobio_local_guest";
+// Ties a Google sign-in to the browser that started it.
+const googleCookie = () => secure() ? "__Host-jkb_google" : "jkb_google";
 const staffCookie = () => secure() ? "__Host-jkb_staff" : "jkb_staff";
 const setCookie = (name: string, value: string, seconds: number) => ({ "Set-Cookie":`${name}=${value}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${seconds}${secure() ? "; Secure" : ""}` });
 function cookie(request: Request, name: string) {
@@ -55,7 +58,7 @@ async function readJson(request: Request): Promise<Record<string,unknown>> {
 
 async function state(owner: string | null, focus: string | null, language: string | null, edge: Edge) {
   const [current,recovery] = await Promise.all([snapshot(owner,focus,language),recoveryStatus(owner)]);
-  return { ...current,detectedCountry:edge.country,recovery:{ ...recovery,available:recoveryEmailAvailable(),captchaSiteKey:turnstileSiteKey() } };
+  return { ...current,detectedCountry:edge.country,recovery:{ ...recovery,available:recoveryEmailAvailable(),googleAvailable:googleAvailable(),captchaSiteKey:turnstileSiteKey() } };
 }
 
 async function read(request: Request, edge: Edge) {
@@ -85,43 +88,51 @@ async function write(request: Request, edge: Edge) {
   const token = cookie(request,guestCookie());
   const owner = await viewer(token);
   const signedIn = (value: string) => send({ ok:true },200,setCookie(guestCookie(),value,guestLifetime/1000));
-  const mustBeNew = () => { if (owner) throw new RequestError("Restore from a browser without an active guest session.",409); };
   const limit = (name: string, count: number, seconds?: number) => consumeQuota(name+":"+visitor(edge),count,seconds);
+  const limitRestores = async () => { await limit("restore",edge.ip ? 10 : 40); await limit("restore-day",edge.ip ? 60 : 2000,86400); };
+  const admit = () => limit("signup",edge.ip ? 10 : 120);
+  // The visitor agreed to move what this browser's guest did into the account they are opening.
+  const bring = input.bring === true;
 
   switch (input.action) {
     case "session":
       if (owner) return send({ ok:true });
-      await limit("signup",edge.ip ? 10 : 120);
+      await admit();
       await verifyHuman(input.captchaToken,edge.ip);
       return signedIn((await guest()).token);
     case "restore-guest":
-      mustBeNew();
-      await limit("restore",edge.ip ? 10 : 40);
+      await limitRestores();
       await verifyHuman(input.captchaToken,edge.ip);
-      return signedIn(await restoreGuest(input.code));
+      return signedIn(await restoreGuest(input.code,owner,bring));
     case "redeem-email": {
-      await limit("restore",edge.ip ? 10 : 40);
-      const restored = await redeemEmailLink(input.token,input.purpose,owner);
-      return restored ? signedIn(restored) : send({ ok:true });
+      await limitRestores();
+      const opened = await redeemEmailLink(input.token,owner,bring,admit);
+      return opened ? signedIn(opened) : send({ ok:true });
+    }
+    case "google-start": {
+      await limitRestores();
+      const { state,url } = await startGoogle(owner);
+      return send({ url },200,setCookie(googleCookie(),state,600));
+    }
+    case "google-finish": {
+      await limitRestores();
+      const opened = await finishGoogle(input.state,cookie(request,googleCookie()),input.code,owner,bring,admit);
+      return opened ? signedIn(opened) : send({ ok:true });
     }
     case "request-recovery-email":
     case "verify-recovery-email": {
       if (!recoveryEmailAvailable()) return send({ error:"Email recovery is unavailable on this instance." },503);
       const purpose = input.action === "verify-recovery-email" ? "verify" : "restore";
       if (purpose === "verify" && !owner) return send({ error:"Guest session required." },401);
-      if (purpose === "restore") mustBeNew();
+      if (purpose === "restore" && owner) return send({ error:"Invalid request." },400);
       await limit("email",6);
+      await limit("email-day",edge.ip ? 12 : 500,86400);
       if (purpose === "restore") await verifyHuman(input.captchaToken,edge.ip);
       const email = normalizeRecoveryEmail(input.email);
-      const link = await createEmailLink(owner,email,purpose);
-      // A restore request answers the same way whether or not the address is linked.
-      if (purpose === "restore") {
-        if (link) edge.defer(sendRecoveryEmail(email,link,purpose).catch(async () => { await revokeEmailLink(link); }));
-      } else if (link) {
-        try { await sendRecoveryEmail(email,link,purpose); } catch {
-          await revokeEmailLink(link);
-          return send({ error:"Couldn’t send a verification email. Try again later." },503);
-        }
+      const link = await createEmailLink(owner,email);
+      try { await sendRecoveryEmail(email,link,purpose); } catch {
+        await revokeEmailLink(link);
+        return send({ error:"Couldn’t send a verification email. Try again later." },503);
       }
       return send({ ok:true });
     }
@@ -130,6 +141,10 @@ async function write(request: Request, edge: Edge) {
   await consumeQuota("write:"+owner,60);
   switch (input.action) {
     case "remove-recovery-email": await removeRecoveryEmail(owner); return send({ ok:true });
+    case "unlink-google": await unlinkGoogle(owner); return send({ ok:true });
+    case "sign-out":
+      await signOut(owner,token!,input.everywhere === true,input.confirm === true);
+      return send({ ok:true },200,setCookie(guestCookie(),"",0));
     case "issue-recovery": return send({ code:await issueRecovery(owner) });
     case "revoke-recovery": await revokeRecovery(owner); return send({ ok:true });
     case "export": return send(await exportGuest(owner));
