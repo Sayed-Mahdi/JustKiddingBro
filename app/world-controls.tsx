@@ -108,8 +108,7 @@ function WorldView() {
   const inspired = data?.inspired ?? [];
   const highlight = selected && countrySummary(selected,data?.regions ?? [],inspired,t,language);
   const places = [...new Set([...(data?.regions ?? []),...inspired].map(row => row.country))];
-  const totals = [[data?.countries,"Countries & regions joined"],[data?.members,"Total members"],[data?.jokes,"Jokes shared"],[data?.reactions,"Reactions worldwide"],
-    ...(inspired.length ? [[inspired.length,"Countries inspiring our stories"] as const] : [])] as const;
+  const totals = [[data?.countries,"Countries & regions joined"],[data?.members,"Total members"],[data?.jokes,"Jokes shared"],[data?.reactions,"Reactions worldwide"]] as const;
   return <>
     <div className="world-hero">
       <strong className="world-lede">{t("The world is laughing.")}</strong>

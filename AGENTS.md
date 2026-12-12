@@ -20,7 +20,7 @@
 - Wrangler reads `.env.local` by itself. Keep test servers isolated from it, or tests will spend the real Workers AI allowance.
 - Run production Wrangler commands through `node scripts/wrangler.mjs`, which uses the OAuth login. The translation token in `.env.local` otherwise overrides it. Production secrets live in `~/.config/justkiddingbro/`, never in the repository.
 - Country sharing is opt-in and off by default, through the composer switch. Keep it off by default unless a lawful basis is documented.
-- The globe marks countries with a visible, country-labeled joke and sends solid arrows only from those countries to the fictional JustKiddingBro Island. Countries that inspired a JustKiddingBro original get a round badge, a dotted arrow and their own count, always explained on screen. Never count them as visitors, and never add decorative activity.
+- The globe marks countries with a visible, country-labeled joke and sends solid arrows only from those countries to the fictional JustKiddingBro Island. Countries that inspired a JustKiddingBro original get a round badge and a dotted arrow, always explained on screen. Never count them as visitors, and never add decorative activity.
 - Blockers and post-launch work: `docs/LAUNCH_READINESS.md`. Public deployment needs Sayed's explicit approval.
 - Moderation rules, limits and the automatic-hold policy are in `docs/trust-and-safety.md`, and legal escalation is in `docs/escalation.md`. The AI check only flags. Never let it remove content on its own.
 - Before every push, audit the exact staged tree for credentials, user content, databases and fixture payloads.
