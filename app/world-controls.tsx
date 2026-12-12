@@ -6,9 +6,10 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import Globe, { CountryFlag, countryStats } from "./globe";
-import { countryName, languages } from "../lib/world";
+import { countryName, isLanguage, languages } from "../lib/world";
 import type { Language, WorldActivity } from "../lib/world";
-import { getTranslation, identifyLanguage, queueVisibleTranslation } from "../lib/translation";
+import { finishedTranslation, getTranslation, rememberTranslation, TranslationDelay } from "../lib/translation";
+import type { CachedTranslation } from "../lib/model";
 import { interfaceLanguages, type InterfaceLocale } from "../lib/interface-locale";
 import type { ContentKind, Result } from "../lib/translation";
 
@@ -30,12 +31,12 @@ export function readPreferences(): Preferences {
 function useLanguageNames() {
   const { language } = useInterface();
   const names = new Intl.DisplayNames([language],{type:"language"});
-  return (code:Language) => language === "en" ? languages[code] : names.of(code) ?? languages[code];
+  return (code:string) => language === "en" && isLanguage(code) ? languages[code] : names.of(code) ?? code;
 }
 
 export function LanguageOptions() {
   const name = useLanguageNames();
-  return Object.keys(languages).map(code => <option key={code} value={code}>{name(code as Language)}</option>);
+  return Object.keys(languages).map(code => <option key={code} value={code}>{name(code)}</option>);
 }
 
 function Panel({ label, icon, children }: { label: string; icon: ReactNode; children: (open: boolean) => ReactNode }) {
@@ -150,78 +151,84 @@ export function WorldControl({ hosted }: { hosted: boolean }) {
   </Panel>;
 }
 
-export function ContentText({ id, body, language, kind, prefs, href }: {
-  id: string; body: string; language?: Language | null; kind: ContentKind; prefs: Preferences; href?: string;
+export function ContentText({ id, body, language, kind, prefs, href, translation }: {
+  id: string; body: string; language?: string | null; kind: ContentKind; prefs: Preferences; href?: string; translation?: CachedTranslation;
 }) {
   const t = useText();
   const name = useLanguageNames();
   const target = prefs.language;
-  const [source,setSource] = useState<Language | "">(language ?? "");
-  const [manual,setManual] = useState(false);
-  const [failed,setFailed] = useState(false);
-  const [text,setText] = useState<Result>();
+  const [source,setSource] = useState<Language | "">("");
   const [original,setOriginal] = useState(false);
   const [status,setStatus] = useState("");
   const [busy,setBusy] = useState(false);
-  const [detected,setDetected] = useState<Language>();
-  useEffect(() => {
-    if (language) return;
-    let active = true;
-    void identifyLanguage(body).then(value => { if (active) setDetected(value); }).catch(() => {});
-    return () => { active = false; };
-  },[body,language]);
-  const from = source || language || detected;
-  const [autoFailure,setAutoFailure] = useState<string>();
+  const [fetched,setFetched] = useState<Result>();
+  const [failure,setFailure] = useState<string>();
   const content = useRef<HTMLElement | null>(null);
-  const packet = from && from!==target ? [id,body,kind,from,target,prefs.fallback].join("\0") : null;
+  const known = source || (isLanguage(language) ? language : undefined);
+  const delivered = translation?.target === target ? translation : undefined;
+  const text = fetched?.target === target ? fetched : delivered ?? finishedTranslation({ id,body,kind },target);
+  const packet = [id,body,kind,target,prefs.fallback].join("\0");
+  const failed = failure === packet;
+  // The author's language settles it. Otherwise the provider decides and says so.
+  const needed = language !== target && !text;
+
   useEffect(()=>{
-    if (!prefs.automatic || !packet || !from || !content.current || !("IntersectionObserver" in window)) return;
-    const controller=new AbortController();
-    const observer=new IntersectionObserver(([entry])=>{
-      if (!entry.isIntersecting) return;
-      observer.disconnect();
-      void queueVisibleTranslation(
-        ()=>getTranslation({id,body,kind,source:from,target,fallback:prefs.fallback}),controller.signal,
-      ).then(result=>{
-        if (!controller.signal.aborted) { setText(result); setAutoFailure(undefined); }
-      }).catch(()=>{
-        if (!controller.signal.aborted) setAutoFailure(packet);
-      });
+    if (delivered) rememberTranslation({ id,body,kind },delivered);
+  },[id,body,kind,delivered]);
+
+  useEffect(()=>{
+    if (!prefs.automatic || !needed || !content.current || !("IntersectionObserver" in window)) return;
+    const item={ id,body,kind };
+    let active=true;
+    let timer:ReturnType<typeof setTimeout> | undefined;
+    const run=(attempt:number)=>void getTranslation(item,{ source:known,target,fallback:prefs.fallback }).then(result=>{
+      if (active) { setFetched(result); setFailure(undefined); }
+    }).catch(error=>{
+      if (!active) return;
+      if (error instanceof TranslationDelay && error.retryAfter<=90 && attempt<2) {
+        timer=setTimeout(()=>run(attempt+1),error.retryAfter*1000+Math.random()*1500);
+      } else setFailure(packet);
     });
+    // Start just before a card scrolls into view.
+    const observer=new IntersectionObserver(entries=>{
+      if (!entries.some(entry=>entry.isIntersecting)) return;
+      observer.disconnect();
+      run(0);
+    },{ root:content.current.closest(".feed-scroll"),rootMargin:"500px 0px" });
     observer.observe(content.current);
-    return ()=>{controller.abort();observer.disconnect();};
-  },[id,body,kind,from,target,packet,prefs.automatic,prefs.fallback]);
-  const translated = !original && text?.target === target && text.source !== target ? text : undefined;
-  const canRequest = !!from && from!==target && (!prefs.automatic || original || failed || autoFailure===packet);
+    return ()=>{ active=false; clearTimeout(timer); observer.disconnect(); };
+  },[id,body,kind,known,target,packet,needed,prefs.automatic,prefs.fallback]);
+
+  const different = text && text.source !== target && text.value.trim() !== body.trim() ? text : undefined;
+  const translated = !original && (prefs.automatic || fetched) ? different : undefined;
+  const canRequest = !translated && language !== target && (!!different || !text && (!prefs.automatic || failed));
 
   async function translate() {
-    if (!from || busy) return;
-    if (text?.target === target && (!from || text.source === from) && text.source !== target) { setOriginal(false); return; }
+    if (busy) return;
+    if (different) { setFetched(different); setOriginal(false); return; }
     setBusy(true);
-    setFailed(false);
+    setFailure(undefined);
     setStatus("Preparing translation…");
     try {
-      const result = await getTranslation({ id, body, kind, source:from, target, fallback: prefs.fallback });
-      setText(result);
-      setAutoFailure(undefined);
+      const result = await getTranslation({ id,body,kind },{ source:known,target,fallback:prefs.fallback });
+      setFetched(result);
       setOriginal(false);
       setStatus(result.source === target ? t("Already in {language}.").replace("{language}",name(target)) : "");
     } catch (error) {
-      setFailed(true);
-      setManual(true);
+      setFailure(packet);
       setStatus(error instanceof Error ? error.message : "Translation is unavailable.");
     } finally { setBusy(false); }
   }
 
-  const label={dir:"auto",lang:translated?.target ?? from ?? undefined};
+  const label={dir:"auto",lang:translated?.target ?? language ?? text?.source};
   const value=translated?.value ?? body;
   return <>
     {href ? <a ref={element=>{content.current=element;}} href={href} {...label}>{value}</a> :
       <p ref={element=>{content.current=element;}} className={kind === "post" ? "post-body" : "reply-text"} {...label}>{value}</p>}
     {(translated || canRequest || status) && <div className="translation-actions">
       {translated ? <><span>{t("Translated from")} {name(translated.source)}</span> <button className="plain" onClick={() => setOriginal(true)}>{t("View original")}</button></> :
-      <>{canRequest && <button className="plain" disabled={busy} onClick={() => void translate()}>{failed || autoFailure===packet ? t("Retry translation") : t("Translate to")+" "+name(target)}</button>}
-        {manual && <label>{t("Original language")} <select value={source} onChange={event => { setSource(event.target.value as Language | ""); setText(undefined); setStatus(""); setFailed(false); }}>
+      <>{canRequest && <button className="plain" disabled={busy} onClick={() => void translate()}>{failed ? t("Retry translation") : t("Translate to")+" "+name(target)}</button>}
+        {failed && !prefs.fallback && <label>{t("Original language")} <select value={source} onChange={event => { setSource(event.target.value as Language | ""); setStatus(""); setFailure(undefined); }}>
           <option value="">{t("Detect automatically")}</option><LanguageOptions />
         </select></label>}</>}
       {status && <span role="status">{t(status)}</span>}

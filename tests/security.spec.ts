@@ -43,9 +43,9 @@ test("separate guests cannot see or modify each other's private activity", async
       expect((await author.post("/api/nobio",{headers,data:{action:"restore-guest",code}})).status()).toBe(400);
       expect((await recovered.post("/api/nobio",{headers,data:{action:"delete",post:id}})).ok()).toBe(true);
       expect((await stranger.get("/api/card/"+id)).status()).toBe(404);
-      expect((await stranger.post("/api/translate?kind=post&id="+id+"&source=en&target=fr",{
-        headers:{origin,"x-nobio-translate":"1"},
-      })).status()).toBe(404);
+      expect((await (await stranger.post("/api/translate",{
+        headers:{origin,"x-nobio-translate":"1"},data:{target:"fr",items:[{kind:"post",id}]},
+      })).json()).items).toEqual([{kind:"post",id,state:"missing"}]);
       expect(await (await stranger.get("/p/"+id)).text()).not.toContain("Isolated authorization fixture.");
     } finally { await recovered.dispose(); }
   } finally { await author.dispose(); await stranger.dispose(); }

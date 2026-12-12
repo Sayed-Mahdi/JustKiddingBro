@@ -4,7 +4,7 @@ import type { Language } from "./world";
 type Session = { translate(text: string, options?: {signal:AbortSignal}): Promise<string>; destroy(): void };
 type Detector = { detect(text: string): Promise<{ detectedLanguage: string; confidence: number }[]>; destroy(): void };
 type Pair = { sourceLanguage: Language; targetLanguage: Language };
-export type Result = { value: string; source: Language; target: Language };
+export type Result = { value: string; source: string; target: string };
 export type ContentKind = "post" | "comment";
 
 const browser = globalThis as typeof globalThis & {
@@ -62,83 +62,118 @@ async function within<T>(ms: number, run: (signal:AbortSignal)=>Promise<T>) {
   } finally { clearTimeout(timeout); }
 }
 
-export function getTranslation(options: { id:string; kind:ContentKind; body:string; source:Language; target:Language; fallback:boolean }) {
-  const { id,kind,body,source,target,fallback }=options;
-  const key=JSON.stringify([kind,id,body,source,target,fallback]);
-  return memo(translations,key,async()=>{
-    if (source===target) return { value:body,source,target };
-    async function native() {
-      const factory=browser.Translator;
-      return within(1800,async signal=>{
-        const pair={sourceLanguage:source,targetLanguage:target};
-        // A model download has no predictable latency. Only try a model already installed.
-        if (!factory || await factory.availability(pair)!=="available" || signal.aborted) {
-          throw new Error("On-device translation is unavailable for this language pair.");
-        }
-        const session=await factory.create({...pair,signal});
-        try {
-          if (signal.aborted) throw new Error("Translation timed out. Please retry.");
-          return {value:await session.translate(body,{signal}),source,target};
-        } finally { session.destroy(); }
+export type Item = { id:string; kind:ContentKind; body:string };
+const itemKey=({id,kind,body}:Item,target:string)=>JSON.stringify([kind,id,target,body]);
+
+// Finished text survives feed refreshes, tab switches and cards shown in two places.
+const finished=new Map<string,Result>();
+export const finishedTranslation=(item:Item,target:string)=>finished.get(itemKey(item,target));
+export function rememberTranslation(item:Item,result:Result) {
+  if (finished.size>=1000) finished.delete(finished.keys().next().value!);
+  finished.set(itemKey(item,result.target),result);
+  return result;
+}
+
+export class TranslationDelay extends Error {
+  constructor(readonly retryAfter:number) { super("Server translation is busy. Try again shortly."); }
+}
+
+type Job = Item & { target:Language; resolve:(result:Result)=>void; reject:(error:unknown)=>void };
+type Outcome = { id:string; kind:ContentKind; state:string; value?:string; source?:string; retryAfter?:number };
+const waiting:Job[]=[];
+let activeBatches=0;
+let flush:ReturnType<typeof setTimeout>|undefined;
+
+async function sendBatch(jobs:Job[]) {
+  const target=jobs[0].target;
+  try {
+    const outcomes=await within(9000,async signal=>{
+      const response=await fetch("/api/translate",{
+        method:"POST",headers:{"Content-Type":"application/json","X-NoBio-Translate":"1"},signal,
+        body:JSON.stringify({target,items:jobs.map(({kind,id})=>({kind,id}))}),
       });
+      const data=await response.json();
+      if (!response.ok) throw new Error(data.error ?? "Translation is unavailable.");
+      return new Map((data.items as Outcome[]).map(item=>[item.kind+item.id,item]));
+    });
+    for (const job of jobs) {
+      const outcome=outcomes.get(job.kind+job.id);
+      if (outcome?.state==="done" || outcome?.state==="same") {
+        job.resolve(rememberTranslation(job,{value:outcome.value ?? job.body,source:outcome.state==="same" ? target : outcome.source!,target}));
+      } else if (outcome?.state==="busy" || outcome?.state==="failed") job.reject(new TranslationDelay(outcome.retryAfter ?? 60));
+      else job.reject(new Error("Content unavailable."));
     }
-    if (!fallback) return native();
+  } catch (error) { for (const job of jobs) job.reject(error); }
+}
+
+function sendWaiting() {
+  flush=undefined;
+  while (activeBatches<2 && waiting.length) {
+    const target=waiting[0].target;
+    const jobs:Job[]=[];
+    for (let index=0;index<waiting.length && jobs.length<20;) {
+      if (waiting[index].target===target) jobs.push(...waiting.splice(index,1));
+      else index++;
+    }
+    activeBatches++;
+    void sendBatch(jobs).finally(()=>{activeBatches--;sendWaiting();});
+  }
+}
+
+const requested=new Map<string,Promise<Result>>();
+function serverTranslation(item:Item,target:Language) {
+  const key=itemKey(item,target);
+  const active=requested.get(key);
+  if (active) return active;
+  const result=new Promise<Result>((resolve,reject)=>{
+    waiting.push({...item,target,resolve,reject});
+    // Cards that become visible together share one request.
+    flush ??= setTimeout(sendWaiting,30);
+  }).finally(()=>requested.delete(key));
+  requested.set(key,result);
+  return result;
+}
+
+function deviceTranslation(item:Item,source:Language,target:Language) {
+  return memo(translations,JSON.stringify([source,itemKey(item,target)]),()=>within(1800,async signal=>{
+    const factory=browser.Translator;
+    const pair={sourceLanguage:source,targetLanguage:target};
+    // A model download has no predictable latency. Only try a model already installed.
+    if (!factory || await factory.availability(pair)!=="available" || signal.aborted) {
+      throw new Error("On-device translation is unavailable for this language pair.");
+    }
+    const session=await factory.create({...pair,signal});
     try {
-      return await within(6100,async signal=>{
-        const fields=new URLSearchParams({id,kind,source,target});
-        const response=await fetch("/api/translate?"+fields,{
-          method:"POST",headers:{"X-NoBio-Translate":"1"},signal,
-        });
-        const result=await response.json();
-        if (!response.ok) throw new Error(result.error ?? "Translation is unavailable.");
-        return result as Result;
-      });
-    } catch (error) {
-      try { return await native(); } catch { throw error; }
-    }
-  });
+      if (signal.aborted) throw new Error("Translation timed out. Please retry.");
+      return rememberTranslation(item,{value:await session.translate(item.body,{signal}),source,target});
+    } finally { session.destroy(); }
+  }));
+}
+
+export async function getTranslation(item:Item, {source,target,fallback}:{source?:Language;target:Language;fallback:boolean}):Promise<Result> {
+  const ready=finishedTranslation(item,target);
+  if (ready) return ready;
+  async function device() {
+    const from=source ?? await identifyLanguage(item.body);
+    if (!from) throw new Error("Choose the original language, or use a browser with language detection.");
+    return from===target ? {value:item.body,source:from,target} : deviceTranslation(item,from,target);
+  }
+  if (!fallback) return device();
+  try { return await serverTranslation(item,target); }
+  catch (error) {
+    try { return await device(); } catch { throw error; }
+  }
 }
 
 // Prefer the browser's detector. Use a local model when the browser lacks one.
-const iso3: Record<string,Language> = {
-  arb:"ar",ben:"bn",cmn:"zh",nld:"nl",eng:"en",fra:"fr",deu:"de",hin:"hi",
-  ind:"id",ita:"it",jpn:"ja",kor:"ko",pes:"fa",pol:"pl",por:"pt",rus:"ru",
-  spa:"es",swe:"sv",tam:"ta",tha:"th",tur:"tr",ukr:"uk",urd:"ur",vie:"vi",
-};
 const sourceLanguages = new Map<string,Promise<Language | undefined>>();
 
 export function identifyLanguage(text: string) {
   return memo(sourceLanguages,text,async () => {
     try { return await detectLanguage(text,true); } catch {
-      if (text.trim().length < 12) return undefined;
-      const { francAll } = await import("franc-min");
-      const [first,second] = francAll(text,{ only:Object.keys(iso3) });
-      if (!first || first[0] === "und" || (second && first[1]-second[1] < .055)) return undefined;
-      return iso3[first[0]];
+      const { likelyLanguage } = await import("./detect-language");
+      const language = likelyLanguage(text);
+      return isLanguage(language) ? language : undefined;
     }
-  });
-}
-
-const visibleJobs: (()=>void)[]=[];
-let activeVisibleJobs=0;
-
-function drainVisibleTranslations() {
-  while (activeVisibleJobs<3 && visibleJobs.length) visibleJobs.shift()?.();
-}
-
-export function queueVisibleTranslation(run:()=>Promise<Result>, signal:AbortSignal) {
-  return new Promise<Result>((resolve,reject)=>{
-    visibleJobs.push(()=>{
-      if (signal.aborted) {
-        reject(signal.reason);
-        return;
-      }
-      activeVisibleJobs++;
-      void run().then(resolve,reject).finally(()=>{
-        activeVisibleJobs--;
-        drainVisibleTranslations();
-      });
-    });
-    drainVisibleTranslations();
   });
 }

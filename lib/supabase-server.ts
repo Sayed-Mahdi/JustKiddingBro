@@ -1,4 +1,4 @@
-import { createHmac } from "node:crypto";
+import { createHash, createHmac } from "node:crypto";
 import { createServerClient } from "@supabase/ssr";
 import { createClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
@@ -64,8 +64,9 @@ function checked<T>(result: { data:T; error:{code?:string;message:string} | null
   return result.data;
 }
 
-async function snapshotFor(client: Awaited<ReturnType<typeof supabaseServer>>, focus?: string|null) {
-  const state=checked(await client.rpc("nobio_snapshot",{focus:focus && uuid.test(focus) ? focus : null})) as Snapshot;
+async function snapshotFor(client: Awaited<ReturnType<typeof supabaseServer>>, focus?: string|null, language?: string|null) {
+  const state=checked(await client.rpc("nobio_snapshot",{focus:focus && uuid.test(focus) ? focus : null,
+    ...(language ? {reader_language:language} : {})})) as Snapshot;
   const [authResult,privacyResult] = state.session ? await Promise.all([
     client.auth.getUser(),client.rpc("nobio_country_privacy"),
   ]) : [null,null];
@@ -76,11 +77,12 @@ async function snapshotFor(client: Awaited<ReturnType<typeof supabaseServer>>, f
     captchaSiteKey:configuration().siteKey } };
 }
 
-export async function hostedSnapshot(focus?: string|null) {
-  return snapshotFor(await supabaseServer(),focus);
+export async function hostedSnapshot(focus?: string|null, language?: string|null) {
+  return snapshotFor(await supabaseServer(),focus,language);
 }
-export async function hostedFeedPage(kind:string,offset:number,asOf:number) {
-  return checked(await publicClient().rpc("nobio_feed_page",{feed_kind:kind,after_offset:offset,as_of_ms:asOf}));
+export async function hostedFeedPage(kind:string,offset:number,asOf:number,language?:string|null) {
+  return checked(await publicClient().rpc("nobio_feed_page",{feed_kind:kind,after_offset:offset,as_of_ms:asOf,
+    ...(language ? {reader_language:language} : {})}));
 }
 export async function hostedRandom() { return checked(await publicClient().rpc("nobio_random")); }
 export async function hostedWorld() { return checked(await publicClient().rpc("nobio_world")); }
@@ -129,7 +131,7 @@ async function writeVerification(input: Record<string,unknown>, uid: string, ori
   return { verificationTime,verificationNonce,verificationProof };
 }
 
-export async function hostedAction(input: Record<string,unknown>, country: string|null) {
+export async function hostedAction(input: Record<string,unknown>, country: string|null, language?: string|null) {
   const client=await supabaseServer();
   const { origin,url }=configuration();
   const viewer=(await client.auth.getUser()).data.user;
@@ -198,9 +200,14 @@ export async function hostedAction(input: Record<string,unknown>, country: strin
   const result=checked(await client.rpc("nobio_mutate",{payload}));
   if (action === "delete-guest") await client.auth.signOut({scope:"local"});
   if (["issue-recovery","revoke-recovery","export","delete-guest"].includes(String(action))) return result;
-  return snapshotFor(client,typeof input.post==="string" ? input.post : null);
+  return snapshotFor(client,typeof input.post==="string" ? input.post : null,language);
 }
 
-export async function hostedTranslationRpc(params: Record<string,string|number>) {
-  return checked(await publicClient().rpc("nobio_translation_cache",params).abortSignal(AbortSignal.timeout(1500)));
+export async function hostedTranslationBatch(operation: "claim"|"finish", input: Record<string,unknown>) {
+  const secret=process.env.NOBIO_TRANSLATION_PROOF_KEY;
+  if (!secret || !/^[a-f0-9]{64}$/.test(secret)) throw new RequestError("The hosted request could not be completed.",503);
+  const request=JSON.stringify(input);
+  const issued=Math.floor(Date.now()/1000);
+  const proof=createHmac("sha256",secret).update([operation,issued,createHash("sha256").update(request).digest("hex")].join(":")).digest("hex");
+  return checked(await publicClient().rpc("nobio_translation_batch",{operation,request,issued,proof}).abortSignal(AbortSignal.timeout(2500)));
 }

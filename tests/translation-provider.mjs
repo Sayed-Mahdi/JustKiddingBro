@@ -9,7 +9,7 @@ createServer(async (request, response) => {
     if (url.pathname==="/mail") {
       response.setHeader("Content-Type","application/json");
       response.end(JSON.stringify(mail.get(url.searchParams.get("to")) ?? []));
-    } else response.end("ready");
+    } else response.end(url.pathname==="/calls" ? String(calls) : "ready");
     return;
   }
   const chunks = [];
@@ -22,10 +22,18 @@ createServer(async (request, response) => {
     response.end("{}");
     return;
   }
-  if (input.q?.startsWith("fixture slow ")) await delay(5000);
+  if (input.q?.startsWith("fixture slow ")) await delay(6000);
   if (input.q?.startsWith("fixture measured ")) await delay(175);
+  if (input.q?.startsWith("fixture broken ")) {
+    calls++;
+    response.statusCode=503;
+    response.end("{}");
+    return;
+  }
+  calls++;
+  const detected=input.source !== "auto" ? input.source : /\b(mi|que)\b/i.test(input.q) ? "es" : /\b(un|une|le|voici)\b/i.test(input.q) ? "fr" : "en";
   response.end(JSON.stringify({
-    translatedText: "Isolated provider output " + ++calls,
-    detectedLanguage: { language: input.source === "auto" ? "fr" : input.source },
+    translatedText: detected === input.target ? input.q : input.q.startsWith("fixture echo ") ? "Translated "+input.q : "Isolated provider output " + calls,
+    detectedLanguage: { language: detected },
   }));
 }).listen(3101,"127.0.0.1");

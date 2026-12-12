@@ -12,10 +12,10 @@ import { brand, challengePrefix, reportReasons } from "../lib/brand";
 import { AuthorFlag } from "./author-flag";
 import { useFeedPages } from "./feed-pages";
 import { authorIdentity } from "../lib/world";
+import { isLanguage } from "../lib/world";
 import type { Language } from "../lib/world";
 import { feedFilters, reactions } from "../lib/comedy";
 import type { FeedFilter, Reaction } from "../lib/comedy";
-import { identifyLanguage } from "../lib/translation";
 import { Mascot } from "./mascot";
 import { turnstileToken } from "../lib/turnstile";
 import { PrivateSettings } from "./private-settings";
@@ -50,14 +50,15 @@ const navigation: { label: View; icon: IconName }[] = [{ label: "Feed", icon: "f
 const labels: Record<Pulse,string> = { Daily:"Today", Weekly:"This Week", "All time":"All Time" };
 const emoji = ["😂","🤣","💀","😭","🤡","🫠","🙃","✨","👀","🎭","💸","🫡"];
 const date = (time: number, language: string) => new Date(time).toLocaleDateString(language,{ month: "short", day: "numeric" });
-async function request(options?: RequestInit, focus?: string) {
-  const response = await fetch("/api/nobio" + (focus ? "?post=" + encodeURIComponent(focus) : ""), { cache: "no-store", ...options });
+async function request(options?: RequestInit, focus?: string, language?: string | null) {
+  const query = new URLSearchParams({ ...(focus ? { post:focus } : {}),...(language ? { translate:language } : {}) }).toString();
+  const response = await fetch("/api/nobio" + (query && "?"+query), { cache: "no-store", ...options });
   const data = await response.json();
   if (!response.ok) throw Object.assign(new Error(data.error ?? "Could not connect."),{ status:response.status });
   return data;
 }
-function send(action: Record<string,unknown>) {
-  return request({ method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(action) });
+function send(action: Record<string,unknown>, language?: string | null) {
+  return request({ method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(action) },undefined,language);
 }
 
 export default function NoBio({ focus, hosted = false, fixtures = false }: { focus?: string; hosted?: boolean; fixtures?: boolean }) {
@@ -73,14 +74,15 @@ export default function NoBio({ focus, hosted = false, fixtures = false }: { foc
   const [showEmoji,setShowEmoji] = useState(false);
   const [filter,setFilter] = useState<FeedFilter | "Surprise Me">("Latest");
   const [challengeView,setChallengeView] = useState(false);
-  const { current:feedPage,scroller:feedScroller,end:feedEnd,refresh:refreshFeed,remove:removeFeedPost,more:loadMore } = useFeedPages(view !== "Feed" || focus || filter === "Surprise Me" && !challengeView
-    ? null : challengeView ? "Challenge" : filter as FeedFilter);
   const [random,setRandom] = useState<Post | null>(null);
   const [errorState,setErrorState] = useState(false);
   const [posted,setPosted] = useState(false);
   const [storedPrefs, setPrefs] = useState<Preferences>(defaults);
   const prefs={...storedPrefs,language};
   const [preferencesReady, setPreferencesReady] = useState(false);
+  const readerLanguage = prefs.automatic && prefs.fallback ? language : null;
+  const { current:feedPage,scroller:feedScroller,end:feedEnd,refresh:refreshFeed,remove:removeFeedPost,more:loadMore } = useFeedPages(!preferencesReady || view !== "Feed" || focus || filter === "Surprise Me" && !challengeView
+    ? null : challengeView ? "Challenge" : filter as FeedFilter,readerLanguage);
   const [reminderDismissed,setReminderDismissed] = useState(false);
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
@@ -131,10 +133,11 @@ export default function NoBio({ focus, hosted = false, fixtures = false }: { foc
   const busy = useRef(false);
   const composer = useRef<HTMLTextAreaElement>(null);
   useEffect(() => {
+    if (!preferencesReady) return;
     let active = true;
     function load() {
       if (busy.current) return;
-      request(undefined, focus).then(next => {
+      request(undefined,focus,readerLanguage).then(next => {
         if (active && !busy.current) setSnap(next);
       })
         .catch(error => { if (active) setMessage(error.message); });
@@ -156,7 +159,7 @@ export default function NoBio({ focus, hosted = false, fixtures = false }: { foc
     }
     window.addEventListener("focus",load);
     return () => { active = false; window.removeEventListener("focus",load); };
-  }, [focus]);
+  }, [focus,readerLanguage,preferencesReady]);
   useEffect(() => {
     document.documentElement.dataset.theme = dark ? "dark" : "light";
     window.localStorage.setItem("nobio-theme",dark ? "dark" : "light");
@@ -178,11 +181,11 @@ export default function NoBio({ focus, hosted = false, fixtures = false }: { foc
         if (navigator.locks) await navigator.locks.request("nobio-guest",startGuest);
         else await startGuest();
       }
-      try { setSnap(await send(action)); }
+      try { setSnap(await send(action,readerLanguage)); }
       catch (error) {
         const siteKey = snap?.recovery.captchaSiteKey;
         if (!siteKey || !(error instanceof Error) || !("status" in error) || error.status !== 428) throw error;
-        setSnap(await send({ ...action,captchaToken:await turnstileToken(siteKey,t,language) }));
+        setSnap(await send({ ...action,captchaToken:await turnstileToken(siteKey,t,language) },readerLanguage));
       }
       if (action.action === "post" || action.action === "country-privacy" && action.field === "disclose" && action.enabled === false) refreshFeed();
       if (action.action === "delete" && typeof action.post === "string") removeFeedPost(action.post);
@@ -199,9 +202,7 @@ export default function NoBio({ focus, hosted = false, fixtures = false }: { foc
   }
   async function publish(event: FormEvent) {
     event.preventDefault();
-    const inferred = await identifyLanguage(draft).catch(() => undefined);
-    if (await change({ action: "post", body: draft, challenge: answer ? snap?.challenge.id : null,
-      language: inferred || null }, "Your joke is out in the wild. Good luck, comedian.")) {
+    if (await change({ action: "post", body: draft, challenge: answer ? snap?.challenge.id : null }, "Your joke is out in the wild. Good luck, comedian.")) {
       setDraft(""); setAnswer(false); setPosted(true);
     }
   }
@@ -214,7 +215,7 @@ export default function NoBio({ focus, hosted = false, fixtures = false }: { foc
       const response = await fetch("/api/nobio?random=1",{ cache:"no-store" });
       if (!response.ok) throw new Error("The comedy drawer is stuck. Try again.");
       const { id } = await response.json();
-      const result: Snapshot | null = id ? await request(undefined,id) : null;
+      const result: Snapshot | null = id ? await request(undefined,id,readerLanguage) : null;
       const joke = result?.posts.find(post=>post.id===id) ?? null;
       if (result) setSnap(result);
       setRandom(joke); setFilter("Surprise Me"); setView("Feed");
@@ -251,10 +252,10 @@ export default function NoBio({ focus, hosted = false, fixtures = false }: { foc
     <div className="segmented" aria-label={t("Ranking window")}>{ranges.map(item => <button key={item} aria-pressed={item === range} onClick={() => setRange(item)}>{t(labels[item])}</button>)}</div>
     {full ? <div>{trending.map((post,index) => <div className="pulse-result" key={post.id}>
       <div className="rank-heading"><span className="rank-number">{String(index+1).padStart(2,"0")}</span>
-        <div className="rank-copy"><ContentText id={post.id} body={post.body} kind="post" language={post.language} prefs={prefs} href={"/p/"+post.id} /></div><span>{ranked[index].score.toLocaleString(language)} {t(ranked[index].score === 1 ? "laugh" : "laughs")}</span></div>
+        <div className="rank-copy"><ContentText id={post.id} body={post.body} kind="post" language={post.language} translation={post.translation} prefs={prefs} href={"/p/"+post.id} /></div><span>{ranked[index].score.toLocaleString(language)} {t(ranked[index].score === 1 ? "laugh" : "laughs")}</span></div>
       {cards([post])}
     </div>)}</div> :
-    <ol className="ranking">{ranked.map((item,index) => { const post=postById(item.id); return <li key={item.id}><span className="rank-number">{String(index+1).padStart(2,"0")}</span><div className="ranking-joke">{post && <ContentText id={post.id} body={post.body} kind="post" language={post.language} prefs={prefs} href={"/p/"+post.id} />}<small><AuthorLabel country={post?.country} /></small></div><span className="rank-score">{item.score.toLocaleString(language)} {t(item.score === 1 ? "laugh" : "laughs")}</span></li>;})}</ol>}
+    <ol className="ranking">{ranked.map((item,index) => { const post=postById(item.id); return <li key={item.id}><span className="rank-number">{String(index+1).padStart(2,"0")}</span><div className="ranking-joke">{post && <ContentText id={post.id} body={post.body} kind="post" language={post.language} translation={post.translation} prefs={prefs} href={"/p/"+post.id} />}<small><AuthorLabel country={post?.country} /></small></div><span className="rank-score">{item.score.toLocaleString(language)} {t(item.score === 1 ? "laugh" : "laughs")}</span></li>;})}</ol>}
     {!ranked.length && <p className="rail-empty">{t(snap ? "No laughs in this window yet." : "Loading rankings…")}</p>}
   </section>;
   const challengePanel = <section id="challenge" className="rail-card challenge">
@@ -330,7 +331,7 @@ export default function NoBio({ focus, hosted = false, fixtures = false }: { foc
               if (tab === "Settings") return <PrivateSettings session={snap.session} recovery={snap.recovery} detectedCountry={snap.detectedCountry ?? null}
                 countryPrivacy={snap.countryPrivacy ?? {disclose:false,aggregate:false}}
                 changeCountry={(field,enabled)=>change({ action:"country-privacy",field,enabled })} prefs={prefs} save={savePreferences}
-                refresh={async()=>setSnap(await request())} send={send} />;
+                refresh={async()=>setSnap(await request(undefined,undefined,readerLanguage))} send={send} />;
               if (tab === "Received") return snap.received.length ? snap.received.map(item => <Link className="activity" key={item.id} href={"/p/"+item.id}>{postById(item.id)?.body}<small>{item.count.toLocaleString(language)} {t(item.count === 1 ? "reaction" : "reactions")}</small></Link>) : <p className="empty">{t(emptyActivity.Received)}</p>;
               const activity = tab === "Replies" ? snap.comments : tab === "Notifications" ? snap.notifications : tab === "Pulse" ? snap.appearances : null;
               if (activity) return activity.length ? activity.map(item => <a className="activity" key={item.id} href={"/p/"+item.post}>{tab === "Notifications" && <Mascot mood={item.id.startsWith("pulse-") ? "celebrate" : "crying"} size={30} />}{tab === "Replies" ? item.body : t(item.body)}<small>{date(item.created,language)}</small></a>) : <p className="empty">{t(emptyActivity[tab])}</p>;
@@ -366,7 +367,7 @@ function PostCard({ post, snap, change, tell, pending, initialOpen, prefs }: {
   const [editing,setEditing] = useState(false);
   const [deleting,setDeleting] = useState(false);
   const [editText,setEditText] = useState(post.body);
-  const [editLanguage,setEditLanguage] = useState<Language | "">(post.language ?? "");
+  const [editLanguage,setEditLanguage] = useState<Language | "">(isLanguage(post.language) ? post.language : "");
   const [report,setReport] = useState(false);
   const menu = useRef<HTMLDetailsElement>(null);
   const [reason,setReason] = useState("Harassment");
@@ -397,7 +398,7 @@ function PostCard({ post, snap, change, tell, pending, initialOpen, prefs }: {
         <small><AuthorLabel country={comment.country} /> · {date(comment.created,language)}</small>
         {comment.country && snap.comments.some(item => item.id === comment.id) && <button className="plain remove-country" disabled={pending}
           onClick={() => void change({ action:"remove-reply-country", post:post.id, comment:comment.id }, "Country removed from this reply.")}>{t("Remove country")}</button>}
-        <ContentText id={comment.id} body={comment.body} kind="comment" language={comment.language} prefs={prefs} />
+        <ContentText id={comment.id} body={comment.body} kind="comment" language={comment.language} translation={comment.translation} prefs={prefs} />
       </>}
       {comment.depth < 4 && <button className="plain" onClick={() => { setParent(comment.id); commentInput.current?.focus(); }}>{t("Reply")}</button>}
       {thread(comment.id)}
@@ -405,8 +406,7 @@ function PostCard({ post, snap, change, tell, pending, initialOpen, prefs }: {
   }
   async function addReply(event: FormEvent) {
     event.preventDefault();
-    const inferred = await identifyLanguage(reply).catch(()=>undefined);
-    if (await change({ action: "comment", post: post.id, parent, body: reply, language:inferred ?? null })) { setReply(""); setParent(null); }
+    if (await change({ action: "comment", post: post.id, parent, body: reply })) { setReply(""); setParent(null); }
   }
   async function copy() {
     try {
@@ -428,7 +428,7 @@ function PostCard({ post, snap, change, tell, pending, initialOpen, prefs }: {
       <textarea aria-label={t("Edit joke text")} maxLength={500} value={editText} onChange={event=>setEditText(event.target.value)} required />
       <label>{t("Joke language")} <select value={editLanguage} onChange={event=>setEditLanguage(event.target.value as Language | "")}><option value="">{t("Unspecified")}</option><LanguageOptions /></select></label>
       <div className="inline-actions"><button className="primary" disabled={pending || !editText.trim()}>{t("Save joke")}</button><button className="plain" type="button" onClick={()=>setEditing(false)}>{t("Cancel")}</button></div>
-    </form> : <ContentText key={post.edited ?? post.id} id={post.id} body={post.body} language={post.language} kind="post" prefs={prefs} />}
+    </form> : <ContentText key={post.edited ?? post.id} id={post.id} body={post.body} language={post.language} translation={post.translation} kind="post" prefs={prefs} />}
     <div className="post-actions">
       <button className="laugh-action" aria-label={t(reaction ? "Remove reaction" : "Laugh")} aria-describedby={laughCountId}
         aria-pressed={!!reaction} disabled={pending || owned} onClick={() => void react(reaction ?? "laugh")}>
@@ -444,7 +444,7 @@ function PostCard({ post, snap, change, tell, pending, initialOpen, prefs }: {
         <summary aria-label={t("More joke actions")} title={t("More joke actions")}>···</summary>
         <div className="post-menu-items">
           {owned && <>
-            <button type="button" onClick={()=>{setEditText(post.body);setEditLanguage(post.language ?? "");setEditing(true);menu.current?.removeAttribute("open");}}>{t("Edit joke")}</button>
+            <button type="button" onClick={()=>{setEditText(post.body);setEditLanguage(isLanguage(post.language) ? post.language : "");setEditing(true);menu.current?.removeAttribute("open");}}>{t("Edit joke")}</button>
             <button type="button" className="warning" onClick={()=>{setDeleting(true);menu.current?.removeAttribute("open");}}>{t("Delete joke")}</button>
           </>}
           <button type="button" onClick={()=>{setReport(true);menu.current?.removeAttribute("open");}}>{t("Report")}</button>

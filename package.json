@@ -13,7 +13,8 @@
     "test:unit": "node --test --test-isolation=none tests/*.unit.mjs",
     "fixtures:seed": "node --experimental-transform-types scripts/feed-fixtures.mjs seed",
     "fixtures:cleanup": "node --experimental-transform-types scripts/feed-fixtures.mjs cleanup",
-    "fixtures:dev": "node --experimental-transform-types scripts/feed-fixtures.mjs dev"
+    "fixtures:dev": "node --experimental-transform-types scripts/feed-fixtures.mjs dev",
+    "test:db": "node scripts/test-database.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "0.12.7",
@@ -26,6 +27,7 @@
     "sharp": "0.35.6"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "0.6.3",
     "@playwright/test": "1.66.0",
     "@tailwindcss/postcss": "4.3.3",
     "@types/node": "24.19.5",

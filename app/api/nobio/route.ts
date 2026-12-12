@@ -2,6 +2,9 @@ import { publicationCountry } from "../../../lib/country-detection";
 import { localBackendAllowed } from "../../../lib/local-config";
 import { recoveryEmailAvailable, sendRecoveryEmail } from "../../../lib/recovery-mail";
 import { hostedAction,hostedBackend,hostedFeedPage,hostedRandom,hostedRequestAllowed,hostedSnapshot } from "../../../lib/supabase-server";
+import { isInterfaceLocale } from "../../../lib/interface-locale";
+import { confidentLanguage } from "../../../lib/detect-language";
+import { withLocalTranslations } from "../../../lib/local-translations";
 import type { Snapshot } from "../../../lib/model";
 import { after, NextRequest, NextResponse } from "next/server";
 import { consumeLocalQuota, createEmailLink, deleteGuest, exportGuest, feedPage, guest, hasLocalFeedFixtures, guestLifetime, issueRecovery, mutate, normalizeRecoveryEmail, randomJoke, recoveryStatus, redeemEmailLink, removeRecoveryEmail, renewGuest, RequestError, restoreGuest, revokeEmailLink, snapshot, viewer } from "../../../lib/local";
@@ -9,6 +12,11 @@ import { consumeLocalQuota, createEmailLink, deleteGuest, exportGuest, feedPage,
 export const runtime = "nodejs";
 const headers = { "Cache-Control": "private, no-store" };
 const cookie = "nobio_local_guest";
+// Readers ask for their language so finished translations arrive with the jokes.
+function readerLanguage(request: NextRequest) {
+  const value = request.nextUrl.searchParams.get("translate");
+  return isInterfaceLocale(value) ? value : null;
+}
 const data = (payload: unknown, status = 200) => NextResponse.json(payload, { headers, status });
 
 // Older local clients share the same reaction and challenge state during the copy transition.
@@ -17,7 +25,8 @@ function setSessionCookie(response: NextResponse, request: NextRequest, token: s
   return response;
 }
 
-function snapshotResponse(state: Omit<Snapshot,"recovery">, owner: string | null) {
+function snapshotResponse(result: Omit<Snapshot,"recovery">, owner: string | null, language: string | null) {
+  const state = language ? { ...result,posts:withLocalTranslations(result.posts,language) } : result;
   return data({
     ...state,
     localFixtures:process.env.NODE_ENV === "development" && hasLocalFeedFixtures(),
@@ -31,6 +40,7 @@ function snapshotResponse(state: Omit<Snapshot,"recovery">, owner: string | null
 export async function GET(request: NextRequest) {
   const params = request.nextUrl.searchParams;
   const feed = params.get("feed");
+  const language = readerLanguage(request);
   if (feed !== null) {
     const offset = Number(params.get("offset") ?? 0);
     const asOf = Math.min(Number(params.get("asOf") ?? Date.now()),Date.now());
@@ -39,9 +49,10 @@ export async function GET(request: NextRequest) {
       return data({error:"Invalid feed page."},400);
     }
     try {
-      if (hostedBackend()) return hostedRequestAllowed(request) ? data(await hostedFeedPage(feed,offset,asOf)) : data({error:"Invalid request."},403);
+      if (hostedBackend()) return hostedRequestAllowed(request) ? data(await hostedFeedPage(feed,offset,asOf,language)) : data({error:"Invalid request."},403);
       if (!localBackendAllowed(request.headers.get("host"))) return data({error:"Local storage is disabled."},503);
-      return data(feedPage(feed,offset,asOf));
+      const page = feedPage(feed,offset,asOf);
+      return data(language ? { ...page,posts:withLocalTranslations(page.posts,language) } : page);
     } catch { return data({error:"The feed is unavailable."},503); }
   }
 
@@ -49,16 +60,16 @@ export async function GET(request: NextRequest) {
     try {
       if (!hostedRequestAllowed(request)) return data({error:"Invalid request."},403);
       return data(request.nextUrl.searchParams.get("random")==="1" ? {id:await hostedRandom()} :
-        { ...await hostedSnapshot(request.nextUrl.searchParams.get("post")), detectedCountry:publicationCountry(request.headers) });
+        { ...await hostedSnapshot(request.nextUrl.searchParams.get("post"),language), detectedCountry:publicationCountry(request.headers) });
     } catch (error) {
-      return error instanceof RequestError ? data({error:error.message},error.status) : data({error:"NoBio is unavailable."},503);
+      return error instanceof RequestError ? data({error:error.message},error.status) : data({error:"The hosted request could not be completed."},503);
     }
   }
   if (!localBackendAllowed(request.headers.get("host"))) return data({ error: "Local storage is disabled." }, 503);
   if (request.nextUrl.searchParams.get("random") === "1") return data({ id: randomJoke() });
   const token = request.cookies.get(cookie)?.value;
   const owner = viewer(token);
-  const response = snapshotResponse(snapshot(owner,request.nextUrl.searchParams.get("post") ?? undefined),owner);
+  const response = snapshotResponse(snapshot(owner,request.nextUrl.searchParams.get("post") ?? undefined),owner,language);
   return owner && token && renewGuest(token) ? setSessionCookie(response,request,token) : response;
 }
 
@@ -92,9 +103,10 @@ export async function POST(request: NextRequest) {
     if (["country","countryTime","countryProof"].some(field => input[field] != null)) {
       return data({error:"Country can only be detected by the server."},400);
     }
+    if ((input.action === "post" || input.action === "comment") && input.language == null) input.language = confidentLanguage(input.body) ?? null;
     if (hostedBackend()) {
       const country=publicationCountry(request.headers);
-      const result=await hostedAction(input,country);
+      const result=await hostedAction(input,country,readerLanguage(request));
       return data(result && "session" in result ? { ...result,detectedCountry:country } : result);
     }
     const token = request.cookies.get(cookie)?.value;
@@ -152,7 +164,7 @@ export async function POST(request: NextRequest) {
       return response;
     }
     mutate(existing, input, token);
-    return snapshotResponse(snapshot(existing, typeof input.post === "string" ? input.post : undefined),existing);
+    return snapshotResponse(snapshot(existing, typeof input.post === "string" ? input.post : undefined),existing,readerLanguage(request));
   } catch (error) {
     if (error instanceof RequestError) return data({ error: error.message }, error.status);
     if (error instanceof SyntaxError) return data({ error: "Invalid JSON." }, 400);

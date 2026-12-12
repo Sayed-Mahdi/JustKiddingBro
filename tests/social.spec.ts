@@ -355,10 +355,10 @@ test("on-demand comment and reply translation and cached opt-in fallback", async
   const snapshot = await (await request.get("/api/nobio")).json();
   const entry = snapshot.posts.find((item: { body: string }) => item.body === "Un contexte pour les réponses.");
   const id = entry.comments.find((item: { body: string }) => item.body === "Une réponse en français.").id;
-  const url = "/api/translate?" + new URLSearchParams({ id, kind: "comment", source: "fr", target: "en" });
-  expect((await request.post(url)).status()).toBe(403);
-  const cached = await request.post(url, { headers: { origin: "http://127.0.0.1:3100", "X-NoBio-Translate": "1" } });
-  expect((await cached.json()).value).toBe(first);
+  const data = { target:"en",items:[{ kind:"comment",id }] };
+  expect((await request.post("/api/translate",{ data })).status()).toBe(403);
+  const cached = await request.post("/api/translate",{ headers:{ origin:"http://127.0.0.1:3100","X-NoBio-Translate":"1" },data });
+  expect((await cached.json()).items[0].value).toBe(first);
 });
 
 test("world supplies a geographic fallback when Canvas is unavailable", async ({ page }) => {

@@ -1,8 +1,9 @@
 import type { Reaction } from "./comedy";
-import type { Language } from "./world";
 
-export type Comment = { id: string; parent: string | null; body: string; created: number; depth: number; country: string | null; language?:Language | null; removed?: boolean };
-export type Post = { id: string; body: string; created: number; laughs: number; reactions: number; edited: number | null; comments: Comment[]; challenge: string | null; country: string | null; language: Language | null };
+export type CachedTranslation = { value: string; source: string; target: string };
+
+export type Comment = { id: string; parent: string | null; body: string; created: number; depth: number; country: string | null; language?: string | null; removed?: boolean; translation?: CachedTranslation };
+export type Post = { id: string; body: string; created: number; laughs: number; reactions: number; edited: number | null; comments: Comment[]; challenge: string | null; country: string | null; language: string | null; translation?: CachedTranslation };
 export type Pulse = "Daily" | "Weekly" | "All time";
 export type Activity = { id: string; post: string; body: string; created: number };
 export type CountryPrivacy = { disclose:boolean; aggregate:boolean };

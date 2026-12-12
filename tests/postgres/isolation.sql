@@ -206,41 +206,59 @@ rollback;
 
 begin;
 -- This helper signs only isolated fixture requests and is rolled back below.
-create function public.fixture_translation_request(op text,item uuid,lease text,expected text,result text)
+create function public.fixture_batch(op text,lease text,target text,items jsonb,per_month bigint default 1000000)
 returns jsonb language sql security definer set search_path='' as $$
-  with clock as (select floor(extract(epoch from clock_timestamp()))::bigint as stamp)
-  select public.nobio_translation_cache(op,'post',item,'auto','en','fixture',lease,expected,result,stamp,
-    encode(extensions.hmac(concat_ws(':',op,'post',item,'auto','en','fixture',lease,expected,
-      encode(sha256(convert_to(result,'UTF8')),'hex'),stamp),repeat('d',64),'sha256'),'hex')) from clock
+  with r as (select jsonb_build_object('target',target,'lease',lease,'engine','fixture','items',items,
+      'perMinute',1000000,'perDay',1000000,'perMonth',per_month)::text as body,
+    floor(extract(epoch from clock_timestamp()))::bigint as stamp)
+  select public.nobio_translation_batch(op,body,stamp,encode(extensions.hmac(
+    op||':'||stamp||':'||encode(sha256(convert_to(body,'UTF8')),'hex'),repeat('d',64),'sha256'),'hex')) from r
 $$;
-select set_config('nobio.translation_item',(select id::text from nobio_private.posts where not hidden limit 1),true);
+select set_config('nobio.item',(select id::text from nobio_private.posts where not hidden and language is null limit 1),true);
+select set_config('nobio.reply',(select id::text from nobio_private.comments where body<>'' limit 1),true);
 set local role anon;
 do $$
 declare
-  item uuid := current_setting('nobio.translation_item')::uuid;
-  lease text := repeat('a',32);
+  post jsonb := jsonb_build_object('kind','post','id',current_setting('nobio.item'));
+  reply jsonb := jsonb_build_object('kind','comment','id',current_setting('nobio.reply'));
+  first text := repeat('a',32);
   rival text := repeat('b',32);
-  cache_key text;
-  translated text := '{"value":"Fixture result","source":"fr","target":"en"}';
+  claimed jsonb;
 begin
   begin
-    perform public.nobio_translation_cache('claim','post',item,'auto','en','fixture',lease,'','',
-      floor(extract(epoch from clock_timestamp()))::bigint,repeat('0',64));
-    raise exception 'unsigned cache access succeeded';
+    perform public.nobio_translation_batch('claim','{}',floor(extract(epoch from clock_timestamp()))::bigint,repeat('0',64));
+    raise exception 'unsigned translation access succeeded';
   exception when insufficient_privilege then null;
   end;
-  cache_key := public.fixture_translation_request('claim',item,lease,'','')->>'key';
-  assert cache_key is not null,'first request did not acquire lease';
-  assert public.fixture_translation_request('claim',item,rival,'','')->>'state'='pending','duplicate claim acquired lease';
-  assert public.fixture_translation_request('finish',item,rival,cache_key,translated)->>'state'='pending','wrong lease completed translation';
-  assert public.fixture_translation_request('finish',item,lease,cache_key,translated)->>'state'='hit','owner did not complete translation';
-  assert public.fixture_translation_request('claim',item,rival,'','')->'value'->>'value'='Fixture result','cache did not return successful translation';
+  assert public.fixture_batch('claim',first,'de',jsonb_build_array(post),3)->0->>'state'='busy','monthly character budget ignored';
+  claimed := public.fixture_batch('claim',first,'de',jsonb_build_array(post,reply));
+  assert jsonb_array_length(claimed)=2 and claimed->0->>'state'='claimed' and claimed->1->>'state'='claimed','batch did not claim both items';
+  assert public.fixture_batch('claim',rival,'de',jsonb_build_array(post))->0->>'state'='pending','duplicate work was not suppressed';
+  perform public.fixture_batch('finish',rival,'de',jsonb_build_array(post||'{"value":"Stolen","source":"en"}'));
+  assert public.fixture_batch('claim',rival,'de',jsonb_build_array(post))->0->>'state'='pending','wrong lease completed a translation';
+  perform public.fixture_batch('finish',first,'de',jsonb_build_array(post||'{"value":"Fixture result","source":"en"}',reply||'{"error":true,"refund":true}'));
+  assert public.fixture_batch('claim',rival,'de',jsonb_build_array(post))->0->>'value'='Fixture result','finished text was not cached';
+  assert public.fixture_batch('claim',rival,'de',jsonb_build_array(reply))->0->>'state'='failed','provider failure was retried without backoff';
+  assert public.fixture_batch('claim',rival,'en',jsonb_build_array(post))->0->>'state'='same','detected language did not prevent a same-language call';
+  assert (select p->'translation'->>'value' from jsonb_array_elements(public.nobio_snapshot(null,'de')->'posts') p
+    where p->>'id'=current_setting('nobio.item'))='Fixture result','snapshot omitted the cached translation';
+  assert exists(select 1 from jsonb_array_elements(public.nobio_feed_page('Latest',0,
+    ceil(extract(epoch from clock_timestamp())*1000)::bigint,'de')->'posts') p where p->'translation'->>'value'='Fixture result'),
+    'feed page omitted the cached translation';
+  assert not exists(select 1 from jsonb_array_elements(public.nobio_snapshot(null,'fr')->'posts') p where p ? 'translation'),'wrong language attached';
 end $$;
 reset role;
-update nobio_private.posts set hidden=true where id=current_setting('nobio.translation_item')::uuid;
-set local role anon;
 do $$ begin
-  assert public.fixture_translation_request('claim',current_setting('nobio.translation_item')::uuid,repeat('c',32),'','')->>'state'='missing',
-    'hidden content escaped through the translation cache';
+  assert (select chars from nobio_private.translation_usage where period like 'month:%')
+    =(select char_length(body) from nobio_private.posts where id=current_setting('nobio.item')::uuid),'character usage does not match provider work';
+end $$;
+update nobio_private.posts set hidden=true where id=current_setting('nobio.item')::uuid;
+do $$ begin
+  assert public.fixture_batch('claim',repeat('c',32),'de',jsonb_build_array(jsonb_build_object('kind','post','id',current_setting('nobio.item'))))
+    ->0->>'state'='missing','hidden content escaped through the translation cache';
+end $$;
+update nobio_private.posts set hidden=false,body='Edited fixture.' where id=current_setting('nobio.item')::uuid;
+do $$ begin
+  assert not exists(select 1 from nobio_private.translations where kind='post' and item=current_setting('nobio.item')::uuid),'edited joke kept its old translation';
 end $$;
 rollback;

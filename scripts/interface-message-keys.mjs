@@ -1,11 +1,10 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import ts from "typescript";
-import { ar } from "../lib/messages-ar.ts";
-import { es } from "../lib/messages-es.ts";
 
+// The JSON list holds labels that reach t() through a variable, such as tab names and challenge prompts.
 export function interfaceMessageKeys() {
-  const keys=new Set([...Object.keys(es),...Object.keys(ar),"Search languages","No matching languages"]);
+  const keys=new Set(JSON.parse(readFileSync(new URL("./interface-dynamic-keys.json",import.meta.url),"utf8")));
   const files=["app/nobio.tsx","app/private-settings.tsx","app/world-controls.tsx","app/globe.tsx","app/recover/page.tsx","lib/turnstile.ts",
     "lib/translation.ts","lib/local.ts","lib/supabase-server.ts","app/api/nobio/route.ts","app/api/translate/route.ts"];
   for (const name of files) {

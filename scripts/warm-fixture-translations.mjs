@@ -4,14 +4,11 @@ if (!feed.ok) throw new Error("The local fixture feed is unavailable.");
 const state=await feed.json();
 if (!state.localFixtures) throw new Error("Only the labeled local development fixtures can be warmed.");
 const sampleRanked=state.pulse.Daily.filter(({id})=>id.startsWith("fc80b200-2cd0-4ae9-b2f6-"));
-for (const {id} of sampleRanked) {
-  const post=state.posts.find(post=>post.id===id);
-  if (!post?.language || post.language==="en") continue;
-  const params=new URLSearchParams({id,kind:"post",source:post.language,target:"en"});
-  const started=performance.now();
-  const response=await fetch(origin+"/api/translate?"+params,{
-    method:"POST",headers:{origin,"X-NoBio-Translate":"1"},signal:AbortSignal.timeout(6500),
-  });
-  console.log(post.language,response.status,response.headers.get("x-translation-cache"),Math.round(performance.now()-started)+" ms");
-  if (!response.ok) process.exitCode=1;
-}
+const response=await fetch(origin+"/api/translate",{
+  method:"POST",headers:{origin,"Content-Type":"application/json","X-NoBio-Translate":"1"},signal:AbortSignal.timeout(20000),
+  body:JSON.stringify({target:process.argv[2] ?? "en",items:sampleRanked.map(({id})=>({kind:"post",id}))}),
+});
+const result=await response.json();
+if (!response.ok) throw new Error(result.error);
+for (const item of result.items) console.log(item.state,item.source ?? "",item.id);
+if (result.items.some(({state})=>state!=="done" && state!=="same")) process.exitCode=1;

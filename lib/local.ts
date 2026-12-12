@@ -167,7 +167,7 @@ const postProjection = `SELECT p.id,p.body,p.created,p.edited,p.question AS chal
 
 function withThreads(posts: Omit<Post,"comments">[]) {
   const thread = db().prepare("SELECT id,parent,body,created,depth,country,language FROM comments WHERE post=? ORDER BY created,id");
-  return posts.map(post => ({ ...post, comments: (thread.all(post.id) as Omit<Comment,"removed">[]).map(comment =>
+  return posts.map(post => ({ ...post, comments: (thread.all(post.id) as unknown as Omit<Comment,"removed">[]).map(comment =>
     comment.body ? comment : { ...comment, body:"Reply removed.", country:null, language:null, removed:true }) }));
 }
 
@@ -179,7 +179,7 @@ export function feedPage(kind: "Latest" | "Trending" | "Challenge", offset: numb
       .all(asOf-day,asOf,asOf-day,asOf,limit,offset)
     : db().prepare(postProjection + " AND p.created<=?" + (kind === "Challenge" ? " AND p.question=?" : "") + " ORDER BY p.created DESC,p.id LIMIT ? OFFSET ?")
       .all(asOf,...(kind === "Challenge" ? [dailyChallenge().id] : []),limit,offset);
-  return { posts:withThreads(rows.slice(0,12) as Omit<Post,"comments">[]), next:rows.length>12 ? offset+12 : null };
+  return { posts:withThreads(rows.slice(0,12) as unknown as Omit<Post,"comments">[]), next:rows.length>12 ? offset+12 : null };
 }
 
 export function hasLocalFeedFixtures() {
@@ -188,7 +188,7 @@ export function hasLocalFeedFixtures() {
 
 export function snapshot(id: string | null, focus?: string): Omit<Snapshot,"recovery"> {
   const sql = db();
-  const posts = sql.prepare(postProjection+" ORDER BY p.created DESC,p.id LIMIT 100").all() as Omit<Post,"comments">[];
+  const posts = sql.prepare(postProjection+" ORDER BY p.created DESC,p.id LIMIT 100").all() as unknown as Omit<Post,"comments">[];
   const findPost = sql.prepare(postProjection+" AND p.id=?");
   const now = Date.now();
   const challenge = dailyChallenge(now);
