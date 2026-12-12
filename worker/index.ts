@@ -1,9 +1,10 @@
 import { handleApi } from "../lib/api";
 import { brand } from "../lib/brand";
-import { cardPath, jokeCard, setBrowser, type Browser } from "../lib/cards";
+import { cardJokes, cardPath, cardTitles, jokeCard, setBrowser, type Browser, type CardLanguage } from "../lib/cards";
 import { setDatabase, type Database } from "../lib/database";
+import { isInterfaceLocale } from "../lib/interface-locale";
 import { simulatedCountry } from "../lib/local-config";
-import { cleanUp, publicText } from "../lib/store";
+import { cleanUp } from "../lib/store";
 import { setWorkersAI, type WorkersAI } from "../lib/translation-provider";
 
 type Env = { DB: Database; AI?: WorkersAI; BROWSER?: Browser; ASSETS: { fetch(request: Request | string): Promise<Response> } };
@@ -17,21 +18,26 @@ const connect = (env: Env) => {
 };
 const escape = (text: string) => text.replace(/[&<>"']/g,character => `&#${character.charCodeAt(0)};`);
 
-// Shared links get the joke in their preview. The page itself is the same static file for every joke.
-async function jokePage(request: Request, env: Env) {
+const find = async (id: string, lang: string | null | undefined) => (await cardJokes([[id,isInterfaceLocale(lang) ? lang : ""]]))[0];
+const failed = (error: unknown) => { console.error("[cards]",error instanceof Error ? error.name : "failed"); return null; };
+
+// Shared links get the joke in their preview, in the language of the link. The page itself is the same static file for every joke.
+async function jokePage(request: Request, env: Env, context: Context) {
   const url = new URL(request.url);
   const id = url.pathname.slice(3);
   const shell = await env.ASSETS.fetch(new URL("/p/_",url).href);
-  const joke = /^[\w-]{1,64}$/.test(id) ? await publicText("post",id) : null;
+  const joke = /^[\w-]{1,64}$/.test(id) ? await find(id,url.searchParams.get("lang")) : undefined;
   const headers = new Headers(shell.headers);
   headers.delete("ETag");
   headers.set("Cache-Control","private, no-store");
-  const title = joke ? "A joke from "+brand.name : "Joke unavailable — "+brand.name;
+  const title = joke ? cardTitles[joke.lang as Exclude<CardLanguage,""> || "en"] : "Joke unavailable — "+brand.name;
   let html = (await shell.text()).replace(/<title>[^<]*<\/title>/,() => `<title>${escape(title)}</title>`);
   if (joke) {
     const description = [...joke.body].slice(0,170).join("");
-    const page = url.origin+"/p/"+id;
-    const card = url.origin+cardPath(id,joke);
+    const page = url.origin+"/p/"+id+(joke.lang && "?lang="+joke.lang);
+    const card = url.origin+cardPath(joke);
+    // The picture is asked for next. A head start means it is ready by then.
+    context.waitUntil(jokeCard(url.origin,joke).catch(failed));
     const preview: Record<string,string> = { "description":description,"og:description":description,"twitter:description":description,"og:title":title,"twitter:title":title,
       "og:image":card,"twitter:image":card,"og:image:alt":description,"twitter:image:alt":description };
     html = html.replace(/<meta (name|property)="([\w:]+)" content="[^"]*"\/>/g,(tag,kind,name) => preview[name] ? `<meta ${kind}="${name}" content="${escape(preview[name])}"/>` : tag)
@@ -41,10 +47,10 @@ async function jokePage(request: Request, env: Env) {
 }
 
 // The yellow card for one joke. Anything that stops it being ready in time falls back to the general yellow card.
-async function cardImage(url: URL, id: string, env: Env, context: Context) {
-  const joke = await publicText("post",id);
+async function cardImage(url: URL, id: string, lang: string | undefined, env: Env, context: Context) {
+  const joke = await find(id,lang);
   if (!joke) return new Response("Not found",{ status:404 });
-  const work = jokeCard(url.origin,id,joke).catch(error => { console.error("[cards]",error instanceof Error ? error.name : "failed"); return null; });
+  const work = jokeCard(url.origin,joke).catch(failed);
   context.waitUntil(work);
   const image = await Promise.race([work,new Promise<null>(resolve => setTimeout(() => resolve(null),8000))]);
   const headers = { "Content-Type":"image/png","X-Content-Type-Options":"nosniff" };
@@ -66,8 +72,8 @@ const worker = {
     }
     // Some link checkers ask with HEAD first.
     if (!url.pathname.startsWith("/p/") || !["GET","HEAD"].includes(request.method)) return env.ASSETS.fetch(request);
-    const picture = url.pathname.match(/^\/p\/([\w-]{1,64})\.png$/);
-    return picture ? cardImage(url,picture[1],env,context) : jokePage(request,env);
+    const picture = url.pathname.match(/^\/p\/([\w-]{1,64})(?:\.([a-z]{2}))?\.png$/);
+    return picture ? cardImage(url,picture[1],picture[2],env,context) : jokePage(request,env,context);
   },
   async scheduled(_event: unknown, env: Env) {
     connect(env);

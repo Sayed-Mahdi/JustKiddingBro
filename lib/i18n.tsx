@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
-import { interfaceDirection, isInterfaceLocale, preferredLocale, type InterfaceLocale } from "./interface-locale";
+import { interfaceDirection, isInterfaceLocale, linkedLocale, preferredLocale, type InterfaceLocale } from "./interface-locale";
 import { loadInterfaceMessages, type InterfaceMessages } from "./load-interface-messages";
 
 const LanguageContext=createContext({
@@ -29,7 +29,9 @@ export function InterfaceLanguage({children,initialLocale,initialMessages}:{
     const frame=requestAnimationFrame(()=>{
       const version=revision.current;
       let next:InterfaceLocale=initialLocale;
-      try {
+      const linked=linkedLocale();
+      if (linked) next=linked;
+      else try {
         const explicit=localStorage.getItem("jkb-interface-language");
         const legacy=JSON.parse(localStorage.getItem("nobio-world") ?? "null");
         next=isInterfaceLocale(explicit) ? explicit :
@@ -38,13 +40,13 @@ export function InterfaceLanguage({children,initialLocale,initialMessages}:{
       } catch {}
       if (next===initialLocale) {
         reveal();
-        rememberLocale(next);
+        if (!linked) rememberLocale(next);
         return;
       }
       void loadInterfaceMessages(next).then(messages=>{
         if (!active || revision.current!==version) return;
         setCurrent({language:next,messages});
-        rememberLocale(next);
+        if (!linked) rememberLocale(next);
         requestAnimationFrame(reveal);
       }).catch(reveal);
     });
@@ -59,6 +61,8 @@ export function InterfaceLanguage({children,initialLocale,initialMessages}:{
     void loadInterfaceMessages(next).then(messages=>{
       if (revision.current!==version) return;
       rememberLocale(next);
+      // The reader chose for themselves, so the link's language no longer applies.
+      if (linkedLocale()) history.replaceState(history.state,"",location.pathname+location.hash);
       setCurrent({language:next,messages});
     }).catch(()=>{});
   }

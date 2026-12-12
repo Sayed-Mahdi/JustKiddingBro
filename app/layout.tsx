@@ -18,7 +18,7 @@ export const metadata: Metadata = {
 // The page is static English. Other readers see it once their language has loaded, or after three seconds at worst.
 // Static files are served without the Worker, so the page itself sends www and http visitors to the main address.
 const chooseLanguage = `(function(d,s){if(/^(www\\.)?justkiddingbro\\.com$/.test(location.hostname)&&location.origin!=="https://justkiddingbro.com")location.replace("https://justkiddingbro.com"+location.pathname+location.search+location.hash);try{var known=${JSON.stringify(Object.keys(interfaceLanguages))},saved=localStorage.getItem("jkb-interface-language"),
-old=JSON.parse(localStorage.getItem("nobio-world")||"null"),list=[saved,old&&old.interfaceVersion===1&&old.language].concat(navigator.languages||[]),pick="en";
+old=JSON.parse(localStorage.getItem("nobio-world")||"null"),linked=location.pathname.indexOf("/p/")===0&&new URLSearchParams(location.search).get("lang"),list=[known.indexOf(linked)>=0&&linked,saved,old&&old.interfaceVersion===1&&old.language].concat(navigator.languages||[]),pick="en";
 for(var i=0;i<list.length;i++){var code=String(list[i]||"").toLowerCase().split("-")[0];if(known.indexOf(code)>=0){pick=code;break}}
 if(localStorage.getItem("nobio-theme")==="dark")d.dataset.theme="dark";
 if(pick!=="en"){d.lang=pick;d.dir=pick==="ar"||pick==="ur"?"rtl":"ltr";d.dataset.loadingLanguage="";s(function(){delete d.dataset.loadingLanguage},3000)}}catch(e){}})(document.documentElement,setTimeout)`;

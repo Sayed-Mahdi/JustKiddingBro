@@ -11,7 +11,7 @@ test("the share menu copies, sends, links out, saves and closes, on every screen
     await page.getByRole("button",{name:"Drop the joke 😂"}).click();
     const post=page.locator("article").filter({hasText:"My bed and I are perfect"});
     const trigger=post.getByRole("button",{name:"Share",exact:true}), menu=post.getByRole("region",{name:"Share a laugh"});
-    const link=origin+await post.locator(".post-meta a").getAttribute("href");
+    const link=origin+await post.locator(".post-meta a").getAttribute("href")+"?lang=en";
     await trigger.click();
     await expect(menu.locator(".share-option")).toHaveText(["Copy","Send","X","WhatsApp","Story","Save"]);
     await expect(menu.getByRole("link",{name:"X",exact:true})).toHaveAttribute("href","https://x.com/intent/post?"+new URLSearchParams({url:link}));

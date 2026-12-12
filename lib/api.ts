@@ -1,5 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { RequestError } from "./database";
+import { cardsToDraw, fillCards, saveCard } from "./cards";
 import { confidentLanguage } from "./detect-language";
 import { isInterfaceLocale, type InterfaceLocale } from "./interface-locale";
 import { challengePrompt, dailyChallenge } from "./challenges";
@@ -38,22 +39,25 @@ const sameOrigin = (request: Request) => {
 // Addresses are only ever stored as a keyed, short-lived counter name.
 const visitor = (edge: Edge) => edge.ip && (process.env.APP_SECRET ?? "").length>=32 ? keyedDigest("visitor",edge.ip+new Date().toISOString().slice(0,10)).slice(0,32) : "local";
 
-async function readJson(request: Request): Promise<Record<string,unknown>> {
-  if (!request.headers.get("content-type")?.startsWith("application/json")) throw new RequestError("Invalid request origin or content type.",403);
+async function readBytes(request: Request, limit: number) {
   const reader = request.body?.getReader();
-  const decoder = new TextDecoder();
-  let raw = "";
-  let bytes = 0;
-  while (reader) {
+  const parts: Uint8Array[] = [];
+  for (let size = 0; reader;) {
     const { done,value } = await reader.read();
     if (done) break;
-    bytes += value.byteLength;
-    if (bytes>4096) { await reader.cancel(); throw new RequestError("Request too large.",413); }
-    raw += decoder.decode(value,{ stream:true });
+    size += value.byteLength;
+    if (size>limit) { await reader.cancel(); throw new RequestError("Request too large.",413); }
+    parts.push(value);
   }
-  if (!bytes) throw new RequestError("Request body required.");
+  return Buffer.concat(parts);
+}
+
+async function readJson(request: Request): Promise<Record<string,unknown>> {
+  if (!request.headers.get("content-type")?.startsWith("application/json")) throw new RequestError("Invalid request origin or content type.",403);
+  const raw = await readBytes(request,4096);
+  if (!raw.length) throw new RequestError("Request body required.");
   let input: unknown;
-  try { input = JSON.parse(raw+decoder.decode()); } catch { throw new RequestError("Invalid JSON."); }
+  try { input = JSON.parse(raw.toString()); } catch { throw new RequestError("Invalid JSON."); }
   if (!input || typeof input !== "object" || Array.isArray(input)) throw new RequestError("Invalid request.");
   return input as Record<string,unknown>;
 }
@@ -174,6 +178,7 @@ async function write(request: Request, edge: Edge) {
   }
   const written = await mutate(owner,input,edge.country);
   if (written) edge.defer(screen(written).catch(() => console.error("[screening] failed")));
+  if (input.action === "post" || input.action === "edit") drawAhead(request,edge);
   return send(await state(owner,typeof input.post === "string" ? input.post : null,new URL(request.url).searchParams,edge));
 }
 
@@ -216,7 +221,19 @@ async function translate(request: Request, edge: Edge) {
     const next = new Map((await translateBatch(available,waiting,target,lease,admit)).map(item => [item.kind+":"+item.id,item]));
     results = results.map((item): Claim => next.get(item.kind+":"+item.id) ?? item);
   }
+  if (results.some(item => item.kind === "post" && item.state === "done")) drawAhead(request,edge);
   return send({ target,items:results.map(item => item.state === "pending" ? { ...item,state:"failed",retryAfter:5 } : item) });
+}
+
+const drawAhead = (request: Request, edge: Edge) => edge.defer(fillCards(new URL(request.url).origin).catch(() => console.error("[cards] failed")));
+
+// Only the page that Cloudflare's browser opens has a signed list to read and fill in.
+async function card(request: Request) {
+  const params = new URL(request.url).searchParams;
+  if (request.method === "GET") return send(await cardsToDraw(params.get("draw")));
+  if (!sameOrigin(request)) return send({ error:"Invalid request." },403);
+  await saveCard(params.get("draw"),params.get("version"),await readBytes(request,1_000_000));
+  return send({ ok:true });
 }
 
 async function staff(request: Request, edge: Edge) {
@@ -236,7 +253,7 @@ async function staff(request: Request, edge: Edge) {
 export async function handleApi(request: Request, edge: Edge): Promise<Response> {
   const { pathname } = new URL(request.url);
   const trusted = { ...edge,country:isCountry(edge.country) ? edge.country : null };
-  const route = ({ "/api/nobio":request.method === "GET" ? read : write,"/api/world":world,"/api/translate":translate,"/api/staff":staff } as Record<string,typeof read | undefined>)[pathname];
+  const route = ({ "/api/nobio":request.method === "GET" ? read : write,"/api/world":world,"/api/translate":translate,"/api/staff":staff,"/api/card":card } as Record<string,typeof read | undefined>)[pathname];
   if (!route) return send({ error:"Not found." },404);
   if (request.method !== "GET" && request.method !== "POST" || pathname === "/api/translate" && request.method !== "POST") return send({ error:"Method not allowed." },405);
   try { return await route(request,trusted); } catch (error) {

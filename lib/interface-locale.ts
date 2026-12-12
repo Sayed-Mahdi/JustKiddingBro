@@ -23,4 +23,10 @@ export function localeFromHeader(header: string|null): InterfaceLocale {
   return preferredLocale(weighted.sort((a,b)=>b.weight-a.weight).map(({tag})=>tag));
 }
 
+// A shared joke opens in the language it was shared in. That lasts for the visit and never replaces the reader's own choice.
+export function linkedLocale() {
+  const value = location.pathname.startsWith("/p/") ? new URLSearchParams(location.search).get("lang") : null;
+  return isInterfaceLocale(value) ? value : undefined;
+}
+
 export const interfaceDirection = (locale: InterfaceLocale) => locale==="ar" || locale==="ur" ? "rtl" : "ltr";

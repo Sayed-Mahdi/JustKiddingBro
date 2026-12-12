@@ -130,8 +130,11 @@ export function WorldControl() {
   </Panel>;
 }
 
-export function ContentText({ id, body, language, kind, prefs, href, translation }: {
-  id: string; body: string; language?: string | null; kind: ContentKind; prefs: Preferences; href?: string; translation?: CachedTranslation;
+// The words on screen right now, which are also what a share carries.
+export type Shown = { body: string; language?: string };
+
+export function ContentText({ id, body, language, kind, prefs, href, translation, onShown }: {
+  id: string; body: string; language?: string | null; kind: ContentKind; prefs: Preferences; href?: string; translation?: CachedTranslation; onShown?: (shown: Shown) => void;
 }) {
   const t = useText();
   const name = useLanguageNames();
@@ -199,8 +202,10 @@ export function ContentText({ id, body, language, kind, prefs, href, translation
     } finally { setBusy(false); }
   }
 
-  const label={dir:"auto",lang:translated?.target ?? language ?? text?.source};
+  const shownIn=translated?.target ?? language ?? text?.source;
+  const label={dir:"auto",lang:shownIn};
   const value=translated?.value ?? body;
+  useEffect(()=>{ onShown?.({ body:value,language:shownIn }); },[onShown,value,shownIn]);
   return <>
     {href ? <a ref={element=>{content.current=element;}} href={href} {...label}>{value}</a> :
       <p ref={element=>{content.current=element;}} className={kind === "post" ? "post-body" : "reply-text"} {...label}>{value}</p>}

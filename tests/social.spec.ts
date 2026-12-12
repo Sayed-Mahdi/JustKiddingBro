@@ -119,7 +119,7 @@ test("isolated guests can converse, rank, save and report a joke", async ({ page
     await expect(jokeCard.getByText("This reply came from Trending.")).toBeVisible();
     const sharing=jokeCard.getByRole("button", { name:"Share" });
     if (await sharing.getAttribute("aria-expanded") === "false") await sharing.click();
-    await expect(jokeCard.getByRole("link", { name:"X",exact:true })).toHaveAttribute("href","https://x.com/intent/post?"+new URLSearchParams({ url:new URL(url!,reader.url()).href }));
+    await expect(jokeCard.getByRole("link", { name:"X",exact:true })).toHaveAttribute("href","https://x.com/intent/post?"+new URLSearchParams({ url:new URL(url!,reader.url()).href+"?lang=en" }));
   }
   await reader.getByRole("button", { name: "The Pulse" }).click();
   await expect(reader.locator(".pulse-result").getByText(joke)).toHaveCount(1);
@@ -487,10 +487,6 @@ test("authors can revise and remove their joke and recover or export privately",
     // Without Cloudflare's browser this is the general yellow card.
     const picture=await page.request.get(image);
     expect([picture.status(),picture.headers()["content-type"]]).toEqual([200,"image/png"]);
-    await page.goto("/card?id="+id);
-    await expect(page.locator("canvas[data-ready]")).toBeVisible();
-    expect(await page.locator("canvas").evaluate((canvas:HTMLCanvasElement)=>[canvas.width,canvas.height])).toEqual([1200,630]);
-    await page.goto("/");
     expect(meta).toContain("My to-do list asked for legal representation.");
     expect(meta).toContain("/p/"+id);
   }

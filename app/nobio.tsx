@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { FormEvent, ReactNode } from "react";
-import { defaults, LanguageOptions, LanguageSettings, ContentText, preferencesVersion, readPreferences, WorldControl } from "./world-controls";
+import { defaults, LanguageOptions, LanguageSettings, ContentText, type Shown, preferencesVersion, readPreferences, WorldControl } from "./world-controls";
 import type { Preferences } from "./world-controls";
 import { brand, challengePrefix, reportReasons } from "../lib/brand";
 import { AuthorFlag } from "./author-flag";
@@ -18,6 +18,7 @@ import { feedFilters } from "../lib/comedy";
 import { ReactionControl } from "./reactions";
 import type { FeedFilter, Reaction } from "../lib/comedy";
 import { Mascot } from "./mascot";
+import { isInterfaceLocale, linkedLocale } from "../lib/interface-locale";
 import { download, jokeCardFile, type CardFormat } from "../lib/joke-card";
 import { turnstileToken } from "../lib/turnstile";
 import { PrivateSettings } from "./private-settings";
@@ -93,16 +94,18 @@ export default function NoBio({ focus, hosted = false, fixtures = false }: { foc
   const [switching,setSwitching] = useState<boolean | null>(null);
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
-      setPrefs(readPreferences());
+      const stored = readPreferences();
+      // A shared joke appears in the language it was shared in, even for readers who keep jokes in the original.
+      setPrefs(focus && linkedLocale() ? { ...stored,automatic:true } : stored);
       try { setCountryChoice(localStorage.getItem("jkb-show-country") === "yes"); } catch {}
       try { setReminderDismissed(localStorage.getItem("nobio-recovery-reminder") === "dismissed"); } catch {}
       setPreferencesReady(true);
     });
     return () => cancelAnimationFrame(frame);
-  }, []);
+  }, [focus]);
   function savePreferences(next: Preferences) {
     setPrefs(next);
-    setLanguage(next.language);
+    if (next.language !== language) setLanguage(next.language);
     try { localStorage.setItem("nobio-world", JSON.stringify({ ...next, interfaceVersion:1, version:preferencesVersion })); } catch {}
   }
   const session = snap?.session;
@@ -392,16 +395,31 @@ function PostCard({ post, snap, change, tell, pending, initialOpen, prefs }: {
   const commentInput = useRef<HTMLTextAreaElement>(null);
   const reaction = snap.myReactions[post.id];
   const owned = snap.mine.includes(post.id);
-  const publicLink = () => new URL("/p/"+post.id,window.location.origin).href;
+  // Shares carry the words on screen: the link, its preview and the pictures all use this text and language.
+  const [shown,setShown] = useState<Shown>({ body:post.body });
+  const shareLanguage = !shown.language ? language : isInterfaceLocale(shown.language) ? shown.language : "";
+  const publicLink = () => new URL("/p/"+post.id+(shareLanguage && "?lang="+shareLanguage),window.location.origin).href;
   async function react(kind: Reaction) {
     await change({ action:"reaction",post:post.id,kind,active:reaction !== kind });
   }
-  const shareCard = useRef<Promise<File | null>>(null);
+  const shareCard = useRef<{ key: string; file: Promise<File | null> }>(null);
+  const picture = (format: CardFormat) => jokeCardFile({ ...post,body:shown.body },format,t,language);
+  function wideCard() {
+    const key = language+shown.body;
+    if (shareCard.current?.key !== key) shareCard.current = { key,file:picture("wide").catch(() => null) };
+    return shareCard.current.file;
+  }
+  async function prepareLink() {
+    // A translation made on this device is not on the server yet, and the preview needs it there.
+    if (shown.language === language && shown.body !== post.body) await fetch("/api/translate",{ method:"POST",
+      headers:{ "Content-Type":"application/json","X-NoBio-Translate":"1" },body:JSON.stringify({ target:language,items:[{ kind:"post",id:post.id }] }) });
+    await fetch("/p/"+post.id+(shareLanguage && "."+shareLanguage)+".png");
+  }
   function toggleShare() {
     if (!share) {
       // Both are ready by the time they are needed: the picture for the share sheet, and the one social sites fetch for the link.
-      shareCard.current = jokeCardFile(post,"wide",t,language).catch(() => null);
-      if (process.env.NODE_ENV === "production") void fetch("/p/"+post.id+".png").catch(() => {});
+      void wideCard();
+      if (process.env.NODE_ENV === "production") void prepareLink().catch(() => {});
     }
     setShare(!share);
   }
@@ -409,14 +427,14 @@ function PostCard({ post, snap, change, tell, pending, initialOpen, prefs }: {
     // An image cannot hold a link, so the link goes to the clipboard with it.
     const copied = navigator.clipboard?.writeText(publicLink()).then(() => true,() => false);
     try {
-      download(await jokeCardFile(post,format,t,language));
+      download(await picture(format));
       if (await copied) tell("Image saved and joke link copied. Paste the link next to it.");
     } catch { tell("The joke card could not be made. Try again."); }
   }
   async function nativeShare() {
     // Some desktop browsers have no share sheet. Copying is the closest thing there.
     if (typeof navigator.share !== "function") return copy();
-    const file = await Promise.race([shareCard.current,new Promise<null>(resolve => setTimeout(() => resolve(null),1500))]);
+    const file = await Promise.race([wideCard(),new Promise<null>(resolve => setTimeout(() => resolve(null),3500))]);
     // Apps that accept a picture often drop a separate address, so there the link travels as the message.
     const both = file && { title:brand.name,text:publicLink(),files:[file] };
     try { await navigator.share(both && navigator.canShare?.(both) ? both : { title:brand.name,url:publicLink() }); }
@@ -485,7 +503,7 @@ function PostCard({ post, snap, change, tell, pending, initialOpen, prefs }: {
       <textarea aria-label={t("Edit joke text")} maxLength={500} value={editText} onChange={event=>setEditText(event.target.value)} required />
       <label>{t("Joke language")} <select value={editLanguage} onChange={event=>setEditLanguage(event.target.value as Language | "")}><option value="">{t("Unspecified")}</option><LanguageOptions /></select></label>
       <div className="inline-actions"><button className="primary" disabled={pending || !editText.trim()}>{t("Save joke")}</button><button className="plain" type="button" onClick={()=>setEditing(false)}>{t("Cancel")}</button></div>
-    </form> : <ContentText key={post.edited ?? post.id} id={post.id} body={post.body} language={post.language} translation={post.translation} kind="post" prefs={prefs} />}
+    </form> : <ContentText key={post.edited ?? post.id} id={post.id} body={post.body} language={post.language} translation={post.translation} kind="post" prefs={prefs} onShown={setShown} />}
     <div className="post-actions">
       <ReactionControl reaction={reaction} count={post.reactions} disabled={pending || owned} react={react} />
       <button aria-label={t("Replies")} aria-expanded={open} onClick={() => setOpen(!open)}><Icon name="reply" />{post.comments.length}</button>
