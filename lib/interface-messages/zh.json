@@ -71,8 +71,6 @@
   "Finding something worth laughing at…": "找出值得笑的东西在...",
   "Finish the sentence: My biggest financial mistake was…": "下一篇:我最大的财务错误是...",
   "Five spots for the jokes getting the most laughs.": "五个玩笑,最有笑的点。",
-  "Flags show where shared jokes come from.": "旗帜显示分享的笑话来自哪里。",
-  "Flags show where shared jokes come from. Arrows show replies between countries.": "旗帜显示分享的笑话来自哪里。箭头显示国家之间的回复。",
   "Flags unavailable": "旗帜不存在",
   "Generate recovery key": "创建恢复密钥",
   "Give the worst possible dating advice.": "给最糟糕的约会建议。",
@@ -298,5 +296,8 @@
   "← Back to the comedy feed": "← 回到喜剧营养",
   "Heart": "爱心",
   "Hold or press the down arrow for more reactions.": "长按或按向下箭头键可查看更多表情。",
-  "Challenge": "挑战"
+  "Challenge": "挑战",
+  "JustKiddingBro Island is fictional.": "JustKiddingBro Island 是虚构的岛屿。",
+  "Flags show where shared jokes come from. Spirals carry them to JustKiddingBro Island, which is fictional.": "旗帜显示分享的笑话来自哪里。螺旋箭头把它们送往虚构的 JustKiddingBro Island。",
+  "Flags show where shared jokes come from. Spirals carry them to JustKiddingBro Island, which is fictional. Other arrows show replies between countries.": "旗帜显示分享的笑话来自哪里。螺旋箭头把它们送往虚构的 JustKiddingBro Island。其他箭头显示国家之间的回复。"
 }

@@ -4,7 +4,9 @@
 
 The header globe opens a keyboard-accessible dialog. The Earth is drawn with WebGL and rotates slowly. Drag, touch, arrow keys and zoom buttons move it. Reduced motion holds it still, and a Pause motion button appears when reached by keyboard or screen reader. A static picture replaces it when the browser cannot draw it.
 
-A country is active when at least one visible joke publicly says "Someone from" it. Active countries get a flag and a warm highlight. Other land keeps its natural color. An arrow runs from a country to another when a visible reply labeled with the first answers a joke labeled with the second, the two authors differ, and both countries are active. Both labels are already public on the joke page, so the globe adds no information about anyone. Without such a reply there are no arrows. Nothing is simulated.
+A country is active when at least one visible joke publicly says "Someone from" it. Active countries get a flag and a warm highlight. Other land keeps its natural color. An arrow runs from a country to another when a visible reply labeled with the first answers a joke labeled with the second, the two authors differ, and both countries are active. Both labels are already public on the joke page, so the globe adds no information about anyone. Without such a reply there are no arrows between countries. Nothing is simulated.
+
+JustKiddingBro Island is a fictional island in the open Pacific (8°N, 135°W) with the yellow mascot flag. Each active country takes turns sending a thin spiral arrow there, so arrows stand for real, visible, country-labeled jokes. With no such jokes the island has no arrows. The caption says the island is fictional.
 
 The dialog refreshes every 30 seconds while visible. The server recounts at most once a minute, and less often as the site grows, to stay within free database reads. Removing a label or hiding a joke clears the count at once.
 

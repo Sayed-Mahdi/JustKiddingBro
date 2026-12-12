@@ -71,8 +71,6 @@
   "Finding something worth laughing at…": "हँसने के लायक कुछ ढूंढने के लिए ...",
   "Finish the sentence: My biggest financial mistake was…": "यह भी पढ़ें: मेरी सबसे बड़ी गलतफहमी...",
   "Five spots for the jokes getting the most laughs.": "मजाक के लिए पांच स्थान सबसे ज्यादा हंसते हैं।",
-  "Flags show where shared jokes come from.": "झंडे दिखाते हैं कि साझा किए गए चुटकुले कहाँ से आए हैं।",
-  "Flags show where shared jokes come from. Arrows show replies between countries.": "झंडे दिखाते हैं कि साझा किए गए चुटकुले कहाँ से आए हैं। तीर देशों के बीच जवाब दिखाते हैं।",
   "Flags unavailable": "फ्लैग उपलब्ध नहीं",
   "Generate recovery key": "पुनर्प्राप्ति कुंजी",
   "Give the worst possible dating advice.": "सबसे खराब संभव डेटिंग सलाह दें।",
@@ -298,5 +296,8 @@
   "← Back to the comedy feed": "← कॉमेडी फूड में वापसी",
   "Heart": "दिल",
   "Hold or press the down arrow for more reactions.": "और प्रतिक्रियाओं के लिए दबाकर रखें या नीचे वाला तीर दबाएँ।",
-  "Challenge": "चैलेंज"
+  "Challenge": "चैलेंज",
+  "JustKiddingBro Island is fictional.": "JustKiddingBro Island काल्पनिक है।",
+  "Flags show where shared jokes come from. Spirals carry them to JustKiddingBro Island, which is fictional.": "झंडे दिखाते हैं कि साझा किए गए चुटकुले कहाँ से आए हैं। घुमावदार तीर उन्हें काल्पनिक द्वीप JustKiddingBro Island तक ले जाते हैं।",
+  "Flags show where shared jokes come from. Spirals carry them to JustKiddingBro Island, which is fictional. Other arrows show replies between countries.": "झंडे दिखाते हैं कि साझा किए गए चुटकुले कहाँ से आए हैं। घुमावदार तीर उन्हें काल्पनिक द्वीप JustKiddingBro Island तक ले जाते हैं। बाकी तीर देशों के बीच जवाब दिखाते हैं।"
 }

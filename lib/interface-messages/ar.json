@@ -71,8 +71,6 @@
   "Finding something worth laughing at…": "نبحث عن شيء يستحق الضحك…",
   "Finish the sentence: My biggest financial mistake was…": "أكمل الجملة: أكبر خطأ مالي ارتكبته كان…",
   "Five spots for the jokes getting the most laughs.": "خمسة مراكز للنكات التي أضحكت أكبر عدد من القراء.",
-  "Flags show where shared jokes come from.": "تُظهر الأعلام البلدان التي جاءت منها النكات المشتركة.",
-  "Flags show where shared jokes come from. Arrows show replies between countries.": "تُظهر الأعلام البلدان التي جاءت منها النكات المشتركة. وتُظهر الأسهم الردود بين البلدان.",
   "Flags unavailable": "العلم غير متوفر",
   "Generate recovery key": "أنشئ مفتاح استرداد",
   "Give the worst possible dating advice.": "قدّم أسوأ نصيحة ممكنة للمواعدة.",
@@ -298,5 +296,8 @@
   "← Back to the comedy feed": "العودة إلى خلاصة النكات ←",
   "Heart": "قلب",
   "Hold or press the down arrow for more reactions.": "اضغط مطولًا أو اضغط سهم الأسفل لمزيد من التفاعلات.",
-  "Challenge": "التحدي"
+  "Challenge": "التحدي",
+  "JustKiddingBro Island is fictional.": "جزيرة JustKiddingBro Island خيالية.",
+  "Flags show where shared jokes come from. Spirals carry them to JustKiddingBro Island, which is fictional.": "تُظهر الأعلام البلدان التي جاءت منها النكات المشتركة. وتحملها الأسهم الحلزونية إلى JustKiddingBro Island، وهي جزيرة خيالية.",
+  "Flags show where shared jokes come from. Spirals carry them to JustKiddingBro Island, which is fictional. Other arrows show replies between countries.": "تُظهر الأعلام البلدان التي جاءت منها النكات المشتركة. وتحملها الأسهم الحلزونية إلى JustKiddingBro Island، وهي جزيرة خيالية. وتُظهر الأسهم الأخرى الردود بين البلدان."
 }

@@ -71,8 +71,6 @@
   "Finding something worth laughing at…": "Gülmeye değer bir şey bulmak için...",
   "Finish the sentence: My biggest financial mistake was…": "Sonraki YazıSonraki YazıSonraki YazıSonraki YazıSonraki YazıSonraki YazıSonraki Yazı...",
   "Five spots for the jokes getting the most laughs.": "Şakalar için en çok gülen beş nokta.",
-  "Flags show where shared jokes come from.": "Bayraklar, paylaşılan şakaların geldiği ülkeleri gösterir.",
-  "Flags show where shared jokes come from. Arrows show replies between countries.": "Bayraklar, paylaşılan şakaların geldiği ülkeleri gösterir. Oklar, ülkeler arasındaki yanıtları gösterir.",
   "Flags unavailable": "Bayraklar mevcut değil",
   "Generate recovery key": "Kurtarma anahtarı oluşturun",
   "Give the worst possible dating advice.": "Mümkün olan en kötü randevu tavsiyesi verin.",
@@ -298,5 +296,8 @@
   "← Back to the comedy feed": "← Komedi Yemeklerine Geri Dönüş",
   "Heart": "Kalp",
   "Hold or press the down arrow for more reactions.": "Daha fazla tepki için basılı tutun veya aşağı ok tuşuna basın.",
-  "Challenge": "Meydan okuma"
+  "Challenge": "Meydan okuma",
+  "JustKiddingBro Island is fictional.": "JustKiddingBro Island kurgusaldır.",
+  "Flags show where shared jokes come from. Spirals carry them to JustKiddingBro Island, which is fictional.": "Bayraklar, paylaşılan şakaların geldiği ülkeleri gösterir. Spiral oklar onları kurgusal JustKiddingBro Island’a taşır.",
+  "Flags show where shared jokes come from. Spirals carry them to JustKiddingBro Island, which is fictional. Other arrows show replies between countries.": "Bayraklar, paylaşılan şakaların geldiği ülkeleri gösterir. Spiral oklar onları kurgusal JustKiddingBro Island’a taşır. Diğer oklar ülkeler arasındaki yanıtları gösterir."
 }

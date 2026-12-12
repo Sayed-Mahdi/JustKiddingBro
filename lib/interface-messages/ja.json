@@ -71,8 +71,6 @@
   "Finding something worth laughing at…": "笑う価値のあるものを見つける...",
   "Finish the sentence: My biggest financial mistake was…": "結論の終わり:私の最大の財政ミスは、",
   "Five spots for the jokes getting the most laughs.": "5 ジョークが一番笑える場所",
-  "Flags show where shared jokes come from.": "国旗は、共有されたジョークの国を示します。",
-  "Flags show where shared jokes come from. Arrows show replies between countries.": "国旗は、共有されたジョークの国を示します。矢印は国をまたぐ返信を示します。",
   "Flags unavailable": "フラッグ不利用",
   "Generate recovery key": "回復キーの作成",
   "Give the worst possible dating advice.": "最悪のアドバイスを提供します。",
@@ -298,5 +296,8 @@
   "← Back to the comedy feed": "← コメディフードに戻る",
   "Heart": "ハート",
   "Hold or press the down arrow for more reactions.": "長押しするか下矢印キーを押すと、ほかのリアクションを選べます。",
-  "Challenge": "チャレンジ"
+  "Challenge": "チャレンジ",
+  "JustKiddingBro Island is fictional.": "JustKiddingBro Islandは架空の島です。",
+  "Flags show where shared jokes come from. Spirals carry them to JustKiddingBro Island, which is fictional.": "国旗は、共有されたジョークの国を示します。らせんの矢印は、架空の島JustKiddingBro Islandへジョークを運びます。",
+  "Flags show where shared jokes come from. Spirals carry them to JustKiddingBro Island, which is fictional. Other arrows show replies between countries.": "国旗は、共有されたジョークの国を示します。らせんの矢印は、架空の島JustKiddingBro Islandへジョークを運びます。ほかの矢印は国をまたぐ返信を示します。"
 }

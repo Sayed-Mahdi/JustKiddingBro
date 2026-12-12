@@ -299,7 +299,7 @@ test("textured country polygons are selectable with privacy-filtered activity", 
   const dialog = page.getByRole("dialog", { name: "World activity" });
   await expect(dialog.getByRole("button", { name: "Germany" })).toBeVisible();
   await expect(dialog.getByRole("button", { name: "New Zealand" })).toHaveCount(0);
-  await expect(dialog.getByText("Arrows show replies between countries.")).toBeVisible();
+  await expect(dialog.getByText("Other arrows show replies between countries.")).toBeVisible();
   await stopGlobe(dialog);
   const globe = dialog.locator("canvas");
   await expect(globe).toBeVisible();
@@ -421,7 +421,7 @@ test("the globe lights only countries with shared jokes, draws only real links a
   const globe = dialog.locator("canvas");
   await expect(globe).toBeVisible();
   for (const name of ["All Countries","Active Countries"]) await expect(dialog.getByRole("button", { name })).toHaveCount(0);
-  await expect(dialog.getByText("Flags show where shared jokes come from.", { exact: true })).toBeVisible();
+  await expect(dialog.getByText("JustKiddingBro Island is fictional.", { exact: true })).toBeVisible();
   await stopGlobe(dialog);
   const frame = () => globe.evaluate(element => (element as HTMLCanvasElement).toDataURL());
   await page.clock.runFor(200);
@@ -444,6 +444,7 @@ test("the globe lights only countries with shared jokes, draws only real links a
   await expect.poll(async () => { await page.clock.runFor(50); return frame(); }).not.toBe(empty);
   await dialog.getByRole("button", { name: "India" }).click();
   await expect(dialog.getByRole("status")).toContainText("India · Jokes: 1");
+  await expect(dialog.getByText("Spirals carry them to JustKiddingBro Island, which is fictional.")).toBeVisible();
   await expect(dialog.locator(".country-selection .country-flag-badge")).toBeVisible();
 });
 

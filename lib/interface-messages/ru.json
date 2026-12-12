@@ -71,8 +71,6 @@
   "Finding something worth laughing at…": "Ищу что-то, что стоит смеяться в...",
   "Finish the sentence: My biggest financial mistake was…": "Окончание приговора: моя самая большая финансовая ошибка была...",
   "Five spots for the jokes getting the most laughs.": "Пять точек для шуток, которые получают самые смешные.",
-  "Flags show where shared jokes come from.": "Флаги показывают, откуда присланы шутки.",
-  "Flags show where shared jokes come from. Arrows show replies between countries.": "Флаги показывают, откуда присланы шутки. Стрелки показывают ответы между странами.",
   "Flags unavailable": "Флаг недоступный",
   "Generate recovery key": "Ключ для восстановления",
   "Give the worst possible dating advice.": "Давайте дать худшие возможные советы.",
@@ -298,5 +296,8 @@
   "← Back to the comedy feed": "← Возвращение к комедийному корму",
   "Heart": "Сердце",
   "Hold or press the down arrow for more reactions.": "Удерживайте или нажмите стрелку вниз, чтобы увидеть другие реакции.",
-  "Challenge": "Челлендж"
+  "Challenge": "Челлендж",
+  "JustKiddingBro Island is fictional.": "JustKiddingBro Island — вымышленный остров.",
+  "Flags show where shared jokes come from. Spirals carry them to JustKiddingBro Island, which is fictional.": "Флаги показывают, откуда присланы шутки. Спирали несут их на вымышленный остров JustKiddingBro Island.",
+  "Flags show where shared jokes come from. Spirals carry them to JustKiddingBro Island, which is fictional. Other arrows show replies between countries.": "Флаги показывают, откуда присланы шутки. Спирали несут их на вымышленный остров JustKiddingBro Island. Другие стрелки показывают ответы между странами."
 }

@@ -450,3 +450,4 @@ html[data-loading-language] body { visibility: hidden; }
 }
 @keyframes reaction-in { from { opacity: 0; transform: translateY(5px); } }
 @media (min-width: 741px) { .feed-scroll { margin-inline-end: calc(-5px - var(--scrollbar,0px)); } }
+@media (max-width: 430px) { .geographic-globe { margin-bottom: 66px; } .globe-legend { inset-inline: -8px; } }

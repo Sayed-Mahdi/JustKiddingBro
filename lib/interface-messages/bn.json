@@ -71,8 +71,6 @@
   "Finding something worth laughing at…": "খুঁজে পাওয়া যায় কিছু খুঁজে পাওয়া যায় কিছু খুঁজে...",
   "Finish the sentence: My biggest financial mistake was…": "ফাইনাল: আমার সবচেয়ে বড় অর্থনৈতিক ভুল ছিল ...",
   "Five spots for the jokes getting the most laughs.": "পাঁচটি জায়গা সবচেয়ে বেশি হাসি পেয়ে যায়।",
-  "Flags show where shared jokes come from.": "পতাকা দেখায় শেয়ার করা কৌতুকগুলো কোন দেশ থেকে এসেছে।",
-  "Flags show where shared jokes come from. Arrows show replies between countries.": "পতাকা দেখায় শেয়ার করা কৌতুকগুলো কোন দেশ থেকে এসেছে। তীর দেখায় দেশগুলোর মধ্যে উত্তর।",
   "Flags unavailable": "ফ্যাগ অসম্ভব",
   "Generate recovery key": "পুনরাবৃত্তি চিঠি তৈরি করুন",
   "Give the worst possible dating advice.": "সবচেয়ে খারাপ সম্ভাব্য ডেটিং পরামর্শ দিন।",
@@ -298,5 +296,8 @@
   "← Back to the comedy feed": "← ফিরে আসুন কোমিডি ফিডে",
   "Heart": "হার্ট",
   "Hold or press the down arrow for more reactions.": "আরও প্রতিক্রিয়ার জন্য চেপে ধরুন বা নিচের তীর কী চাপুন।",
-  "Challenge": "চ্যালেঞ্জ"
+  "Challenge": "চ্যালেঞ্জ",
+  "JustKiddingBro Island is fictional.": "JustKiddingBro Island একটি কাল্পনিক দ্বীপ।",
+  "Flags show where shared jokes come from. Spirals carry them to JustKiddingBro Island, which is fictional.": "পতাকা দেখায় শেয়ার করা কৌতুকগুলো কোন দেশ থেকে এসেছে। সর্পিল তীর সেগুলোকে কাল্পনিক দ্বীপ JustKiddingBro Island-এ নিয়ে যায়।",
+  "Flags show where shared jokes come from. Spirals carry them to JustKiddingBro Island, which is fictional. Other arrows show replies between countries.": "পতাকা দেখায় শেয়ার করা কৌতুকগুলো কোন দেশ থেকে এসেছে। সর্পিল তীর সেগুলোকে কাল্পনিক দ্বীপ JustKiddingBro Island-এ নিয়ে যায়। অন্য তীরগুলো দেশগুলোর মধ্যে উত্তর দেখায়।"
 }

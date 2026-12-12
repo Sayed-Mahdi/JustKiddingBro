@@ -71,8 +71,6 @@
   "Finding something worth laughing at…": "Znajdź coś, co warto się śmiać w...",
   "Finish the sentence: My biggest financial mistake was…": "Zakończenie zdania: Moja największa błąd finansowy był...",
   "Five spots for the jokes getting the most laughs.": "Pięć punktów dla żartów, które otrzymują najbardziej śmiech.",
-  "Flags show where shared jokes come from.": "Flagi pokazują, skąd pochodzą udostępnione żarty.",
-  "Flags show where shared jokes come from. Arrows show replies between countries.": "Flagi pokazują, skąd pochodzą udostępnione żarty. Strzałki pokazują odpowiedzi między krajami.",
   "Flags unavailable": "Flaga nie dostępna",
   "Generate recovery key": "Tworzenie klucza odzyskiwania",
   "Give the worst possible dating advice.": "Najgorsze możliwe porady randkowe.",
@@ -298,5 +296,8 @@
   "← Back to the comedy feed": "← Powrót do komedii",
   "Heart": "Serce",
   "Hold or press the down arrow for more reactions.": "Przytrzymaj lub naciśnij strzałkę w dół, aby zobaczyć więcej reakcji.",
-  "Challenge": "Wyzwanie"
+  "Challenge": "Wyzwanie",
+  "JustKiddingBro Island is fictional.": "JustKiddingBro Island to fikcyjna wyspa.",
+  "Flags show where shared jokes come from. Spirals carry them to JustKiddingBro Island, which is fictional.": "Flagi pokazują, skąd pochodzą udostępnione żarty. Spirale niosą je na JustKiddingBro Island, fikcyjną wyspę.",
+  "Flags show where shared jokes come from. Spirals carry them to JustKiddingBro Island, which is fictional. Other arrows show replies between countries.": "Flagi pokazują, skąd pochodzą udostępnione żarty. Spirale niosą je na JustKiddingBro Island, fikcyjną wyspę. Pozostałe strzałki pokazują odpowiedzi między krajami."
 }

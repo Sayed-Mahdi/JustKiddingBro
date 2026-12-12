@@ -71,8 +71,6 @@
   "Finding something worth laughing at…": "Il y a quelque chose qui vaut la peine de rire à...",
   "Finish the sentence: My biggest financial mistake was…": "La fin de la phrase : ma plus grande erreur financière a été...",
   "Five spots for the jokes getting the most laughs.": "Cinq points pour les blagues qui font le plus de rires.",
-  "Flags show where shared jokes come from.": "Les drapeaux indiquent d’où viennent les blagues partagées.",
-  "Flags show where shared jokes come from. Arrows show replies between countries.": "Les drapeaux indiquent d’où viennent les blagues partagées. Les flèches montrent les réponses entre pays.",
   "Flags unavailable": "Drapeaux inaccessibles",
   "Generate recovery key": "Créer la clé de récupération",
   "Give the worst possible dating advice.": "Donnez le pire conseil possible.",
@@ -298,5 +296,8 @@
   "← Back to the comedy feed": "← Retour à la comédie",
   "Heart": "Cœur",
   "Hold or press the down arrow for more reactions.": "Maintenez appuyé ou appuyez sur la flèche bas pour plus de réactions.",
-  "Challenge": "Défi"
+  "Challenge": "Défi",
+  "JustKiddingBro Island is fictional.": "JustKiddingBro Island est fictive.",
+  "Flags show where shared jokes come from. Spirals carry them to JustKiddingBro Island, which is fictional.": "Les drapeaux indiquent d’où viennent les blagues partagées. Les spirales les emmènent vers JustKiddingBro Island, une île fictive.",
+  "Flags show where shared jokes come from. Spirals carry them to JustKiddingBro Island, which is fictional. Other arrows show replies between countries.": "Les drapeaux indiquent d’où viennent les blagues partagées. Les spirales les emmènent vers JustKiddingBro Island, une île fictive. Les autres flèches montrent les réponses entre pays."
 }

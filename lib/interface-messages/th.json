@@ -71,8 +71,6 @@
   "Finding something worth laughing at…": "ค้นหาสิ่งที่คุ้มค่าที่จะ笑ใน...",
   "Finish the sentence: My biggest financial mistake was…": "เสร็จสิ้นคําอธิบาย: ความผิดพลาดทางเศรษฐกิจที่ใหญ่ที่สุดของฉันคือ...",
   "Five spots for the jokes getting the most laughs.": "5 จุดสําหรับความตลกได้รับความตลกมากที่สุด",
-  "Flags show where shared jokes come from.": "ธงแสดงประเทศที่มาของมุกตลกที่แชร์",
-  "Flags show where shared jokes come from. Arrows show replies between countries.": "ธงแสดงประเทศที่มาของมุกตลกที่แชร์ ลูกศรแสดงการตอบกลับระหว่างประเทศ",
   "Flags unavailable": "ปลั๊กไม่พร้อมใช้งาน",
   "Generate recovery key": "สร้างความสําคัญการกู้คืน",
   "Give the worst possible dating advice.": "ให้คําแนะนําการ dating ที่ดีที่สุด",
@@ -298,5 +296,8 @@
   "← Back to the comedy feed": "← กลับไปสู่อาหารคามิเนต",
   "Heart": "หัวใจ",
   "Hold or press the down arrow for more reactions.": "กดค้างหรือกดลูกศรลงเพื่อดูความรู้สึกเพิ่มเติม",
-  "Challenge": "ชาเลนจ์"
+  "Challenge": "ชาเลนจ์",
+  "JustKiddingBro Island is fictional.": "JustKiddingBro Island เป็นเกาะสมมติ",
+  "Flags show where shared jokes come from. Spirals carry them to JustKiddingBro Island, which is fictional.": "ธงแสดงประเทศที่มาของมุกตลกที่แชร์ ลูกศรเกลียวพามุกไปยัง JustKiddingBro Island ซึ่งเป็นเกาะสมมติ",
+  "Flags show where shared jokes come from. Spirals carry them to JustKiddingBro Island, which is fictional. Other arrows show replies between countries.": "ธงแสดงประเทศที่มาของมุกตลกที่แชร์ ลูกศรเกลียวพามุกไปยัง JustKiddingBro Island ซึ่งเป็นเกาะสมมติ ลูกศรอื่นแสดงการตอบกลับระหว่างประเทศ"
 }
