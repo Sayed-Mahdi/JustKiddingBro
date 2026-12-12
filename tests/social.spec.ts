@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
-import { expect, test } from "@playwright/test";
+import { expect, test, type Locator } from "@playwright/test";
 
 test("isolated guests can converse, rank, save and report a joke", async ({ page, browser }, info) => {
   const joke = "My calendar has commitment issues. It keeps seeing other dates.";
@@ -230,6 +230,19 @@ test("language settings and private fallback when country detection is unavailab
   await expect(post.locator(".post-meta")).toContainText("Someone somewhere");
 });
 
+// The control is hidden from view until the keyboard reaches it.
+async function stopGlobe(dialog: Locator) {
+  const motion = dialog.getByRole("button", { name: "Pause motion" });
+  await expect(motion).toHaveCount(1);
+  expect((await motion.boundingBox())!.width).toBeLessThan(3);
+  await dialog.locator("canvas").focus();
+  await motion.page().keyboard.press("Tab");
+  await expect(motion).toBeFocused();
+  expect((await motion.boundingBox())!.width).toBeGreaterThan(40);
+  await motion.page().keyboard.press("Enter");
+  await expect(dialog.getByRole("button", { name: "Resume motion" })).toHaveCount(1);
+}
+
 function globePoint(width: number, camera: number[], position: number[], zoom = 1) {
   const radians = Math.PI/180;
   const longitude = (position[0]-camera[0])*radians;
@@ -256,28 +269,36 @@ test("textured country polygons are selectable with privacy-filtered activity", 
       db.prepare("INSERT INTO presence(owner,joined,seen,country) VALUES (?,?,?,?)").run(key, time, time, i < 6 ? "DE" : i < 11 ? "BE" : i < 16 ? "AU" : "NZ");
       db.prepare("INSERT INTO presence_buckets(bucket,owner) VALUES (?,?)").run(window - 60000, key);
     }
+    const post = db.prepare("INSERT INTO posts(id,owner,body,created,hidden,country,language) VALUES (?,?,?,?,?,?,'en')");
+    const old = time - 40 * 86400000;
+    for (const [id,owner,country,hidden] of [["de",0,"DE",0],["be",6,"BE",0],["au",11,"AU",0],["hidden",16,"NZ",1],["private",17,null,0]]) post.run("isolated-world-"+id,"isolated-presence-test-"+owner,"World fixture "+id,old,hidden,country);
+    const reply = db.prepare("INSERT INTO comments(id,post,owner,body,created,depth,country) VALUES (?,?,?,?,?,0,?)");
+    for (const [id,to,owner,country] of [["real","be",0,"DE"],["self","de",0,"AU"],["same","de",1,"DE"],["nojoke","de",17,"NZ"],["unlabeled","au",2,null]]) reply.run("isolated-reply-"+id,"isolated-world-"+to,"isolated-presence-test-"+owner,"Reply fixture",old,country);
     db.close();
   `, String(info.config.metadata.database)]);
   const world = await (await request.get("/api/world")).json();
   expect(world.active).toBe(15);
   expect(world.activeCountries).toBe(3);
   expect(world.regions).toEqual([
-    { country: "AU", active: 5, joins: 5, posts: null },
-    { country: "BE", active: 5, joins: 5, posts: null },
-    { country: "DE", active: 5, joins: 5, posts: null },
+    { country: "AU", jokes: 1, active: 5, joins: 5 },
+    { country: "BE", jokes: 1, active: 5, joins: 5 },
+    { country: "DE", jokes: 1, active: 5, joins: 5 },
   ]);
+  // Hidden jokes, hidden labels, replies to oneself and countries without a joke never create a link.
+  expect(world.links).toEqual([{ from: "DE", to: "BE" }]);
   expect(JSON.stringify(world)).not.toContain("isolated-presence-test");
   await page.setViewportSize({ width: 375, height: 740 });
   await page.goto("/");
   await page.getByRole("button", { name: "World activity" }).click();
   const dialog = page.getByRole("dialog", { name: "World activity" });
-  await dialog.getByRole("button", { name: "Active Countries", exact: true }).click();
+  await expect(dialog.getByRole("button", { name: "Germany" })).toBeVisible();
   await expect(dialog.getByRole("button", { name: "New Zealand" })).toHaveCount(0);
-  await dialog.getByRole("button", { name: "Pause motion" }).click();
+  await expect(dialog.getByText("Arrows show replies between countries.")).toBeVisible();
+  await stopGlobe(dialog);
   const globe = dialog.locator("canvas");
   await expect(globe).toBeVisible();
   await dialog.getByRole("button", { name: "Germany" }).click();
-  await expect(dialog.getByRole("status")).toContainText("Germany · 5+ active");
+  await expect(dialog.getByRole("status")).toContainText("Germany · Jokes: 1 · 5+ active");
   await dialog.getByRole("button", { name: "Zoom in" }).click();
   await dialog.getByRole("button", { name: "Zoom in" }).click();
   await globe.scrollIntoViewIfNeeded();
@@ -294,7 +315,7 @@ test("textured country polygons are selectable with privacy-filtered activity", 
   await tap.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x:hoverX,y:hoverY }] });
   await tap.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
   await tap.detach();
-  await expect(dialog.getByRole("status")).toContainText("Belgium · 5+ active");
+  await expect(dialog.getByRole("status")).toContainText("Belgium · Jokes: 1 · 5+ active");
 
   await globe.scrollIntoViewIfNeeded();
   const render = () => globe.evaluate(canvas => (canvas as HTMLCanvasElement).toDataURL());
@@ -383,47 +404,40 @@ test("the flag surface covers countries and disconnected island territories", as
   expect(samples).toEqual(["DZ","","ID","ID","PR","UM"]);
 });
 
-test("default globe shows terrain, labels its decorative animation, supports zoom and explains empty activity", async ({ page }) => {
+test("the globe lights only countries with shared jokes, draws only real links and refreshes itself", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.route("**/api/world", route => route.fulfill({
-    json: { asOf: 0, active: null, activeCountries: 0, regions: [] },
-  }));
+  await page.clock.install();
+  let activity: object = { asOf: 0, active: null, activeCountries: 0, regions: [], links: [] };
+  await page.route("**/api/world", route => route.fulfill({ json: activity }));
   await page.goto("/");
   await page.getByRole("button", { name: "World activity" }).click();
   const dialog = page.getByRole("dialog", { name: "World activity" });
-  await expect(dialog.getByRole("button", { name: "All Countries" })).toHaveAttribute("aria-pressed","true");
-  await dialog.getByRole("button", { name: "Pause motion" }).click();
   const globe = dialog.locator("canvas");
-  await globe.scrollIntoViewIfNeeded();
-  const bounds = (await globe.boundingBox())!;
-  const algeria = globePoint(bounds.width,[13,14],[2.7,28]);
-  const ocean = globePoint(bounds.width,[13,14],[-31,0]);
-  async function color(point: { x: number; y: number }) {
-    return globe.evaluate((element,position) => {
-      const canvas = element as HTMLCanvasElement;
-      const scale = canvas.width / canvas.clientWidth;
-      return Array.from(canvas.getContext("2d")!.getImageData(Math.floor(position.x*scale),Math.floor(position.y*scale),1,1).data);
-    },point);
-  }
-  await expect(dialog.getByText("Decorative animation · Not live activity")).toBeVisible();
-  const neutralLand = await color(algeria);
-  expect(neutralLand).not.toEqual(await color(ocean));
-  expect(neutralLand[3]).toBe(255);
-  await dialog.getByRole("button", { name: "Active Countries" }).click();
-  await expect.poll(async () => (await color(algeria)).slice(0,3).reduce((a,b)=>a+b,0))
-    .toBeLessThan(neutralLand.slice(0,3).reduce((a,b)=>a+b,0));
-  await dialog.getByRole("button", { name: "All Countries" }).click();
-  await expect.poll(() => color(algeria)).toEqual(neutralLand);
-
+  await expect(globe).toBeVisible();
+  for (const name of ["All Countries","Active Countries"]) await expect(dialog.getByRole("button", { name })).toHaveCount(0);
+  await expect(dialog.getByText("Flags show where shared jokes come from.", { exact: true })).toBeVisible();
+  await stopGlobe(dialog);
   const frame = () => globe.evaluate(element => (element as HTMLCanvasElement).toDataURL());
+  await page.clock.runFor(200);
+  const empty = await frame();
+  await page.clock.runFor(1000);
+  expect(await frame()).toBe(empty);
+
   const beforeZoom = await frame();
   await dialog.getByRole("button", { name: "Zoom in" }).click();
-  await expect.poll(frame).not.toEqual(beforeZoom);
+  await page.clock.runFor(200);
+  expect(await frame()).not.toEqual(beforeZoom);
   await dialog.getByRole("button", { name: "Zoom out" }).click();
-  await expect.poll(frame).toEqual(beforeZoom);
+  await page.clock.runFor(200);
+  expect(await frame()).toEqual(beforeZoom);
 
-  await globe.click({ position: algeria });
-  await expect(dialog.getByRole("status")).toContainText("Algeria · Not enough activity yet");
+  activity = { asOf: 0, active: null, activeCountries: 2, links: [], regions: ["IN","US"].map(country => ({ country, jokes: 1, active: null, joins: null })) };
+  await page.clock.runFor(31000);
+  await expect(dialog.getByRole("button", { name: "India" })).toBeVisible();
+  await page.clock.runFor(500);
+  await expect.poll(async () => { await page.clock.runFor(50); return frame(); }).not.toBe(empty);
+  await dialog.getByRole("button", { name: "India" }).click();
+  await expect(dialog.getByRole("status")).toContainText("India · Jokes: 1");
   await expect(dialog.locator(".country-selection .country-flag-badge")).toBeVisible();
 });
 

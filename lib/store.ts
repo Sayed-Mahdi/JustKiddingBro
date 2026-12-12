@@ -13,11 +13,14 @@ export const guestLifetime = 365*day;
 
 /* Shared pages. One reader per interval pays for the query and everyone else reads a single row. */
 
-async function cached<T>(key: string, seconds: number, build: () => Promise<T>): Promise<T> {
+async function cached<T>(key: string, seconds: number | ((value: T) => number), build: () => Promise<T>): Promise<T> {
   if (process.env.NOBIO_PAGE_CACHE === "off") return build();
   const now = Date.now();
   const row = await sql("SELECT made,body FROM page_cache WHERE key=?",key).first<{ made: number; body: string }>();
-  if (row && now-row.made<seconds*1000) return JSON.parse(row.body);
+  if (row) {
+    const saved = JSON.parse(row.body) as T;
+    if (now-row.made<(typeof seconds === "number" ? seconds : seconds(saved))*1000) return saved;
+  }
   const value = await build();
   await sql("INSERT INTO page_cache VALUES (?,?,?) ON CONFLICT(key) DO UPDATE SET made=excluded.made,body=excluded.body",key,now,JSON.stringify(value)).run();
   return value;
@@ -349,29 +352,38 @@ export async function heartbeat(owner: string, detectedCountry: string | null, n
   ]);
 }
 
-export const worldActivity = () => cached("world",300,async (): Promise<WorldActivity> => {
+type Sized = { size: number; activity: WorldActivity };
+// Counting reads every joke and reply, so the copy is kept longer as the site grows. That holds daily database reads steady.
+const worldLifetime = ({ size }: Sized) => Math.max(60,Math.min(3600,size/15));
+
+export const worldActivity = async () => (await cached("world",worldLifetime,async (): Promise<Sized> => {
   const asOf = Math.floor(Date.now()/presenceBucket)*presenceBucket;
   const current = asOf-30*60*1000;
   const dayStart = asOf-day;
-  const [active,countries,jokes,laughs] = (await db().batch<Row>([
+  const [active,shared,presence,replies,jokes,laughs,size] = (await db().batch<Row>([
     sql("SELECT COUNT(DISTINCT owner) n FROM presence_buckets WHERE bucket>=? AND bucket<?",current,asOf),
-    // One row per guest who opted in. A country appears only once enough guests share it.
-    sql(`WITH activity AS (
-        SELECT p.country,COUNT(DISTINCT p.owner) active,0 joins,0 posts FROM presence_buckets b JOIN presence p USING(owner)
+    sql("SELECT country,COUNT(*) jokes FROM posts WHERE hidden=0 AND country IS NOT NULL GROUP BY country"),
+    sql(`SELECT country,SUM(active) active,SUM(joins) joins FROM (
+        SELECT p.country,COUNT(DISTINCT p.owner) active,0 joins FROM presence_buckets b JOIN presence p USING(owner)
           WHERE p.country IS NOT NULL AND b.bucket>=?1 AND b.bucket<?2 GROUP BY p.country
-        UNION ALL SELECT country,0,COUNT(*),0 FROM presence WHERE country IS NOT NULL AND joined>=?3 AND joined<?2 GROUP BY country
-        UNION ALL SELECT country,0,0,COUNT(*) FROM posts WHERE hidden=0 AND country IS NOT NULL AND created>=?3 AND created<?2 GROUP BY country HAVING COUNT(DISTINCT owner)>=?4
-      ) SELECT country,SUM(active) active,SUM(joins) joins,SUM(posts) posts FROM activity GROUP BY country`,current,asOf,dayStart,presenceThreshold),
+        UNION ALL SELECT country,0,COUNT(*) FROM presence WHERE country IS NOT NULL AND joined>=?3 AND joined<?2 GROUP BY country
+      ) GROUP BY country`,current,asOf,dayStart),
+    sql(`SELECT c.country origin,p.country target FROM comments c JOIN posts p ON p.id=c.post
+      WHERE c.country IS NOT NULL AND c.body<>'' AND p.hidden=0 AND p.country IS NOT NULL AND p.country<>c.country AND p.owner<>c.owner
+      GROUP BY c.country,p.country ORDER BY COUNT(*) DESC,MAX(c.created) DESC LIMIT 24`),
     sql("SELECT COUNT(*) n,COUNT(DISTINCT owner) contributors FROM posts WHERE hidden=0 AND created>=? AND created<?",dayStart,asOf),
     sql(`SELECT COUNT(*) n,COUNT(DISTINCT owner) contributors FROM likes WHERE active=1 AND first>=? AND first<? AND kind IN (${eligibleReactionSql})`,dayStart,asOf),
+    sql("SELECT (SELECT COALESCE(MAX(rowid),0) FROM posts)+(SELECT COALESCE(MAX(rowid),0) FROM comments) n"),
   ])).map(result => result.results);
-  const regions = countries.filter(row => [row.active,row.joins,row.posts].some(n => Number(n)>=presenceThreshold))
-    .map(row => ({ country:String(row.country),active:publishedCount(Number(row.active)),joins:publishedCount(Number(row.joins)),posts:publishedCount(Number(row.posts)) }))
-    .sort((a,b) => (b.active ?? 0)-(a.active ?? 0) || (b.posts ?? 0)-(a.posts ?? 0) || (b.joins ?? 0)-(a.joins ?? 0) || a.country.localeCompare(b.country));
+  const here = new Map(presence.map(row => [row.country,row]));
+  const regions = shared.map(row => ({ country:String(row.country),jokes:Number(row.jokes),
+    active:publishedCount(Number(here.get(row.country)?.active ?? 0)),joins:publishedCount(Number(here.get(row.country)?.joins ?? 0)) }))
+    .sort((a,b) => b.jokes-a.jokes || a.country.localeCompare(b.country));
+  const known = new Set(regions.map(region => region.country));
   const total = (row: Row) => Number(row.contributors)>=presenceThreshold ? publishedCount(Number(row.n)) : null;
-  return { asOf,active:publishedCount(Number(active[0].n)),activeCountries:regions.filter(row => row.active && row.active>=presenceThreshold).length,
-    jokes:total(jokes[0]),laughs:total(laughs[0]),regions };
-});
+  return { size:Number(size[0].n),activity:{ asOf,active:publishedCount(Number(active[0].n)),activeCountries:regions.length,jokes:total(jokes[0]),laughs:total(laughs[0]),regions,
+    links:replies.map(row => ({ from:String(row.origin),to:String(row.target) })).filter(link => known.has(link.from)) } };
+})).activity;
 
 /* Recovery */
 

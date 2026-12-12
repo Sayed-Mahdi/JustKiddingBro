@@ -17,8 +17,11 @@ export function countryName(code: string, locale = "en") {
   return new Intl.DisplayNames([locale],{ type:"region" }).of(code) ?? code;
 }
 
-export type RegionActivity = { country: string; active: number | null; joins: number | null; posts: number | null };
-export type WorldActivity = { asOf: number; active: number | null; activeCountries: number; jokes?: number | null; laughs?: number | null; regions: RegionActivity[] };
+// `jokes` counts visible jokes that publicly say "Someone from" the country. Presence stays rounded and hidden below the threshold.
+export type RegionActivity = { country: string; jokes: number; active: number | null; joins: number | null };
+// Visible replies from one country to another country's jokes, where both labels are already public.
+export type CountryLink = { from: string; to: string };
+export type WorldActivity = { asOf: number; active: number | null; activeCountries: number; jokes?: number | null; laughs?: number | null; regions: RegionActivity[]; links: CountryLink[] };
 export const presenceThreshold = 5;
 export const presenceBucket = 60 * 1000;
 export const day = 24 * 60 * 60 * 1000;

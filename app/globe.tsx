@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { countryName } from "../lib/world";
 import { createGlobeSurface, globeRadius, type Surface } from "../lib/globe-surface";
 import { advance, arc, stage, type Connection, type Vector } from "../lib/globe-connections";
-import type { RegionActivity } from "../lib/world";
+import type { CountryLink, RegionActivity } from "../lib/world";
 
 type Coordinate = [number, number];
 type Geography = { centers: Record<string, Coordinate> };
@@ -64,12 +64,10 @@ export function CountryFlag({ code }: { code: string }) {
 
 export function countryStats(region: RegionActivity | undefined, t: (message:string)=>string, language: string) {
   if (!region) return t("Not enough activity yet");
-  const available = [[region.active,"active"],[region.joins,"joined in 24h"],[region.posts,"jokes in 24h"]] as const;
-  return available.flatMap(([count,label]) => count === null ? [] : [count.toLocaleString(language)+"+ "+t(label)]).join(" · ") || t("Not enough activity yet");
+  const guests = ([[region.active,"active"],[region.joins,"joined in 24h"]] as const).flatMap(([count,label]) => count === null ? [] : [count.toLocaleString(language)+"+ "+t(label)]);
+  return [t("Jokes")+": "+region.jokes.toLocaleString(language),...guests].join(" · ");
 }
 
-// Well-spread places for the decorative animation. They say nothing about who is here.
-const showcase = ["US","BR","GB","NG","IN","JP","AU","ZA","MX","TR","ID","CA","EG","AR","FR","KR"];
 const flagImages = new Map<string,HTMLImageElement>();
 function flagImage(code: string) {
   let image = flagImages.get(code);
@@ -81,8 +79,8 @@ function flagImage(code: string) {
   return image.complete && image.naturalWidth ? image : null;
 }
 
-export default function Globe({ regions, activeOnly, selected, onSelect }: {
-  regions: RegionActivity[]; activeOnly: boolean; selected?: string; onSelect: (country: string) => void;
+export default function Globe({ regions, links, selected, onSelect }: {
+  regions: RegionActivity[]; links: CountryLink[]; selected?: string; onSelect: (country: string) => void;
 }) {
   const t = useText();
   const { language } = useInterface();
@@ -92,10 +90,9 @@ export default function Globe({ regions, activeOnly, selected, onSelect }: {
   const [zoom,setZoom] = useState(0);
   const [hover,setHover] = useState<string>();
   const country = regions.find(region => region.country === hover);
-  const live = regions.filter(region => region.active !== null).length>=2;
-  const controls = useRef({ regions, activeOnly, selected, onSelect, paused, zoom });
+  const controls = useRef({ regions, links, selected, onSelect, paused, zoom });
   const motion = useRef({ lon: 13, lat: 14, holdUntil: 0 });
-  useEffect(() => { controls.current = { regions,activeOnly,selected,onSelect,paused,zoom }; },[regions,activeOnly,selected,onSelect,paused,zoom]);
+  useEffect(() => { controls.current = { regions,links,selected,onSelect,paused,zoom }; },[regions,links,selected,onSelect,paused,zoom]);
 
   useEffect(() => {
     const element = canvas.current;
@@ -118,7 +115,7 @@ export default function Globe({ regions, activeOnly, selected, onSelect }: {
     let previousView = "";
     let selectedCode: string | undefined;
     let activeCountries = new Set<string>();
-    let places: string[] = [];
+    let links: CountryLink[] = [];
     let connections: Connection[] = [];
     const arcs = new Map<string,Vector[]>();
     // Only runs while the globe moves, so pausing holds every arrow where it is.
@@ -135,7 +132,7 @@ export default function Globe({ regions, activeOnly, selected, onSelect }: {
       return [event.clientX-bounds.left,event.clientY-bounds.top];
     }
     function countryAt(point: Coordinate) {
-      return surface?.countryAt(...point,target.clientWidth,controls.current.activeOnly ? activeCountries : undefined);
+      return surface?.countryAt(...point,target.clientWidth,activeCountries);
     }
     function updateHover() {
       const next = hoverPoint && countryAt(hoverPoint);
@@ -201,17 +198,18 @@ export default function Globe({ regions, activeOnly, selected, onSelect }: {
           camera.holdUntil = time+6500;
         }
       }
-      const key = settings.regions.filter(region => region.active !== null).map(region => region.country).join(",");
+      const key = settings.regions.map(region => region.country).join(",");
       if (key !== activeKey) {
+        // Open facing a country with jokes, unless the visitor has already moved the globe.
+        const first = !activeCountries.size && !camera.holdUntil && settings.regions.map(region => data.centers[region.country]).find(Boolean);
+        if (first) [camera.lon,camera.lat] = first;
         activeKey = key;
         activeCountries = new Set(key ? key.split(",") : []);
-        const real = [...activeCountries].filter(code => data.centers[code]);
-        places = real.length>=2 ? real.slice(0,16) : showcase;
-        connections = [];
       }
+      links = settings.links.filter(link => data.centers[link.from] && data.centers[link.to]);
       const width = target.clientWidth;
       if (!width) return;
-      const view = [camera.lon,camera.lat,activeKey,selectedCode,width,still,level,settings.activeOnly,flagImages.size,[...flagImages.values()].filter(image => image.complete).length,document.documentElement.dataset.theme].join("|");
+      const view = [camera.lon,camera.lat,activeKey,selectedCode,width,still,level,links.length,flagImages.size,[...flagImages.values()].filter(image => image.complete).length,document.documentElement.dataset.theme].join("|");
       if (still && view === previousView) return;
       previousView = view;
       // Devices that cannot keep up get fewer pixels rather than a stutter.
@@ -233,12 +231,11 @@ export default function Globe({ regions, activeOnly, selected, onSelect }: {
       }
       // A raised point stays in view past the horizon until the Earth itself covers it.
       const seen = (point: ReturnType<typeof project>) => point.depth>0 || Math.hypot(point.x-center,point.y-center)>radius;
-      if (surface) context.drawImage(surface.draw(pixels,{ longitude:lon,latitude:lat,zoom:zoomScale,activeOnly:settings.activeOnly,selected:selectedCode,active:activeCountries }),0,0,width,width);
+      if (surface) context.drawImage(surface.draw(pixels,{ longitude:lon,latitude:lat,zoom:zoomScale,selected:selectedCode,active:activeCountries }),0,0,width,width);
 
-      const real = activeCountries.size>=2;
-      const shown = settings.activeOnly && !real ? [] : places;
+      const shown = [...activeCountries].filter(code => data.centers[code]);
       const at = (code: string) => project(vector(data.centers[code]));
-      connections = advance(connections,clock,shown,code => at(code).depth);
+      connections = advance(connections,clock,links,code => at(code).depth);
       const size = Math.max(.85,Math.min(1.25,width/340));
       const yellow = "#ffd94a", outline = "rgba(23,23,23,.5)";
       context.lineCap = context.lineJoin = "round";
@@ -292,12 +289,12 @@ export default function Globe({ regions, activeOnly, selected, onSelect }: {
         .map(code => ({ code,...at(code) })).filter(pin => pin.depth>.12).sort((one,two) => one.y-two.y);
       const placed: typeof pins = [];
       for (const pin of [...pins].sort((one,two) => Number(two.code === selectedCode)-Number(one.code === selectedCode) || Number(ends.has(two.code))-Number(ends.has(one.code)))) {
-        if (placed.every(other => Math.abs(other.x-pin.x)>21*size || Math.abs(other.y-pin.y)>15*size)) placed.push(pin);
+        if (placed.every(other => Math.abs(other.x-pin.x)>27*size || Math.abs(other.y-pin.y)>19*size)) placed.push(pin);
       }
       for (const pin of placed.sort((one,two) => one.y-two.y)) {
         const image = flagImage(pin.code);
         if (!image) continue;
-        const [w,h,stem] = [18*size,12*size,8*size];
+        const [w,h,stem] = [24*size,16*size,9*size];
         const left = pin.x-w/2, top = pin.y-stem-h;
         context.globalAlpha = Math.min(1,(pin.depth-.12)*5);
         context.strokeStyle = "#fffdf4"; context.lineWidth = 1.4;
@@ -346,7 +343,7 @@ export default function Globe({ regions, activeOnly, selected, onSelect }: {
       <button type="button" onClick={() => setZoom(level => level-1)} disabled={zoom === 0} aria-label={t("Zoom out")}>−</button>
       <button type="button" onClick={() => setZoom(level => level+1)} disabled={zoom === zoomLevels.length-1} aria-label={t("Zoom in")}>+</button>
     </div>}
-    {ready && <p className="globe-legend">{t(live ? "Live · Linking countries active now" : "Decorative animation · Not live activity")}</p>}
+    {ready && <p className="globe-legend">{t(links.length ? "Flags show where shared jokes come from. Arrows show replies between countries." : "Flags show where shared jokes come from.")}</p>}
     {hover && <div className="flag-preview" role="tooltip">
       <strong>{countryName(hover,language)}</strong>
       <span>{countryStats(country,t,language)}</span>

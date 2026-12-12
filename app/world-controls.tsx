@@ -90,10 +90,10 @@ function WorldView({ hosted }: { hosted: boolean }) {
   const [data,setData] = useState<WorldActivity>();
   const [failed,setFailed] = useState(false);
   const [selected,setSelected] = useState<string>();
-  const [activeOnly,setActiveOnly] = useState(false);
   useEffect(() => {
     const controller = new AbortController();
     async function refresh() {
+      if (document.hidden) return;
       try {
         const response = await fetch("/api/world", { signal: controller.signal, cache: "no-store" });
         if (!response.ok) throw new Error("Unavailable");
@@ -102,10 +102,10 @@ function WorldView({ hosted }: { hosted: boolean }) {
       } catch { if (!controller.signal.aborted) setFailed(true); }
     }
     void refresh();
-    const timer = setInterval(refresh,60000);
-    return () => { controller.abort(); clearInterval(timer); };
+    const timer = setInterval(refresh,30000);
+    document.addEventListener("visibilitychange",refresh);
+    return () => { controller.abort(); clearInterval(timer); document.removeEventListener("visibilitychange",refresh); };
   },[]);
-  const activeRegions = data?.regions.filter(row => row.active !== null) ?? [];
   const highlight = data?.regions.find(row => row.country === selected);
   return <>
     <div className="world-hero">
@@ -114,15 +114,7 @@ function WorldView({ hosted }: { hosted: boolean }) {
         <p>{t(hosted ? "Privacy-filtered community activity" : "Local development activity")}</p>
 
       </div>
-      <div className="globe-filters" role="group" aria-label={t("Country flags")}>
-        <button type="button" aria-pressed={!activeOnly} onClick={() => setActiveOnly(false)}>{t("All Countries")}</button>
-        <button type="button" aria-pressed={activeOnly} onClick={() => {
-          setActiveOnly(true);
-          if (!activeRegions.some(region => region.country === selected)) setSelected(undefined);
-        }}>{t("Active Countries")}</button>
-      </div>
-      <Globe regions={data?.regions ?? []} activeOnly={activeOnly} selected={selected} onSelect={setSelected} />
-      <p className="globe-hint">{t("Muted countries show geography. Brighter countries have qualifying activity. Select a country or zoom in for detail.")}</p>
+      <Globe regions={data?.regions ?? []} links={data?.links ?? []} selected={selected} onSelect={setSelected} />
     </div>
     {selected && <p className="country-selection" role="status">
       <CountryFlag code={selected} /><span><strong>{countryName(selected,language)}</strong> · {countryStats(highlight,t,language)}</span>
@@ -134,11 +126,11 @@ function WorldView({ hosted }: { hosted: boolean }) {
         <div><strong className={data.jokes == null ? "world-metric-empty" : undefined}>{metric(data.jokes ?? null)}</strong><span>{t("Jokes published · 24h")}</span></div>
         <div><strong className={data.laughs == null ? "world-metric-empty" : undefined}>{metric(data.laughs ?? null)}</strong><span>{t("Eligible laughs · 24h")}</span></div>
       </div>
-      <p className="world-note">{t("Last 30 minutes, updated in one-minute buckets. Country counts are approximate, rounded down in fives and shown only when enough guests participate.")}</p>
+      <p className="world-note">{t("Guest counts cover the last 30 minutes, rounded down in fives.")}</p>
       {data.regions.length ? <div className="world-table"><table>
         <caption>{t("Activity by country")}</caption>
-        <thead><tr><th scope="col">{t("Country")}</th><th scope="col">{t("Active")}</th><th scope="col">{t("Joined · 24h")}</th><th scope="col">{t("Jokes · 24h")}</th></tr></thead>
-        <tbody>{data.regions.map(row => <tr key={row.country}><th scope="row"><button className="plain" aria-pressed={selected === row.country} onClick={() => setSelected(row.country)}>{countryName(row.country,language)}</button></th><td>{metric(row.active)}</td><td>{metric(row.joins)}</td><td>{metric(row.posts)}</td></tr>)}</tbody>
+        <thead><tr><th scope="col">{t("Country")}</th><th scope="col">{t("Jokes")}</th><th scope="col">{t("Active")}</th><th scope="col">{t("Joined · 24h")}</th></tr></thead>
+        <tbody>{data.regions.map(row => <tr key={row.country}><th scope="row"><button className="plain" aria-pressed={selected === row.country} onClick={() => setSelected(row.country)}>{countryName(row.country,language)}</button></th><td>{row.jokes.toLocaleString(language)}</td>{[row.active,row.joins].map((count,index) => <td key={index}>{count === null ? "—" : metric(count)}</td>)}</tr>)}</tbody>
       </table></div> : <p className="world-note">{t("No country has enough activity to display yet.")}</p>}
     </>}
   </>;

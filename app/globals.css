@@ -258,7 +258,6 @@ textarea::placeholder { color: var(--muted); }
   background: #242321;
   border-radius: 4px;
 }
-.world-hero .globe-hint { margin-top: 5px; color: #ddd2b3; font-size: 11px; }
 @media (max-width: 430px) {
   .world-hero { padding: 13px; }
   .geographic-globe { width: min(100%,280px); margin-top: -4px; }
@@ -283,9 +282,7 @@ textarea::placeholder { color: var(--muted); }
   pointer-events: none;
 }
 .flag-preview span { color: #e7dbbb; }
-.globe-filters { display: flex; gap: 4px; margin-top: 10px; justify-self: start; z-index: 1; }
-.globe-filters button, .globe-zoom button { border: 1px solid #817862; border-radius: 4px; padding: 4px 8px; font-size: 11px; color: #fff4d2; background: #242321; }
-.globe-filters button[aria-pressed="true"] { color: #171717; background: #ffdf59; border-color: #ffdf59; }
+.globe-zoom button { border: 1px solid #817862; border-radius: 4px; padding: 4px 8px; font-size: 11px; color: #fff4d2; background: #242321; }
 .globe-zoom { display: flex; position: absolute; bottom: 5px; left: 2px; gap: 4px; }
 .globe-zoom button { min-width: 30px; min-height: 27px; padding: 2px 6px; font-size: 15px; line-height: 1; }
 .country-selection { display: flex; align-items: center; gap: 8px; padding: 9px 2px 0; font-size: 13px; }
@@ -431,12 +428,14 @@ html[data-loading-language] body { visibility: hidden; }
 
 /* The globe sits on paper by day and ink by night. */
 .world-hero { background: radial-gradient(ellipse at 50% 58%,#fffdf6 0,#f6edd0 62%,#efe2b8 100%); color: #171717; }
-.world-hero .world-lede p, .world-hero .globe-hint, .world-hero .globe-legend { color: #5b5340; }
+.world-hero .world-lede p, .world-hero .globe-legend { color: #5b5340; }
 [data-theme="dark"] .world-hero { background: radial-gradient(ellipse at 50% 58%,#23262b 0,#1b1c1f 58%,#131314 100%); color: #fff8dd; }
-[data-theme="dark"] .world-hero .world-lede p, [data-theme="dark"] .world-hero .globe-hint, [data-theme="dark"] .world-hero .globe-legend { color: #ddd2b3; }
-.geographic-globe { margin-bottom: 26px; }
+[data-theme="dark"] .world-hero .world-lede p, [data-theme="dark"] .world-hero .globe-legend { color: #ddd2b3; }
+.geographic-globe { margin-bottom: 46px; }
 .globe-motion, .globe-zoom { bottom: -6px; }
-.globe-legend { position: absolute; inset-inline: 0; bottom: -31px; margin: 0; text-align: center; font-size: 11px; }
+/* Reachable by keyboard and screen reader, and visible once focused. */
+.globe-motion:not(:focus-visible) { clip-path: inset(50%); width: 1px; height: 1px; padding: 0; overflow: hidden; white-space: nowrap; }
+.globe-legend { position: absolute; inset-inline: -24px; top: calc(100% + 12px); margin: 0; text-align: center; font-size: 11px; }
 .geographic-globe canvas { border-radius: 50%; }
 
 .legal { max-width: 68ch; margin-inline: auto; line-height: 1.6; }

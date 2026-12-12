@@ -1,5 +1,5 @@
 // The Earth is drawn by the GPU onto a hidden canvas: satellite color, country ids for dimming, and borders as vector lines that stay sharp at any zoom.
-type View = { longitude: number; latitude: number; zoom: number; activeOnly: boolean; selected?: string; active: Set<string> };
+type View = { longitude: number; latitude: number; zoom: number; selected?: string; active: Set<string> };
 type Ids = { width: number; height: number; pixels: Uint8ClampedArray; codes: string[] };
 export const globeRadius = .424;
 
@@ -21,7 +21,8 @@ void main(){
   vec3 color=abs(uv.x-.5)<.25?plain:wrapped;
   float id=texture2D(ids,uv).r;
   vec2 gain=texture2D(gains,vec2((id*255.+.5)/256.,.5)).rg;
-  color=mix(vec3(dot(color,vec3(.3,.59,.11)))*.55,color,gain.r)*(.35+.65*gain.r)+gain.g*.14;
+  color=mix(vec3(dot(color,vec3(.3,.59,.11)))*.55,color,gain.r)*(.35+.65*gain.r);
+  color=mix(color,vec3(1.,.82,.25),gain.g*.5);
   float light=.62+.42*max(0.,dot(n,normalize(vec3(-.35,.45,.85))));
   float shade=smoothstep(0.,.42,n.z);
   gl_FragColor=vec4(color*light*(.55+.45*shade),1.)*edge;
@@ -151,8 +152,9 @@ class GlobeSurface {
     const gain = new Uint8Array(256*3);
     for (let id=0; id<256; id++) {
       const code = this.ids.codes[id];
-      gain[id*3] = !view.activeOnly || code && view.active.has(code) ? 255 : id ? 70 : 190;
-      gain[id*3+1] = code && code === view.selected ? 255 : 0;
+      // Inactive land keeps its natural color. Active countries are lit.
+      gain[id*3] = 255;
+      gain[id*3+1] = !code ? 0 : code === view.selected ? 255 : view.active.has(code) ? 130 : 0;
     }
     gl.activeTexture(gl.TEXTURE2);
     gl.bindTexture(gl.TEXTURE_2D,this.gains);

@@ -20,19 +20,19 @@ export function arc(a: Vector, b: Vector): Vector[] {
   if (Math.sin(angle)<.001) return [];
   return Array.from({ length:65 },(_,index): Vector => {
     const t = index/64;
-    const height = 1+Math.min(.34,.05+.16*angle)*Math.sin(Math.PI*t);
+    const height = 1+Math.min(.16,.05+.16*angle)*Math.sin(Math.PI*t);
     const first = height*Math.sin((1-t)*angle)/Math.sin(angle), second = height*Math.sin(t*angle)/Math.sin(angle);
     return [first*a[0]+second*b[0],first*a[1]+second*b[1],first*a[2]+second*b[2]];
   });
 }
 
-// Keeps at most three connections, preferring countries that face the viewer and were not just used.
-export function advance(current: Connection[], clock: number, codes: string[], facing: (code: string) => number): Connection[] {
-  const live = current.filter(item => clock-item.started<connectionLife && codes.includes(item.from) && codes.includes(item.to));
+// Plays at most three of the real links at once, preferring ones that face the viewer and are not already showing.
+export function advance(current: Connection[], clock: number, links: { from: string; to: string }[], facing: (code: string) => number): Connection[] {
+  const same = (a: { from: string; to: string }, b: { from: string; to: string }) => a.from === b.from && a.to === b.to;
+  const live = current.filter(item => clock-item.started<connectionLife && links.some(link => same(link,item)));
   const newest = live.at(-1);
-  if (codes.length<2 || live.length>=3 || newest && clock-newest.started<spacing) return live.length === current.length ? current : live;
-  const used = new Set(live.flatMap(item => [item.from,item.to]));
-  const free = codes.filter(code => !used.has(code));
-  const pool = (free.length>=2 ? free : live.length ? [] : codes).map(code => ({ code,rank:(facing(code)>.25 ? 1 : 0)+Math.random() })).sort((x,y) => y.rank-x.rank);
-  return pool.length<2 ? live : [...live,{ from:pool[0].code,to:pool[1].code,started:clock }];
+  const waiting = links.filter(link => !live.some(item => same(link,item)));
+  if (!waiting.length || live.length>=3 || newest && clock-newest.started<spacing) return live.length === current.length ? current : live;
+  const [next] = waiting.map(link => ({ link,rank:(facing(link.from)>.1 ? 1 : 0)+(facing(link.to)>.1 ? 1 : 0)+Math.random() })).sort((x,y) => y.rank-x.rank);
+  return [...live,{ from:next.link.from,to:next.link.to,started:clock }];
 }
