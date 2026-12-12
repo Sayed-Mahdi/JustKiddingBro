@@ -32,7 +32,7 @@ export async function cardJokes(wanted: Wanted[]): Promise<CardJoke[]> {
     FROM json_each(?) w JOIN posts p ON p.id=json_extract(w.value,'$[0]') AND p.hidden=0
     LEFT JOIN translations t ON t.kind='post' AND t.item=p.id AND t.target=json_extract(w.value,'$[1]')`,JSON.stringify(wanted)).all<Omit<CardJoke,"version">>();
   // The version changes with the text, so social sites fetch a new card after an edit or a new translation.
-  return results.map(row => ({ ...row,version:digest(JSON.stringify([row.body,row.country,row.lang,...(row.inspired ? [row.inspired] : [])])).slice(0,10) }));
+  return results.map(row => ({ ...row,version:digest(JSON.stringify([row.body,row.country,row.lang,...(row.inspired ? [row.inspired,"inspired-only"] : [])])).slice(0,10) }));
 }
 export const cardPath = ({ post,lang,version }: CardJoke) => `/p/${post}${lang && "."+lang}.png?v=${version}`;
 

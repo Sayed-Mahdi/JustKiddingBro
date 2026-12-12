@@ -378,7 +378,7 @@ function AuthorLabel({ country }: { country?: string | null }) {
 function OriginalLabel({ country }: { country: string }) {
   const t = useText();
   const { language } = useInterface();
-  return <span className="author-label original-label"><AuthorFlag country={country} /><span>{t("Inspired by {country}").replace("{country}",countryName(country,language))}<small>{t("Curated by JustKiddingBro")}</small></span></span>;
+  return <span className="author-label original-label"><AuthorFlag country={country} /><span>{t("Inspired by {country}").replace("{country}",countryName(country,language))}</span></span>;
 }
 
 function PostCard({ post, snap, change, tell, pending, initialOpen, prefs }: {

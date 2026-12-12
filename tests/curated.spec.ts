@@ -25,7 +25,7 @@ for (const [name,width,height] of [["desktop",1440,900],["mobile",390,844]] as c
       const region=page.getByRole("region",{name:"Comedy Feed"});
       await expect(region.locator("article")).toHaveCount(10);
       const story=region.locator("article").filter({hasText:"My neighbour and I"});
-      await expect(story).toContainText("Curated by JustKiddingBro");
+      await expect(story).not.toContainText("Curated by");
       await expect(story).toContainText("Inspired by United Kingdom");
       const body=story.locator(".post-body"),closed=(await body.boundingBox())!.height;
       await story.getByRole("button",{name:"Read more"}).click();
