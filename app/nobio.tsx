@@ -116,15 +116,17 @@ export default function NoBio({ focus, hosted = false, fixtures = false }: { foc
   // Off until the visitor turns it on. Before there is a guest session, the choice waits in this browser.
   const detected = snap?.detectedCountry ?? null;
   const showCountry = !!detected && (switching ?? (session ? !!snap?.countryPrivacy?.disclose : countryChoice));
-  async function toggleCountry(enabled: boolean) {
+  // The composer and My Space both come through here, so the browser and the guest session never disagree.
+  async function toggleCountry(enabled: boolean, keepPrevious = true) {
     if (session) {
       setSwitching(enabled);
-      const saved = await change({ action:"country-privacy",field:"disclose",enabled,keepPrevious:true });
+      const saved = await change({ action:"country-privacy",field:"disclose",enabled,keepPrevious });
       setSwitching(null);
-      if (!saved) return;
+      if (!saved) return false;
     }
     setCountryChoice(enabled);
     try { localStorage.setItem("jkb-show-country",enabled ? "yes" : "no"); } catch {}
+    return true;
   }
   const aggregateCountry = snap?.countryPrivacy?.aggregate;
   useEffect(() => {
@@ -186,10 +188,12 @@ export default function NoBio({ focus, hosted = false, fixtures = false }: { foc
       if (!snap?.session) {
         async function startGuest() {
           const current: Snapshot = await request();
-          if (current.session) return;
-          const siteKey=current.recovery.captchaSiteKey;
-          await send({ action:"session", ...(siteKey ? { captchaToken:await turnstileToken(siteKey,t,language) } : {}) });
-          if (countryChoice && current.detectedCountry && action.action !== "country-privacy") await send({ action:"country-privacy",field:"disclose",enabled:true,keepPrevious:true });
+          if (!current.session) {
+            const siteKey=current.recovery.captchaSiteKey;
+            await send({ action:"session", ...(siteKey ? { captchaToken:await turnstileToken(siteKey,t,language) } : {}) });
+          }
+          // Also covers a first attempt that was cut off after the session began.
+          if (countryChoice && current.detectedCountry && !current.countryPrivacy?.decided && action.action !== "country-privacy") await send({ action:"country-privacy",field:"disclose",enabled:true,keepPrevious:true });
         }
         if (navigator.locks) await navigator.locks.request("nobio-guest",startGuest);
         else await startGuest();
@@ -343,8 +347,8 @@ export default function NoBio({ focus, hosted = false, fixtures = false }: { foc
             {(() => {
               if (!snap) return <p className="empty">{t("Loading activity…")}</p>;
               if (tab === "Settings") return <PrivateSettings session={snap.session} recovery={snap.recovery} detectedCountry={snap.detectedCountry ?? null}
-                countryPrivacy={snap.countryPrivacy ?? {disclose:false,aggregate:false}}
-                changeCountry={(field,enabled)=>change({ action:"country-privacy",field,enabled })} prefs={prefs} save={savePreferences}
+                countryPrivacy={{ aggregate:!!aggregateCountry,disclose:session ? !!snap.countryPrivacy?.disclose : countryChoice }}
+                changeCountry={(field,enabled)=>field === "disclose" ? toggleCountry(enabled,false) : change({ action:"country-privacy",field,enabled })} prefs={prefs} save={savePreferences}
                 refresh={async()=>setSnap(await request(undefined,undefined,readerLanguage))} send={send} />;
               if (tab === "Received") return snap.received.length ? snap.received.map(item => <a className="activity" key={item.id} href={"/p/"+item.id}>{postById(item.id)?.body}<small>{item.count.toLocaleString(language)} {t(item.count === 1 ? "reaction" : "reactions")}</small></a>) : <p className="empty">{t(emptyActivity.Received)}</p>;
               const activity = tab === "Replies" ? snap.comments : tab === "Notifications" ? snap.notifications : tab === "Pulse" ? snap.appearances : null;

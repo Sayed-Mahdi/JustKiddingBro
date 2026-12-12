@@ -20,6 +20,16 @@ The browser maintains bounded in-memory detection and translation caches. The fa
 
 Cloudflare supplies a country code with each request. It is used only when the guest has turned on "Show my country", which is off by default. The code is saved with each new joke or reply. Turning the composer switch off affects new content, and Settings can clear earlier labels. Cities, coordinates and raw addresses are never stored.
 
+The choice is saved with the guest session, and in the browser until a session exists, so it is asked once and applies to every later joke and reply. The composer preview always shows the exact label the next joke will carry.
+
+**Legal basis (reviewed 2026-12-12, not by a lawyer).** Sharing relies on consent: the visitor turns the switch on. On-by-default has no documented basis, so it stays off:
+
+- The site is offered worldwide in 20 languages, so EU and UK visitors should be assumed. GDPR Article 25(2) requires defaults that do not make personal data public without the person's intervention.
+- A switch that is already on is not consent (GDPR Recital 32; CJEU C-673/17, Planet49).
+- Legitimate interests would need a written balancing test, and would still meet Article 25(2).
+
+Before changing the default, get written advice from a privacy lawyer, record it here, and update the privacy policy first.
+
 ## Globe assets
 
 `scripts/build-globe-earth.py` makes the satellite maps and border lines from NASA Blue Marble Next Generation (July) and Natural Earth 1:50m data, both public domain. `surface-ids.png` maps pixels to countries for selection and comes from `scripts/build-globe-textures.py`. The larger map loads only after zooming in.

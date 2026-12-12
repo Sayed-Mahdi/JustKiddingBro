@@ -13,7 +13,7 @@ export default function Page() {
       <li><strong>Your country, if you turn it on.</strong> Cloudflare estimates a country, and nothing more precise, from your connection. “Show my country” is off until you switch it on. While it is on, your new jokes and replies, and cards made from them, say “Someone from” that country. We store the country with each one, and your choice with your guest session. Switch it off at any time in the joke composer, and remove it from earlier jokes and replies one by one or all together in My Space. We never show or store your city or exact location. A separate setting counts you in grouped country activity, shown only when enough people take part.</li>
       <li><strong>Recovery, if you set it up.</strong> Recovery keys and email addresses are stored only in scrambled form. An email provider receives your address to deliver the link you ask for.</li>
       <li><strong>Abuse limits.</strong> We turn your network address into a scrambled counter that changes daily and is cleared by a daily cleanup once it expires. We do not store the address itself in our database.</li>
-      <li><strong>On your device.</strong> Your language, theme and display choices stay in your browser’s storage.</li>
+      <li><strong>On your device.</strong> Your language, theme, display and “Show my country” choices stay in your browser’s storage.</li>
     </ul>
     <h2>Who helps us run it</h2>
     <p>Cloudflare hosts the site and database, handles security logs, runs the “are you human” check (Turnstile) and translates public jokes and replies. Cloudflare may process data outside your country. Some browsers translate on your device instead. We do not sell your data.</p>
