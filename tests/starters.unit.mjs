@@ -4,7 +4,7 @@ import { mkdtempSync } from "node:fs";
 import { registerHooks } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { starters } from "../scripts/schedule-starters.mjs";
+import { minuteOf, starters } from "../scripts/schedule-starters.mjs";
 
 const list = starters(), start = Date.UTC(2026,11,12,12), step = 120000;
 let store, queue, db;
@@ -32,6 +32,12 @@ test("there are 50 different starters of 100 to 500 words, in at least 15 langua
   assert.equal(new Set(list.map(item => item.body)).size,50);
   assert.ok(new Set(list.map(item => item.language)).size>=15);
   assert.ok(new Set(list.map(item => item.region)).size>=25);
+});
+
+test("the pace slows by a minute every ten comments",() => {
+  const gaps = list.map((_,index) => index ? minuteOf(index)-minuteOf(index-1) : 2);
+  assert.deepEqual(gaps,[2,3,4,5,6].flatMap(gap => Array(10).fill(gap)));
+  assert.equal(minuteOf(49),198);
 });
 
 test("one is published every two minutes, once, labeled, and then it stops",async () => {

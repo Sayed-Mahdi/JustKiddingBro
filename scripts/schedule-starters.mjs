@@ -1,4 +1,4 @@
-// Writes the SQL that queues content/starter-comments.txt, one comment every two minutes. Running it again changes nothing already queued.
+// Writes the SQL that queues content/starter-comments.txt, each with its own time. Running it again changes nothing already queued.
 // Usage: node scripts/schedule-starters.mjs <output.sql> [minutes until the first one]
 import { readFileSync, writeFileSync } from "node:fs";
 
@@ -9,6 +9,8 @@ const jokes = {
   election:"474a4a86-ac67-41ce-b4dc-437a0335b5e3",lunch:"592a53cd-1411-405f-b4cc-fc647e224837",antivirus:"bdd87a0c-04a2-432f-8323-ad2bf0378c4b",
   whoate:"9cfe488b-c092-4cf5-a2c4-80b9a50b835d",wantdie:"a76d26af-8039-4515-8f07-f4d3935df03b",
 };
+// Minutes from the first comment: every 2 minutes for comments 1 to 10, every 3 for 11 to 20, then 4, 5 and 6.
+export const minuteOf = index => index ? minuteOf(index-1)+2+Math.floor(index/10) : 0;
 export function starters() {
   return readFileSync(new URL("../content/starter-comments.txt",import.meta.url),"utf8").split(/^@@ /m).slice(1).map((block,index) => {
     const [head,...lines] = block.split("\n");
@@ -22,5 +24,5 @@ if (process.argv[2]) {
   const first = Date.now()+Number(process.argv[3] ?? 3)*60000;
   const text = value => value === null ? "NULL" : "'"+value.replaceAll("'","''")+"'";
   writeFileSync(process.argv[2],starters().map(({ id,post,body,language,english },index) =>
-    `INSERT OR IGNORE INTO starter_comments(id,post,body,language,english,due) VALUES (${[id,post,body,language,english].map(text).join(",")},${first+index*120000});`).join("\n")+"\n");
+    `INSERT OR IGNORE INTO starter_comments(id,post,body,language,english,due) VALUES (${[id,post,body,language,english].map(text).join(",")},${first+minuteOf(index)*60000});`).join("\n")+"\n");
 }
