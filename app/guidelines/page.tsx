@@ -4,7 +4,7 @@ import { operator } from "../../lib/legal";
 
 export const metadata: Metadata = { title:"Community guidelines — JustKiddingBro" };
 export default function Page() {
-  return <LegalPage title="Community guidelines">
+  return <LegalPage title="Community guidelines" named={false}>
     <p>Be funny without making someone a target. Satire and criticism of ideas and public actions are welcome.</p>
     <ul>
       <li>Keep private details private, yours and other people’s.</li>

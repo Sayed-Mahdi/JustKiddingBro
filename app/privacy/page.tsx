@@ -4,7 +4,7 @@ import { operator } from "../../lib/legal";
 
 export const metadata: Metadata = { title:"Privacy policy — JustKiddingBro" };
 export default function Page() {
-  return <LegalPage title="Privacy policy">
+  return <LegalPage title="Privacy policy" contact={operator.privacyContact}>
     <p>You can read JustKiddingBro without an account. We do not ask for your name, and we run no advertising or analytics trackers.</p>
     <h2>What we keep</h2>
     <ul>
@@ -22,7 +22,7 @@ export default function Page() {
     <p>We use this information to provide the service you ask for, to prevent abuse, and, for your country and your recovery or sign-in details, because you chose to share them.</p>
     <h2>Your choices</h2>
     <p>In My Space you can download your data or delete it. Deleting removes your text, reactions, bookmarks, settings and recovery details straight away. An empty placeholder can remain so other people’s replies still make sense, and database backups are overwritten within 7 days. Moderation decisions and their notes may be kept for safety. If content may have to be reported to the authorities, we can keep a private copy for up to a year even after deletion, and give it to them. Cards and links other people already saved are outside our control.</p>
-    <p>You can also ask us for access, correction or deletion{operator.contact && " at "+operator.contact}, and you may complain to your local data protection authority.</p>
+    <p>You can also ask us for access, correction or deletion{operator.privacyContact && " at "+operator.privacyContact}, and you may complain to your local data protection authority.</p>
     <h2>Age</h2>
     <p>You must be at least {operator.minimumAge || "[age]"} to take part. Tell us if someone younger has posted and we will remove it.</p>
     <h2>Changes</h2>

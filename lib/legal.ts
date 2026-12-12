@@ -2,6 +2,8 @@
 export const operator = {
   name: "Shakir Shaikh",
   contact: "shakir.jkb2026@gmail.com",
+  // Data requests. Forwarding for contact@ and privacy@justkiddingbro.com exists. Switch both lines once a test message has arrived.
+  privacyContact: "shakir.jkb2026@gmail.com",
   minimumAge: 18,
   governingLaw: "New Jersey, United States",
   effective: "December 12, 2026",
