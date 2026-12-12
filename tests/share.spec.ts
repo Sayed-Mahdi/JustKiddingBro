@@ -51,6 +51,8 @@ test("the share menu copies, sends, links out, saves and closes, on every screen
         await post.scrollIntoViewIfNeeded();
         await post.screenshot({path:info.outputPath(`share-${name}-${theme}.png`)});
       }
+      const round=(await trigger.boundingBox())!;
+      expect(Math.abs(round.width-round.height)).toBeLessThan(1);
       const sizes=await menu.locator(".share-option > span").evaluateAll(items=>items.map(item=>item.getBoundingClientRect().width));
       expect(new Set(sizes).size).toBe(1);
       expect(await tightest()).toBeGreaterThan(3);
