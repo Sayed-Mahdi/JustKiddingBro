@@ -145,6 +145,11 @@ export async function jokeCardFile(joke: { body: string; country?: string | null
   return new File([blob],"justkiddingbro-joke"+(format === "story" ? "-story" : "")+".png",{ type:"image/png" });
 }
 
+// Whether this browser's share sheet takes pictures. Some in-app browsers and desktops have none.
+export function sharesPictures() {
+  try { return typeof navigator.share === "function" && !!navigator.canShare?.({ files:[new File(["x"],"card.png",{ type:"image/png" })] }); } catch { return false; }
+}
+
 export function download(file: File) {
   const link = document.createElement("a");
   link.href = URL.createObjectURL(file);

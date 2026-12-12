@@ -25,7 +25,7 @@ test("the share menu copies, sends, links out, saves and closes, on every screen
         Object.defineProperty(navigator,"share",{configurable:true,value:async(data:ShareData)=>{ document.title=JSON.stringify({url:data.url,text:data.text,file:data.files?.[0].name,type:data.files?.[0].type}); }});
       },files);
       await menu.getByRole("button",{name:"Send"}).click();
-      await expect(page).toHaveTitle(JSON.stringify(files ? {text:link,file:"justkiddingbro-joke.png",type:"image/png"} : {url:link}));
+      await expect(page).toHaveTitle(JSON.stringify(files ? {file:"justkiddingbro-joke.png",type:"image/png"} : {url:link}));
     }
     for (const name of ["Story","Save"]) {
       await page.evaluate(()=>navigator.clipboard.writeText(""));

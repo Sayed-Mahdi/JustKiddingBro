@@ -19,7 +19,7 @@ import { ReactionControl } from "./reactions";
 import type { FeedFilter, Reaction } from "../lib/comedy";
 import { Mascot } from "./mascot";
 import { isInterfaceLocale, linkedLocale } from "../lib/interface-locale";
-import { download, jokeCardFile, type CardFormat } from "../lib/joke-card";
+import { download, jokeCardFile, sharesPictures, type CardFormat } from "../lib/joke-card";
 import { turnstileToken } from "../lib/turnstile";
 import { PrivateSettings } from "./private-settings";
 import { Decisions } from "./decisions";
@@ -402,12 +402,34 @@ function PostCard({ post, snap, change, tell, pending, initialOpen, prefs }: {
   async function react(kind: Reaction) {
     await change({ action:"reaction",post:post.id,kind,active:reaction !== kind });
   }
-  const shareCard = useRef<{ key: string; file: Promise<File | null> }>(null);
+  const shareCard = useRef<{ key: string; file: Promise<File | null>; ready?: File | null }>(null);
   const picture = (format: CardFormat) => jokeCardFile({ ...post,body:shown.body },format,t,language);
   function wideCard() {
-    const key = language+shown.body;
-    if (shareCard.current?.key !== key) shareCard.current = { key,file:picture("wide").catch(() => null) };
-    return shareCard.current.file;
+    const key = [language,post.country,shown.body].join("\0");
+    if (shareCard.current?.key === key && shareCard.current.ready !== null) return shareCard.current;
+    const card: NonNullable<typeof shareCard.current> = { key,file:picture("wide").catch(() => null) };
+    void card.file.then(file => { card.ready = file; });
+    return shareCard.current = card;
+  }
+  // iOS opens the share sheet only straight after a tap, so the picture is drawn as soon as the joke is on screen.
+  const prepareCard = useRef(() => {});
+  useEffect(() => { prepareCard.current = () => void wideCard(); });
+  useEffect(() => {
+    if (!shareButton.current || !("IntersectionObserver" in window) || !sharesPictures()) return;
+    const observer = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) { observer.disconnect(); prepareCard.current(); }
+    });
+    observer.observe(shareButton.current);
+    return () => observer.disconnect();
+  },[language,post.country,shown.body]);
+  async function tapShare() {
+    if (share || !sharesPictures()) return toggleShare();
+    const card = wideCard();
+    const file = card.ready ?? await Promise.race([card.file,new Promise<null>(resolve => setTimeout(() => resolve(null),3500))]);
+    if (!file) return toggleShare();
+    try { await navigator.share({ files:[file] }); }
+    // Closing the sheet is fine. Anything else leaves the menu, whose own Send has the finished picture.
+    catch (error) { if (!(error instanceof DOMException && ["AbortError","InvalidStateError"].includes(error.name))) toggleShare(); }
   }
   async function prepareLink() {
     // A translation made on this device is not on the server yet, and the preview needs it there.
@@ -418,7 +440,7 @@ function PostCard({ post, snap, change, tell, pending, initialOpen, prefs }: {
   function toggleShare() {
     if (!share) {
       // Both are ready by the time they are needed: the picture for the share sheet, and the one social sites fetch for the link.
-      void wideCard();
+      wideCard();
       if (process.env.NODE_ENV === "production") void prepareLink().catch(() => {});
     }
     setShare(!share);
@@ -434,10 +456,9 @@ function PostCard({ post, snap, change, tell, pending, initialOpen, prefs }: {
   async function nativeShare() {
     // Some desktop browsers have no share sheet. Copying is the closest thing there.
     if (typeof navigator.share !== "function") return copy();
-    const file = await Promise.race([wideCard(),new Promise<null>(resolve => setTimeout(() => resolve(null),3500))]);
-    // Apps that accept a picture often drop a separate address, so there the link travels as the message.
-    const both = file && { title:brand.name,text:publicLink(),files:[file] };
-    try { await navigator.share(both && navigator.canShare?.(both) ? both : { title:brand.name,url:publicLink() }); }
+    const card = wideCard();
+    const file = card.ready ?? await Promise.race([card.file,new Promise<null>(resolve => setTimeout(() => resolve(null),3500))]);
+    try { await navigator.share(file && sharesPictures() ? { files:[file] } : { title:brand.name,url:publicLink() }); }
     catch(error) { if (!(error instanceof DOMException && error.name === "AbortError")) tell("Device sharing is unavailable. Try copying the link."); }
   }
   const saved = snap.saved.includes(post.id);
@@ -507,12 +528,13 @@ function PostCard({ post, snap, change, tell, pending, initialOpen, prefs }: {
     <div className="post-actions">
       <ReactionControl reaction={reaction} count={post.reactions} disabled={pending || owned} react={react} />
       <button aria-label={t("Replies")} aria-expanded={open} onClick={() => setOpen(!open)}><Icon name="reply" />{post.comments.length}</button>
-      <button className="share-trigger" ref={shareButton} aria-label={t("Share")} aria-expanded={share} onClick={toggleShare}><Icon name="share" /></button>
+      <button className="share-trigger" ref={shareButton} aria-label={t("Share")} aria-expanded={share} onClick={() => void tapShare()}><Icon name="share" /></button>
       <button aria-label={t(saved ? "Remove bookmark" : "Bookmark")} aria-pressed={saved} disabled={pending} onClick={() => void change({ action: "bookmark", post: post.id, active: !saved })}><Icon name="bookmark" /></button>
 
       <details className="post-menu" ref={menu}>
         <summary aria-label={t("More joke actions")} title={t("More joke actions")}>···</summary>
         <div className="post-menu-items">
+          <button type="button" onClick={()=>{void copy();menu.current?.removeAttribute("open");}}>{t("Copy joke link")}</button>
           {owned && <>
             <button type="button" onClick={()=>{setEditText(post.body);setEditLanguage(isLanguage(post.language) ? post.language : "");setEditing(true);menu.current?.removeAttribute("open");}}>{t("Edit joke")}</button>
             <button type="button" className="warning" onClick={()=>{setDeleting(true);menu.current?.removeAttribute("open");}}>{t("Delete joke")}</button>
