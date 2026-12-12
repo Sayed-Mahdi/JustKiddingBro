@@ -8,7 +8,7 @@ import messages from "../lib/interface-messages/en.json";
 const title = brand.name + " — " + brand.tagline;
 const headline = "be the reason a stranger laughs today.";
 // Social sites keep a picture by its address, so a new picture needs a new file name. /og.png stays the stand-in for joke cards.
-const preview = { url:"/og-home.png",width:1200,height:630,alt:brand.name+": "+headline };
+const preview = { url:"/og-home-2.png",width:1200,height:630,alt:brand.name+": "+headline };
 export const metadata: Metadata = {
   metadataBase: new URL("https://justkiddingbro.com"),
   title,
