@@ -87,7 +87,7 @@ let flush:ReturnType<typeof setTimeout>|undefined;
 async function sendBatch(jobs:Job[]) {
   const target=jobs[0].target;
   try {
-    const outcomes=await within(9000,async signal=>{
+    const outcomes=await within(28000,async signal=>{
       const response=await fetch("/api/translate",{
         method:"POST",headers:{"Content-Type":"application/json","X-NoBio-Translate":"1"},signal,
         body:JSON.stringify({target,items:jobs.map(({kind,id})=>({kind,id}))}),
@@ -111,7 +111,7 @@ function sendWaiting() {
   while (activeBatches<2 && waiting.length) {
     const target=waiting[0].target;
     const jobs:Job[]=[];
-    for (let index=0;index<waiting.length && jobs.length<20;) {
+    for (let index=0;index<waiting.length && jobs.length<8;) {
       if (waiting[index].target===target) jobs.push(...waiting.splice(index,1));
       else index++;
     }

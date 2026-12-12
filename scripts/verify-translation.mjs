@@ -1,29 +1,37 @@
-const key=process.env.NOBIO_AZURE_TRANSLATOR_KEY;
-if (!key) {
-  console.error("NOBIO_AZURE_TRANSLATOR_KEY is required for a live provider check.");
+// Sends fixed sample jokes to the configured provider. Usage: npm run verify:translation -- [reader language | all]
+import { registerHooks } from "node:module";
+
+const hooks=registerHooks({resolve:(specifier,context,next)=>next(context.parentURL?.includes("/lib/") && specifier.startsWith("./") && !specifier.endsWith(".ts") ? specifier+".ts" : specifier,context)});
+const { provider,translateTexts }=await import("../lib/translation-provider.ts");
+hooks.deregister();
+const config=provider(false);
+if (!config) {
+  console.error("No translation provider is configured. Set NOBIO_AZURE_TRANSLATOR_KEY, or NOBIO_TRANSLATION_URL for a local model.");
   process.exit(2);
 }
-const examples={
-  hi:"मेरी घड़ी भी सोमवार को काम नहीं करती।",de:"Mein Kalender nimmt sich heute frei.",
-  tr:"Çalar saatim bugün izin aldı.",fr:"Mon réveil a posé un jour de congé.",
-  ja:"目覚まし時計は今日は休みです。",ar:"أخذ منبهي إجازة اليوم.",es:"Mi despertador se tomó el día libre.",
+console.log(`Provider: ${config.engine} at ${new URL(config.endpoint).host}. Languages are detected, not supplied.`);
+const samples={
+  hi:"मेरी घड़ी भी सोमवार को काम नहीं करती।",de:"Mein Kalender nimmt sich heute frei.",tr:"Çalar saatim bugün izin aldı.",fr:"Mon réveil a posé un jour de congé.",
+  ja:"目覚まし時計は今日は休みです。",ar:"أخذ منبهي إجازة اليوم.",es:"Mi despertador se tomó el día libre.",en:"My alarm clock took the day off.",
+  pt:"Meu despertador tirou o dia de folga.",ru:"Мой будильник сегодня взял выходной.",ko:"내 알람시계는 오늘 휴가예요.",zh:"我的闹钟今天请假了。",
+  ur:"میرا الارم آج چھٹی پر ہے۔",bn:"আমার অ্যালার্ম ঘড়ি আজ ছুটিতে।",th:"นาฬิกาปลุกของฉันลาหยุดวันนี้",vi:"Đồng hồ báo thức của tôi hôm nay nghỉ phép.",
+  id:"Jam weker saya hari ini ambil cuti.",it:"La mia sveglia si è presa un giorno libero.",pl:"Mój budzik wziął dziś wolne.",nl:"Mijn wekker heeft vandaag vrij genomen.",
 };
-for (const [language,text] of Object.entries(examples)) {
-  const start=performance.now();
-  try {
-    const query=new URLSearchParams({"api-version":"3.0",from:language,to:"en"});
-    const headers={"Content-Type":"application/json","Ocp-Apim-Subscription-Key":key};
-    if (process.env.NOBIO_AZURE_TRANSLATOR_REGION) headers["Ocp-Apim-Subscription-Region"]=process.env.NOBIO_AZURE_TRANSLATOR_REGION;
-    const response=await fetch("https://api.cognitive.microsofttranslator.com/translate?"+query,{
-      method:"POST",headers,body:JSON.stringify([{Text:text}]),redirect:"error",signal:AbortSignal.timeout(3500),
-    });
-    if (!response.ok) throw new Error("Provider HTTP "+response.status);
-    const data=await response.json();
-    const translation=data[0]?.translations?.[0]?.text;
-    if (!translation?.trim() || translation===text) throw new Error("Unexpected translation response");
-    console.log(language,Math.round(performance.now()-start)+" ms",translation);
-  } catch(error) {
-    console.error(language,Math.round(performance.now()-start)+" ms",error.message);
-    process.exitCode=1;
-  }
+const requested=process.argv[2] ?? "en";
+const targets=requested==="all" ? Object.keys(samples) : [requested];
+let wrong=0;
+for (const target of targets) {
+  const started=performance.now();
+  const results=await translateTexts(config,Object.values(samples),null,target).catch(error=>{ console.error(error.message,error.cause?.code ?? ""); process.exit(1); });
+  const problems=[];
+  Object.keys(samples).forEach((language,index)=>{
+    const result=results[index];
+    const text=result.status==="fulfilled" ? `detected ${result.value.source}: ${result.value.value}` : result.reason.message;
+    const ok=result.status==="fulfilled" && result.value.source===language;
+    if (!ok) problems.push(`${language} ${text}`);
+    if (targets.length===1) console.log(ok ? "ok  " : "FAIL",language,text);
+  });
+  wrong+=problems.length;
+  console.log(`${target}: ${results.length-problems.length} of ${results.length} accepted in ${Math.round(performance.now()-started)} ms`,problems.join(" | "));
 }
+if (wrong) process.exitCode=1;

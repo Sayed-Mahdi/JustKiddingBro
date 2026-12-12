@@ -222,7 +222,7 @@ test("language settings and private fallback when country detection is unavailab
   await post.getByRole("button", { name: "Replies" }).click();
   await expect(post.getByText(original, { exact: true })).toBeVisible();
   await post.getByRole("button",{name:"Translate to English"}).click();
-  await expect(post.getByText("Translated from French")).toBeVisible();
+  await expect(post.getByTitle("Translated from French")).toBeVisible();
   await post.getByRole("button", { name: "View original" }).click();
   await expect(post.getByText(original, { exact: true })).toBeVisible();
   await post.getByRole("button", { name: "Translate to English" }).click();
@@ -344,8 +344,8 @@ test("on-demand comment and reply translation and cached opt-in fallback", async
   await expect(nested.getByText("Une réponse en français.")).toBeVisible();
   await nested.getByRole("button",{name:"Translate to English"}).click();
   await page.locator(".thread > .comment > .translation-actions").getByRole("button",{name:"Translate to English"}).click();
-  await expect(nested.getByText("Translated from French")).toBeVisible();
-  await expect(page.locator(".thread > .comment > .translation-actions")).toContainText("Translated from French");
+  await expect(nested.getByTitle("Translated from French")).toBeVisible();
+  await expect(page.locator(".thread > .comment > .translation-actions").getByTitle("Translated from French")).toBeVisible();
   const first = await nested.locator(".reply-text").textContent();
   await nested.getByRole("button", { name: "View original" }).click();
   await expect(nested.getByText("Une réponse en français.")).toBeVisible();

@@ -1,7 +1,8 @@
 import { test,expect } from "@playwright/test";
 import { DatabaseSync } from "node:sqlite";
 import { randomUUID } from "node:crypto";
-import { translateTexts,translationBudget } from "../lib/server-translation";
+import { translationBudget } from "../lib/server-translation";
+import { translateTexts } from "../lib/translation-provider";
 
 const origin="http://127.0.0.1:3100";
 const headers={origin,"X-NoBio-Translate":"1"};
@@ -72,6 +73,9 @@ test("unknown languages are identified once, unsupported ones still translate, a
     const failed=await calls();
     expect((await send(broken)).retryAfter).toBeGreaterThan(5);
     expect(await calls()).toBe(failed);
+    const unchanged=data.post("fixture unchanged Der Wecker hat heute frei und ich auch.","de");
+    expect(await send(unchanged)).toMatchObject({state:"failed"});
+    expect(data.database.prepare("SELECT count(*) n FROM translations WHERE item=? AND value IS NOT NULL").get(unchanged)?.n).toBe(0);
     const secret=data.post("Dieser Witz wird gleich versteckt.","de");
     expect(await send(secret)).toMatchObject({state:"done"});
     data.database.prepare("UPDATE posts SET hidden=1 WHERE id=?").run(secret);
@@ -163,7 +167,7 @@ test("a whole feed page translates in a few requests, and a second reader needs 
       page.on("request",sent=>{ if (sent.url().includes("/api/translate")) requests++; });
       await page.goto("/");
       const region=page.locator(".feed-scroll");
-      const jokes=region.locator("article").filter({has:page.locator(".post-body",{hasText:"Translated fixture echo"})});
+      const jokes=region.locator("article").filter({has:page.locator(".post-body",{hasText:"Isolated translated card"})});
       await expect.poll(async()=>{
         await region.evaluate(element=>{element.scrollTop+=500;});
         return jokes.count();
@@ -248,9 +252,11 @@ test("server translation appears automatically on the feed and Pulse using the s
     await page.addInitScript(()=>Object.defineProperty(window,"Translator",{value:undefined}));
     await page.goto("/p/"+id);
     const card=page.locator("article");
-    await expect(card.getByText("Translated from German")).toBeVisible();
+    await expect(card.getByTitle("Translated from German")).toBeVisible();
     const translated=await card.locator(".post-body").textContent();
     await expect(page.locator(".ranking a").filter({hasText:translated!})).toHaveCount(1);
+    await expect(card.locator(".translation-actions")).toHaveText("View original");
+    await expect(card.locator("select")).toHaveCount(0);
     await card.getByRole("button",{name:"View original"}).click();
     await expect(card.getByText(original,{exact:true})).toBeVisible();
     const cached=await request.post("/api/translate",{headers,data:{target:"en",items:[{kind:"post",id}]}});

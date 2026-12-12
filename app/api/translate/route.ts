@@ -3,7 +3,8 @@ import { setTimeout as delay } from "node:timers/promises";
 import { NextRequest, NextResponse } from "next/server";
 import { localBackendAllowed } from "../../../lib/local-config";
 import { hostedBackend, hostedRequestAllowed } from "../../../lib/supabase-server";
-import { batchLimit, provider, translateBatch, type Claim, type TranslationItem } from "../../../lib/server-translation";
+import { provider } from "../../../lib/translation-provider";
+import { batchLimit, translateBatch, type Claim, type TranslationItem } from "../../../lib/server-translation";
 import { isInterfaceLocale } from "../../../lib/interface-locale";
 
 const hostedId = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -45,7 +46,8 @@ export async function POST(request: NextRequest) {
       results = results.map((item): Claim => next.get(item.kind+":"+item.id) ?? item);
     }
     return send({ target,items:results.map(item => item.state === "pending" ? { ...item,state:"failed",retryAfter:5 } : item) });
-  } catch {
+  } catch (error) {
+    console.error("[translation] request failed:",error instanceof Error ? error.message : "unknown error");
     return send({ error:"Server translation is unavailable for this content." },502);
   }
 }

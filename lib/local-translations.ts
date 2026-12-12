@@ -73,7 +73,7 @@ export function claimLocal(items: TranslationItem[], target: string, lease: stri
     sql.prepare(`INSERT INTO translations(kind,item,target,hash,lease,lease_until) VALUES (?,?,?,?,?,?)
       ON CONFLICT(kind,item,target) DO UPDATE SET lease=excluded.lease,lease_until=excluded.lease_until,value=NULL,source=NULL,
         failures=CASE WHEN hash=excluded.hash THEN failures ELSE 0 END,hash=excluded.hash`)
-      .run(kind,id,target,hash,lease,now+12000);
+      .run(kind,id,target,hash,lease,now+30000);
     return { kind,id,state:"claimed",body,source:language };
   }));
 }

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { confidentLanguage,likelyLanguage } from "../lib/detect-language.ts";
+import { confidentLanguage,likelyLanguage,plausibleTranslation } from "../lib/detect-language.ts";
 
 const samples=[
   ["en","My boss said dress for the job you want. I came in pajamas."],["en","I told my wife she was drawing her eyebrows too high. She looked surprised."],
@@ -32,4 +32,16 @@ test("distinctive scripts are recognized even in short jokes",()=>{
     assert.equal(confidentLanguage(text),language);
     assert.equal(likelyLanguage(text),language);
   }
+});
+
+test("text handed back in the wrong language is rejected",()=>{
+  const portuguese="Pedi ao banco um limite maior. Ele respondeu com uma notificação.";
+  assert.equal(plausibleTranslation("Banco se recusou a aumentar meu limite. Recebi uma notificação.",portuguese,"pt","hi"),false);
+  assert.equal(plausibleTranslation("मैंने बैंक से बड़ी सीमा माँगी। जवाब WhatsApp पर आया।",portuguese,"pt","hi"),true);
+  assert.equal(plausibleTranslation(portuguese,portuguese,"pt","es"),false);
+  assert.equal(plausibleTranslation("मेरी घड़ी आज छुट्टी पर है।","Mein Kalender","de","en"),false);
+  assert.equal(plausibleTranslation("OK","OK","de","en"),true);
+  assert.equal(plausibleTranslation("내 알람시계는 오늘 휴가예요.","내 알람시계는 오늘 휴가예요.","hi","hi"),false);
+  assert.equal(plausibleTranslation(portuguese,portuguese,"en","en"),true,"an uncertain language is left to the provider");
+  assert.equal(plausibleTranslation("The Korean word 오빠 does a lot of work in this very short sentence.","오빠라는 말은 이 짧은 문장에서 정말 많은 일을 한다.","ko","en"),true);
 });

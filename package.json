@@ -14,7 +14,8 @@
     "fixtures:seed": "node --experimental-transform-types scripts/feed-fixtures.mjs seed",
     "fixtures:cleanup": "node --experimental-transform-types scripts/feed-fixtures.mjs cleanup",
     "fixtures:dev": "node --experimental-transform-types scripts/feed-fixtures.mjs dev",
-    "test:db": "node scripts/test-database.mjs"
+    "test:db": "node scripts/test-database.mjs",
+    "verify:translation": "node --env-file-if-exists=.env.development.local --env-file-if-exists=.env.local --experimental-transform-types scripts/verify-translation.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "0.12.7",

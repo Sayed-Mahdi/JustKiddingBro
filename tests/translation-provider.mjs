@@ -24,6 +24,11 @@ createServer(async (request, response) => {
   }
   if (input.q?.startsWith("fixture slow ")) await delay(6000);
   if (input.q?.startsWith("fixture measured ")) await delay(175);
+  if (input.q?.startsWith("fixture unchanged ")) {
+    calls++;
+    response.end(JSON.stringify({translatedText:input.q,detectedLanguage:{language:"de"}}));
+    return;
+  }
   if (input.q?.startsWith("fixture broken ")) {
     calls++;
     response.statusCode=503;
@@ -33,7 +38,7 @@ createServer(async (request, response) => {
   calls++;
   const detected=input.source !== "auto" ? input.source : /\b(mi|que)\b/i.test(input.q) ? "es" : /\b(un|une|le|voici)\b/i.test(input.q) ? "fr" : "en";
   response.end(JSON.stringify({
-    translatedText: detected === input.target ? input.q : input.q.startsWith("fixture echo ") ? "Translated "+input.q : "Isolated provider output " + calls,
+    translatedText: detected === input.target ? input.q : input.q.startsWith("fixture echo ") ? "Isolated translated card" : "Isolated provider output " + calls,
     detectedLanguage: { language: detected },
   }));
 }).listen(3101,"127.0.0.1");

@@ -157,14 +157,13 @@ export function ContentText({ id, body, language, kind, prefs, href, translation
   const t = useText();
   const name = useLanguageNames();
   const target = prefs.language;
-  const [source,setSource] = useState<Language | "">("");
   const [original,setOriginal] = useState(false);
   const [status,setStatus] = useState("");
   const [busy,setBusy] = useState(false);
   const [fetched,setFetched] = useState<Result>();
   const [failure,setFailure] = useState<string>();
   const content = useRef<HTMLElement | null>(null);
-  const known = source || (isLanguage(language) ? language : undefined);
+  const known = isLanguage(language) ? language : undefined;
   const delivered = translation?.target === target ? translation : undefined;
   const text = fetched?.target === target ? fetched : delivered ?? finishedTranslation({ id,body,kind },target);
   const packet = [id,body,kind,target,prefs.fallback].join("\0");
@@ -185,9 +184,10 @@ export function ContentText({ id, body, language, kind, prefs, href, translation
       if (active) { setFetched(result); setFailure(undefined); }
     }).catch(error=>{
       if (!active) return;
-      if (error instanceof TranslationDelay && error.retryAfter<=90 && attempt<2) {
-        timer=setTimeout(()=>run(attempt+1),error.retryAfter*1000+Math.random()*1500);
-      } else setFailure(packet);
+      // Recover quietly. A manual retry appears only once waiting has not helped.
+      const wait=error instanceof TranslationDelay ? error.retryAfter : 30;
+      if (prefs.fallback && wait<=90 && attempt<2) timer=setTimeout(()=>run(attempt+1),wait*1000+Math.random()*1500);
+      else setFailure(packet);
     });
     // Start just before a card scrolls into view.
     const observer=new IntersectionObserver(entries=>{
@@ -226,11 +226,8 @@ export function ContentText({ id, body, language, kind, prefs, href, translation
     {href ? <a ref={element=>{content.current=element;}} href={href} {...label}>{value}</a> :
       <p ref={element=>{content.current=element;}} className={kind === "post" ? "post-body" : "reply-text"} {...label}>{value}</p>}
     {(translated || canRequest || status) && <div className="translation-actions">
-      {translated ? <><span>{t("Translated from")} {name(translated.source)}</span> <button className="plain" onClick={() => setOriginal(true)}>{t("View original")}</button></> :
-      <>{canRequest && <button className="plain" disabled={busy} onClick={() => void translate()}>{failed ? t("Retry translation") : t("Translate to")+" "+name(target)}</button>}
-        {failed && !prefs.fallback && <label>{t("Original language")} <select value={source} onChange={event => { setSource(event.target.value as Language | ""); setStatus(""); setFailure(undefined); }}>
-          <option value="">{t("Detect automatically")}</option><LanguageOptions />
-        </select></label>}</>}
+      {translated ? <button className="plain" title={t("Translated from {language}").replace("{language}",name(translated.source))} onClick={() => setOriginal(true)}>{t("View original")}</button> :
+      <>{canRequest && <button className="plain" disabled={busy} onClick={() => void translate()}>{failed ? t("Retry translation") : t("Translate to {language}").replace("{language}",name(target))}</button>}</>}
       {status && <span role="status">{t(status)}</span>}
     </div>}
   </>;

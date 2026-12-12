@@ -20,6 +20,28 @@ function byScript(text: string) {
   return undefined;
 }
 
+const scripts: Record<string,RegExp> = {
+  ar:/\p{Script=Arabic}/u, ur:/\p{Script=Arabic}/u, bn:/\p{Script=Bengali}/u, hi:/\p{Script=Devanagari}/u, ja:/[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}]/u,
+  ko:/\p{Script=Hangul}/u, ru:/\p{Script=Cyrillic}/u, th:/\p{Script=Thai}/u, zh:/\p{Script=Han}/u,
+};
+
+// Catches a provider that hands back the original, or another language, as if it were a translation.
+export function plausibleTranslation(value: string, original: string, source: string, target: string) {
+  const letters = (text: string) => text.match(/\p{L}/gu) ?? [];
+  // Names, "OK" and other fragments carry too little evidence either way.
+  if (letters(original).length<12) return true;
+  const script = scripts[target] ?? /\p{Script=Latin}/u;
+  const share = (text: string, expression: RegExp) => letters(text).filter(letter => expression.test(letter)).length/(letters(text).length || 1);
+  const written = (text: string) => {
+    if (share(text,script)<.4 || target === "zh" && share(text,/[\p{Script=Hiragana}\p{Script=Katakana}]/u)>.2) return false;
+    // A quoted foreign word is fine, so only the reader's own script is judged.
+    const found = confidentLanguage(text.replace(/\p{L}/gu,letter => script.test(letter) ? letter : " "));
+    return !found || found === target || target === "ja" && found === "zh";
+  };
+  // "Already in your language" needs the same evidence, or the reader is left with the original.
+  return source === target ? written(original) : value.trim() !== original.trim() && written(value);
+}
+
 // Statistical detection confuses close relatives such as Spanish and Catalan or Indonesian and Malay.
 const distinctive = new Set(["en","de","fr","tr","vi","pl","hi","ar"]);
 
