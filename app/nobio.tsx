@@ -18,7 +18,7 @@ import { feedFilters } from "../lib/comedy";
 import { ReactionControl } from "./reactions";
 import type { FeedFilter, Reaction } from "../lib/comedy";
 import { Mascot } from "./mascot";
-import { downloadJokeCard, type CardFormat } from "../lib/joke-card";
+import { download, jokeCardFile, type CardFormat } from "../lib/joke-card";
 import { turnstileToken } from "../lib/turnstile";
 import { PrivateSettings } from "./private-settings";
 import { Decisions } from "./decisions";
@@ -393,13 +393,30 @@ function PostCard({ post, snap, change, tell, pending, initialOpen, prefs }: {
   async function react(kind: Reaction) {
     await change({ action:"reaction",post:post.id,kind,active:reaction !== kind });
   }
+  const shareCard = useRef<Promise<File | null>>(null);
+  function toggleShare() {
+    if (!share) {
+      // Both are ready by the time they are needed: the picture for the share sheet, and the one social sites fetch for the link.
+      shareCard.current = jokeCardFile(post,"wide",t,language).catch(() => null);
+      if (process.env.NODE_ENV === "production") void fetch("/p/"+post.id+".png").catch(() => {});
+    }
+    setShare(!share);
+  }
   async function card(format: CardFormat) {
-    try { await downloadJokeCard(post,format,t,language); } catch { tell("The joke card could not be made. Try again."); }
+    // An image cannot hold a link, so the link goes to the clipboard with it.
+    const copied = navigator.clipboard?.writeText(publicLink()).then(() => true,() => false);
+    try {
+      download(await jokeCardFile(post,format,t,language));
+      if (await copied) tell("Image saved and joke link copied. Paste the link next to it.");
+    } catch { tell("The joke card could not be made. Try again."); }
   }
   async function nativeShare() {
     // Some desktop browsers have no share sheet. Copying is the closest thing there.
     if (typeof navigator.share !== "function") return copy();
-    try { await navigator.share({ title:brand.name, url:publicLink() }); }
+    const file = await Promise.race([shareCard.current,new Promise<null>(resolve => setTimeout(() => resolve(null),1500))]);
+    // Apps that accept a picture often drop a separate address, so there the link travels as the message.
+    const both = file && { title:brand.name,text:publicLink(),files:[file] };
+    try { await navigator.share(both && navigator.canShare?.(both) ? both : { title:brand.name,url:publicLink() }); }
     catch(error) { if (!(error instanceof DOMException && error.name === "AbortError")) tell("Device sharing is unavailable. Try copying the link."); }
   }
   const saved = snap.saved.includes(post.id);
@@ -468,7 +485,7 @@ function PostCard({ post, snap, change, tell, pending, initialOpen, prefs }: {
     <div className="post-actions">
       <ReactionControl reaction={reaction} count={post.reactions} disabled={pending || owned} react={react} />
       <button aria-label={t("Replies")} aria-expanded={open} onClick={() => setOpen(!open)}><Icon name="reply" />{post.comments.length}</button>
-      <button className="share-trigger" ref={shareButton} aria-label={t("Share")} aria-expanded={share} onClick={() => setShare(!share)}><Icon name="share" /></button>
+      <button className="share-trigger" ref={shareButton} aria-label={t("Share")} aria-expanded={share} onClick={toggleShare}><Icon name="share" /></button>
       <button aria-label={t(saved ? "Remove bookmark" : "Bookmark")} aria-pressed={saved} disabled={pending} onClick={() => void change({ action: "bookmark", post: post.id, active: !saved })}><Icon name="bookmark" /></button>
 
       <details className="post-menu" ref={menu}>

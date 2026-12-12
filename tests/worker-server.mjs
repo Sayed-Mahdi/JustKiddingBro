@@ -9,6 +9,7 @@ const config = resolve(".wrangler-test.json");
 const source = JSON.parse(readFileSync("wrangler.jsonc","utf8").replace(/^\s*\/\/.*$/gm,""));
 const pass = ["NOBIO_PUBLIC_URL","NOBIO_PAGE_CACHE","NOBIO_DEV_COUNTRY","NOBIO_TRANSLATION_URL","NOBIO_RECOVERY_TEST_MAIL_URL","GOOGLE_CLIENT_ID","GOOGLE_CLIENT_SECRET","NOBIO_GOOGLE_TEST_TOKEN_URL","APP_SECRET","STAFF_KEY","STAFF_TOTP_SECRET"];
 delete source.ai;
+delete source.browser;
 delete source.routes;
 writeFileSync(config,JSON.stringify({ ...source,vars:Object.fromEntries(pass.map(name => [name,process.env[name] ?? ""])) }));
 mkdirSync(state,{ recursive:true });

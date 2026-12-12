@@ -476,8 +476,16 @@ test("authors can revise and remove their joke and recover or export privately",
   const href=(await revised.locator(".post-meta a").getAttribute("href"))!;
   const id=href.split("/").at(-1)!;
   const meta=await (await page.request.get(href)).text();
-  expect(meta).toContain("/og.png");
   if (process.env.NOBIO_TEST_TARGET === "worker") {
+    const image=meta.match(/property="og:image" content="([^"]+)"/)![1];
+    expect(image).toContain("/p/"+id+".png?v=");
+    // Without Cloudflare's browser this is the general yellow card.
+    const picture=await page.request.get(image);
+    expect([picture.status(),picture.headers()["content-type"]]).toEqual([200,"image/png"]);
+    await page.goto("/card?id="+id);
+    await expect(page.locator("canvas[data-ready]")).toBeVisible();
+    expect(await page.locator("canvas").evaluate((canvas:HTMLCanvasElement)=>[canvas.width,canvas.height])).toEqual([1200,630]);
+    await page.goto("/");
     expect(meta).toContain("My to-do list asked for legal representation.");
     expect(meta).toContain("/p/"+id);
   }

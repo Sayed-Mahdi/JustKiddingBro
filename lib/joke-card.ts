@@ -74,7 +74,8 @@ export async function drawJokeCard(canvas: HTMLCanvasElement, joke: { body: stri
   context.font = font(700,story ? 62 : 40);
   label(brand.name,start,top+mascotSize/2,rtl ? "right" : "left","ltr");
 
-  const footer = story ? 1560 : 490;
+  // Instagram covers the lowest part of a Story with its own controls, so the address stays above them.
+  const footer = story ? 1450 : 490;
   const boxTop = top+mascotSize+(story ? 50 : 20);
   const boxHeight = footer-boxTop-(story ? 60 : 24);
   const padding = story ? 56 : 30;
@@ -136,14 +137,18 @@ export async function drawJokeCard(canvas: HTMLCanvasElement, joke: { body: stri
   label("justkiddingbro.com",start,bottom+34*unit,rtl ? "right" : "left","ltr");
 }
 
-export async function downloadJokeCard(joke: { body: string; country?: string | null }, format: CardFormat, text: (value: string) => string, language: string) {
+export async function jokeCardFile(joke: { body: string; country?: string | null }, format: CardFormat, text: (value: string) => string, language: string) {
   const canvas = document.createElement("canvas");
   await drawJokeCard(canvas,joke,format,text,language);
   const blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve,"image/png"));
   if (!blob) throw new Error("Card unavailable");
+  return new File([blob],"justkiddingbro-joke"+(format === "story" ? "-story" : "")+".png",{ type:"image/png" });
+}
+
+export function download(file: File) {
   const link = document.createElement("a");
-  link.href = URL.createObjectURL(blob);
-  link.download = "justkiddingbro-joke"+(format === "story" ? "-story" : "")+".png";
+  link.href = URL.createObjectURL(file);
+  link.download = file.name;
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href),1000);
 }

@@ -14,3 +14,4 @@
   - A recovery key ends every other session. Google and email do not. Signing out with no way back asks for confirmation.
 - Translation reserves twice the text from shared daily, monthly and per-minute counters before anything is sent, then returns what was not used. Retries, spares and parallel readers cannot exceed the daily cap.
 - Joke cards and the globe are drawn in the visitor's browser.
+- Link previews: `/p/<id>.png` is the joke's card. Cloudflare's browser photographs `/card?id=<id>` once, and D1 keeps the newest 2,000 (`lib/cards.ts`). Opening the share menu starts it, so it is usually ready before a social site asks. A trigger deletes the card when the joke is edited, hidden, deleted or loses its country. If the free limit (10 minutes a day, one picture every 10 seconds) is reached or drawing fails, the general `og.png` is served instead.

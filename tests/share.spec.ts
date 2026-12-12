@@ -19,9 +19,22 @@ test("the share menu copies, sends, links out, saves and closes, on every screen
     await menu.getByRole("button",{name:"Copy"}).click();
     await expect(page.getByText("Joke link copied.")).toBeVisible();
     expect(await page.evaluate(()=>navigator.clipboard.readText())).toBe(link);
-    await page.evaluate(()=>{ Object.defineProperty(navigator,"share",{configurable:true,value:async(data:object)=>{ document.title=JSON.stringify(data); }}); });
-    await menu.getByRole("button",{name:"Send"}).click();
-    await expect.poll(async()=>JSON.parse(await page.title()).url).toBe(link);
+    for (const files of [true,false]) {
+      await page.evaluate(accepts=>{
+        Object.defineProperty(navigator,"canShare",{configurable:true,value:()=>accepts});
+        Object.defineProperty(navigator,"share",{configurable:true,value:async(data:ShareData)=>{ document.title=JSON.stringify({url:data.url,text:data.text,file:data.files?.[0].name,type:data.files?.[0].type}); }});
+      },files);
+      await menu.getByRole("button",{name:"Send"}).click();
+      await expect(page).toHaveTitle(JSON.stringify(files ? {text:link,file:"justkiddingbro-joke.png",type:"image/png"} : {url:link}));
+    }
+    for (const name of ["Story","Save"]) {
+      await page.evaluate(()=>navigator.clipboard.writeText(""));
+      const waiting=page.waitForEvent("download");
+      await menu.getByRole("button",{name,exact:true}).click();
+      await (await waiting).saveAs(info.outputPath(name+".png"));
+      await expect(page.getByText("Image saved and joke link copied.",{exact:false})).toBeVisible();
+      expect(await page.evaluate(()=>navigator.clipboard.readText())).toBe(link);
+    }
     await page.evaluate(async()=>{ await navigator.clipboard.writeText("");Object.defineProperty(navigator,"share",{configurable:true,value:undefined}); });
     await menu.getByRole("button",{name:"Send"}).click();
     await expect.poll(()=>page.evaluate(()=>navigator.clipboard.readText())).toBe(link);

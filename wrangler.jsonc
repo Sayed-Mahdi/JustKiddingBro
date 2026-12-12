@@ -13,6 +13,8 @@
     "migrations_dir": "migrations"
   }],
   "ai": { "binding": "AI" },
+  // Draws each joke's link preview once. Free: 10 minutes a day, then it refuses.
+  "browser": { "binding": "BROWSER" },
   // Deploying attaches the domain and creates its DNS records. www redirects to the main address.
   "workers_dev": false,
   "preview_urls": false,
