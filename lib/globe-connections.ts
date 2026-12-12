@@ -1,19 +1,17 @@
 export type Vector = [number, number, number];
-// `flight` is how many seconds the arrow takes. Spirals travel further, so they take longer.
-export type Link = { from: string; to: string; flight?: number };
-export type Connection = Link & { started: number };
+export type Connection = { from: string; to: string; started: number };
 
 // Seconds for each step: dot, arrow in flight, ripple and rest, fade.
 const steps = { dot:.7,flight:2.4,rest:1.9,fade:1.4 };
-const life = ({ flight=steps.flight }: Link) => steps.dot+flight+steps.rest+steps.fade;
+export const connectionLife = steps.dot+steps.flight+steps.rest+steps.fade;
 const spacing = 3;
 const ease = (value: number) => value<.5 ? 2*value*value : 1-(2-2*value)**2/2;
 const clamp = (value: number) => Math.max(0,Math.min(1,value));
 
-export function stage({ started,flight=steps.flight }: Connection, clock: number) {
+export function stage({ started }: Connection, clock: number) {
   const age = clock-started;
-  const landed = age-steps.dot-flight;
-  return { dot:clamp(age/.35),reach:ease(clamp((age-steps.dot)/flight)),ripple:landed>0 && landed<steps.rest ? landed/steps.rest : null,
+  const landed = age-steps.dot-steps.flight;
+  return { dot:clamp(age/.35),reach:ease(clamp((age-steps.dot)/steps.flight)),ripple:landed>0 && landed<steps.rest ? landed/steps.rest : null,
     fade:1-clamp((landed-steps.rest)/steps.fade) };
 }
 
@@ -28,13 +26,13 @@ export function arc(a: Vector, b: Vector): Vector[] {
   });
 }
 
-// Plays at most three of the real links at once, preferring ones that face the viewer and are not already showing.
-export function advance(current: Connection[], clock: number, links: Link[], facing: (code: string) => number): Connection[] {
-  const same = (a: Link, b: Link) => a.from === b.from && a.to === b.to;
-  const live = current.filter(item => clock-item.started<life(item) && links.some(link => same(link,item)));
+// Keeps at most three arrows, all landing at the same place. Prefers countries that face the viewer and moves on to another one each time.
+export function advance(current: Connection[], clock: number, codes: string[], to: string, facing: (code: string) => number): Connection[] {
+  const live = current.filter(item => clock-item.started<connectionLife && codes.includes(item.from));
   const newest = live.at(-1);
-  const waiting = links.filter(link => !live.some(item => same(link,item)));
-  if (!waiting.length || live.length>=3 || newest && clock-newest.started<spacing) return live.length === current.length ? current : live;
-  const [next] = waiting.map(link => ({ link,rank:(facing(link.from)>.1 ? 1 : 0)+(facing(link.to)>.1 ? 1 : 0)+Math.random() })).sort((x,y) => y.rank-x.rank);
-  return [...live,{ ...next.link,started:clock }];
+  if (!codes.length || live.length>=3 || newest && clock-newest.started<spacing) return live.length === current.length ? current : live;
+  const last = current.at(-1)?.from;
+  const free = codes.filter(code => !live.some(item => item.from === code));
+  const pool = (free.some(code => code !== last) ? free.filter(code => code !== last) : free).map(code => ({ code,rank:(facing(code)>.25 ? 1 : 0)+Math.random() })).sort((x,y) => y.rank-x.rank);
+  return pool.length ? [...live,{ from:pool[0].code,to,started:clock }] : live;
 }

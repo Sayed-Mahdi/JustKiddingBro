@@ -114,7 +114,7 @@ function WorldView({ hosted }: { hosted: boolean }) {
         <p>{t(hosted ? "Privacy-filtered community activity" : "Local development activity")}</p>
 
       </div>
-      <Globe regions={data?.regions ?? []} links={data?.links ?? []} selected={selected} onSelect={setSelected} />
+      <Globe regions={data?.regions ?? []} selected={selected} onSelect={setSelected} />
     </div>
     {selected && <p className="country-selection" role="status">
       <CountryFlag code={selected} /><span><strong>{countryName(selected,language)}</strong> · {countryStats(highlight,t,language)}</span>

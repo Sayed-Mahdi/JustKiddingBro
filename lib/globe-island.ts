@@ -69,17 +69,3 @@ export function drawIsland(context: CanvasRenderingContext2D, project: (point: V
   }
   context.restore();
 }
-
-// Flies straight from far away, then winds around the island and in to its shore.
-export function spiral(from: Vector, to: Vector): Vector[] {
-  const dot = Math.max(-1,Math.min(1,from[0]*to[0]+from[1]*to[1]+from[2]*to[2])), distance = Math.acos(dot);
-  if (Math.sin(distance)<.001) return [];
-  const along = from.map((value,axis) => (value-dot*to[axis])/Math.sin(distance));
-  const aside = [to[1]*along[2]-to[2]*along[1],to[2]*along[0]-to[0]*along[2],to[0]*along[1]-to[1]*along[0]];
-  const landing = .035;
-  return Array.from({ length:141 },(_,index): Vector => {
-    const t = index/140, away = landing+(distance-landing)*(1-t)**1.25, turn = 2*Math.PI*1.5*Math.max(0,1-away/Math.min(distance,1.1))**2.1;
-    const height = 1+(.02+Math.min(.13,.09*distance)*Math.sin(Math.PI*Math.min(1,t*1.15)))*(1-t**6);
-    return to.map((value,axis) => height*(Math.cos(away)*value+Math.sin(away)*(Math.cos(turn)*along[axis]+Math.sin(turn)*aside[axis]))) as Vector;
-  });
-}

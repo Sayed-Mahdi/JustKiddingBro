@@ -278,8 +278,6 @@ test("textured country polygons are selectable with privacy-filtered activity", 
     const post = db.prepare("INSERT INTO posts(id,owner,body,created,hidden,country,language) VALUES (?,?,?,?,?,?,'en')");
     const old = time - 40 * 86400000;
     for (const [id,owner,country,hidden] of [["de",0,"DE",0],["be",6,"BE",0],["au",11,"AU",0],["hidden",16,"NZ",1],["private",17,null,0]]) post.run("isolated-world-"+id,"isolated-presence-test-"+owner,"World fixture "+id,old,hidden,country);
-    const reply = db.prepare("INSERT INTO comments(id,post,owner,body,created,depth,country) VALUES (?,?,?,?,?,0,?)");
-    for (const [id,to,owner,country] of [["real","be",0,"DE"],["self","de",0,"AU"],["same","de",1,"DE"],["nojoke","de",17,"NZ"],["unlabeled","au",2,null]]) reply.run("isolated-reply-"+id,"isolated-world-"+to,"isolated-presence-test-"+owner,"Reply fixture",old,country);
     db.close();
   `, String(info.config.metadata.database)]);
   const world = await (await request.get("/api/world")).json();
@@ -290,8 +288,6 @@ test("textured country polygons are selectable with privacy-filtered activity", 
     { country: "BE", jokes: 1, active: 5, joins: 5 },
     { country: "DE", jokes: 1, active: 5, joins: 5 },
   ]);
-  // Hidden jokes, hidden labels, replies to oneself and countries without a joke never create a link.
-  expect(world.links).toEqual([{ from: "DE", to: "BE" }]);
   expect(JSON.stringify(world)).not.toContain("isolated-presence-test");
   await page.setViewportSize({ width: 375, height: 740 });
   await page.goto("/");
@@ -299,7 +295,7 @@ test("textured country polygons are selectable with privacy-filtered activity", 
   const dialog = page.getByRole("dialog", { name: "World activity" });
   await expect(dialog.getByRole("button", { name: "Germany" })).toBeVisible();
   await expect(dialog.getByRole("button", { name: "New Zealand" })).toHaveCount(0);
-  await expect(dialog.getByText("Other arrows show replies between countries.")).toBeVisible();
+  await expect(dialog.getByText("Arrows carry them to JustKiddingBro Island, which is fictional.")).toBeVisible();
   await stopGlobe(dialog);
   const globe = dialog.locator("canvas");
   await expect(globe).toBeVisible();
@@ -410,10 +406,10 @@ test("the flag surface covers countries and disconnected island territories", as
   expect(samples).toEqual(["DZ","","ID","ID","PR","UM"]);
 });
 
-test("the globe lights only countries with shared jokes, draws only real links and refreshes itself", async ({ page }) => {
+test("the globe lights only countries with shared jokes, sends their arrows to the island and refreshes itself", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.clock.install();
-  let activity: object = { asOf: 0, active: null, activeCountries: 0, regions: [], links: [] };
+  let activity: object = { asOf: 0, active: null, activeCountries: 0, regions: [] };
   await page.route("**/api/world", route => route.fulfill({ json: activity }));
   await page.goto("/");
   await page.getByRole("button", { name: "World activity" }).click();
@@ -437,14 +433,14 @@ test("the globe lights only countries with shared jokes, draws only real links a
   await page.clock.runFor(200);
   expect(await frame()).toEqual(beforeZoom);
 
-  activity = { asOf: 0, active: null, activeCountries: 2, links: [], regions: ["IN","US"].map(country => ({ country, jokes: 1, active: null, joins: null })) };
+  activity = { asOf: 0, active: null, activeCountries: 2, regions: ["IN","US"].map(country => ({ country, jokes: 1, active: null, joins: null })) };
   await page.clock.runFor(31000);
   await expect(dialog.getByRole("button", { name: "India" })).toBeVisible();
   await page.clock.runFor(500);
   await expect.poll(async () => { await page.clock.runFor(50); return frame(); }).not.toBe(empty);
   await dialog.getByRole("button", { name: "India" }).click();
   await expect(dialog.getByRole("status")).toContainText("India · Jokes: 1");
-  await expect(dialog.getByText("Spirals carry them to JustKiddingBro Island, which is fictional.")).toBeVisible();
+  await expect(dialog.getByText("Arrows carry them to JustKiddingBro Island, which is fictional.")).toBeVisible();
   await expect(dialog.locator(".country-selection .country-flag-badge")).toBeVisible();
 });
 

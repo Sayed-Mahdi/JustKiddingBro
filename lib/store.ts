@@ -360,7 +360,7 @@ export const worldActivity = async () => (await cached("world",worldLifetime,asy
   const asOf = Math.floor(Date.now()/presenceBucket)*presenceBucket;
   const current = asOf-30*60*1000;
   const dayStart = asOf-day;
-  const [active,shared,presence,replies,jokes,laughs,size] = (await db().batch<Row>([
+  const [active,shared,presence,jokes,laughs,size] = (await db().batch<Row>([
     sql("SELECT COUNT(DISTINCT owner) n FROM presence_buckets WHERE bucket>=? AND bucket<?",current,asOf),
     sql("SELECT country,COUNT(*) jokes FROM posts WHERE hidden=0 AND country IS NOT NULL GROUP BY country"),
     sql(`SELECT country,SUM(active) active,SUM(joins) joins FROM (
@@ -368,9 +368,6 @@ export const worldActivity = async () => (await cached("world",worldLifetime,asy
           WHERE p.country IS NOT NULL AND b.bucket>=?1 AND b.bucket<?2 GROUP BY p.country
         UNION ALL SELECT country,0,COUNT(*) FROM presence WHERE country IS NOT NULL AND joined>=?3 AND joined<?2 GROUP BY country
       ) GROUP BY country`,current,asOf,dayStart),
-    sql(`SELECT c.country origin,p.country target FROM comments c JOIN posts p ON p.id=c.post
-      WHERE c.country IS NOT NULL AND c.body<>'' AND p.hidden=0 AND p.country IS NOT NULL AND p.country<>c.country AND p.owner<>c.owner
-      GROUP BY c.country,p.country ORDER BY COUNT(*) DESC,MAX(c.created) DESC LIMIT 24`),
     sql("SELECT COUNT(*) n,COUNT(DISTINCT owner) contributors FROM posts WHERE hidden=0 AND created>=? AND created<?",dayStart,asOf),
     sql(`SELECT COUNT(*) n,COUNT(DISTINCT owner) contributors FROM likes WHERE active=1 AND first>=? AND first<? AND kind IN (${eligibleReactionSql})`,dayStart,asOf),
     sql("SELECT (SELECT COALESCE(MAX(rowid),0) FROM posts)+(SELECT COALESCE(MAX(rowid),0) FROM comments) n"),
@@ -379,10 +376,8 @@ export const worldActivity = async () => (await cached("world",worldLifetime,asy
   const regions = shared.map(row => ({ country:String(row.country),jokes:Number(row.jokes),
     active:publishedCount(Number(here.get(row.country)?.active ?? 0)),joins:publishedCount(Number(here.get(row.country)?.joins ?? 0)) }))
     .sort((a,b) => b.jokes-a.jokes || a.country.localeCompare(b.country));
-  const known = new Set(regions.map(region => region.country));
   const total = (row: Row) => Number(row.contributors)>=presenceThreshold ? publishedCount(Number(row.n)) : null;
-  return { size:Number(size[0].n),activity:{ asOf,active:publishedCount(Number(active[0].n)),activeCountries:regions.length,jokes:total(jokes[0]),laughs:total(laughs[0]),regions,
-    links:replies.map(row => ({ from:String(row.origin),to:String(row.target) })).filter(link => known.has(link.from)) } };
+  return { size:Number(size[0].n),activity:{ asOf,active:publishedCount(Number(active[0].n)),activeCountries:regions.length,jokes:total(jokes[0]),laughs:total(laughs[0]),regions } };
 })).activity;
 
 /* Recovery */

@@ -6,9 +6,9 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { countryName } from "../lib/world";
 import { createGlobeSurface, globeRadius, type Surface } from "../lib/globe-surface";
-import { advance, arc, stage, type Connection, type Link, type Vector } from "../lib/globe-connections";
-import { drawIsland, islandCenter, islandCode, spiral } from "../lib/globe-island";
-import type { CountryLink, RegionActivity } from "../lib/world";
+import { advance, arc, stage, type Connection, type Vector } from "../lib/globe-connections";
+import { drawIsland, islandCenter, islandCode } from "../lib/globe-island";
+import type { RegionActivity } from "../lib/world";
 
 type Coordinate = [number, number];
 type Geography = { centers: Record<string, Coordinate> };
@@ -80,8 +80,8 @@ function flagImage(code: string) {
   return image.complete && image.naturalWidth ? image : null;
 }
 
-export default function Globe({ regions, links, selected, onSelect }: {
-  regions: RegionActivity[]; links: CountryLink[]; selected?: string; onSelect: (country: string) => void;
+export default function Globe({ regions, selected, onSelect }: {
+  regions: RegionActivity[]; selected?: string; onSelect: (country: string) => void;
 }) {
   const t = useText();
   const { language } = useInterface();
@@ -91,9 +91,9 @@ export default function Globe({ regions, links, selected, onSelect }: {
   const [zoom,setZoom] = useState(0);
   const [hover,setHover] = useState<string>();
   const country = regions.find(region => region.country === hover);
-  const controls = useRef({ regions, links, selected, onSelect, paused, zoom });
+  const controls = useRef({ regions, selected, onSelect, paused, zoom });
   const motion = useRef({ lon: 13, lat: 14, holdUntil: 0 });
-  useEffect(() => { controls.current = { regions,links,selected,onSelect,paused,zoom }; },[regions,links,selected,onSelect,paused,zoom]);
+  useEffect(() => { controls.current = { regions,selected,onSelect,paused,zoom }; },[regions,selected,onSelect,paused,zoom]);
 
   useEffect(() => {
     const element = canvas.current;
@@ -116,7 +116,6 @@ export default function Globe({ regions, links, selected, onSelect }: {
     let previousView = "";
     let selectedCode: string | undefined;
     let activeCountries = new Set<string>();
-    let links: Link[] = [];
     let connections: Connection[] = [];
     const arcs = new Map<string,Vector[]>();
     // Only runs while the globe moves, so pausing holds every arrow where it is.
@@ -207,12 +206,9 @@ export default function Globe({ regions, links, selected, onSelect }: {
         activeKey = key;
         activeCountries = new Set(key ? key.split(",") : []);
       }
-      // Every country with a visible, country-labeled joke sends an arrow to the island. Real replies link two countries.
-      links = [...settings.links.filter(link => data.centers[link.from] && data.centers[link.to]),
-        ...[...activeCountries].filter(code => data.centers[code]).map(from => ({ from,to:islandCode,flight:4.2 }))];
       const width = target.clientWidth;
       if (!width) return;
-      const view = [camera.lon,camera.lat,activeKey,selectedCode,width,still,level,links.length,flagImages.size,[...flagImages.values()].filter(image => image.complete).length,document.documentElement.dataset.theme].join("|");
+      const view = [camera.lon,camera.lat,activeKey,selectedCode,width,still,level,flagImages.size,[...flagImages.values()].filter(image => image.complete).length,document.documentElement.dataset.theme].join("|");
       if (still && view === previousView) return;
       previousView = view;
       // Devices that cannot keep up get fewer pixels rather than a stutter.
@@ -239,14 +235,14 @@ export default function Globe({ regions, links, selected, onSelect }: {
       const shown = [...activeCountries].filter(code => data.centers[code]);
       const spot = (code: string) => vector(code === islandCode ? islandCenter : data.centers[code]);
       const at = (code: string) => project(spot(code));
-      connections = advance(connections,clock,links,code => at(code).depth);
+      connections = advance(connections,clock,shown,islandCode,code => at(code).depth);
       const size = Math.max(.85,Math.min(1.25,width/340));
       const yellow = "#ffd94a", outline = "rgba(23,23,23,.5)";
       context.lineCap = context.lineJoin = "round";
       drawIsland(context,project,{ width,size,zoom:level,clock:media.matches ? 0 : clock,mascot:flagImage(islandCode) });
       for (const connection of connections) {
         const name = connection.from+connection.to;
-        if (!arcs.has(name)) arcs.set(name,(connection.to === islandCode ? spiral : arc)(spot(connection.from),spot(connection.to)));
+        if (!arcs.has(name)) arcs.set(name,arc(spot(connection.from),spot(connection.to)));
         const line = arcs.get(name)!;
         const now = media.matches ? { dot:1,reach:1,ripple:null,fade:1 } : stage(connection,clock);
         const from = at(connection.from), to = at(connection.to);
@@ -348,9 +344,7 @@ export default function Globe({ regions, links, selected, onSelect }: {
       <button type="button" onClick={() => setZoom(level => level-1)} disabled={zoom === 0} aria-label={t("Zoom out")}>−</button>
       <button type="button" onClick={() => setZoom(level => level+1)} disabled={zoom === zoomLevels.length-1} aria-label={t("Zoom in")}>+</button>
     </div>}
-    {ready && <p className="globe-legend">{t(!regions.length ? "JustKiddingBro Island is fictional." : links.length
-      ? "Flags show where shared jokes come from. Spirals carry them to JustKiddingBro Island, which is fictional. Other arrows show replies between countries."
-      : "Flags show where shared jokes come from. Spirals carry them to JustKiddingBro Island, which is fictional.")}</p>}
+    {ready && <p className="globe-legend">{t(regions.length ? "Flags show where shared jokes come from. Arrows carry them to JustKiddingBro Island, which is fictional." : "JustKiddingBro Island is fictional.")}</p>}
     {hover && <div className="flag-preview" role="tooltip">
       <strong>{countryName(hover,language)}</strong>
       <span>{countryStats(country,t,language)}</span>
