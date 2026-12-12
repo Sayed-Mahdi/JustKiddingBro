@@ -203,6 +203,29 @@ export async function hostedAction(input: Record<string,unknown>, country: strin
   return snapshotFor(client,typeof input.post==="string" ? input.post : null,language);
 }
 
+export async function hostedStaff(request: Record<string,unknown>) {
+  return checked(await (await supabaseServer()).rpc("nobio_staff",{request}));
+}
+// Staff use the second factor built into Supabase Auth. Verifying it upgrades this browser's session.
+export async function hostedStaffFactor(code?: unknown) {
+  const client=await supabaseServer();
+  const factors=await client.auth.mfa.listFactors();
+  if (factors.error) throw new RequestError("Staff access required.",404);
+  const verified=factors.data.totp[0];
+  if (code === undefined) {
+    if (verified) return {enrolled:true};
+    for (const factor of factors.data.all) await client.auth.mfa.unenroll({factorId:factor.id});
+    const {data,error}=await client.auth.mfa.enroll({factorType:"totp"});
+    if (error) throw new RequestError("Two-factor setup is unavailable.",503);
+    return {enrolled:false,secret:data.totp.secret,qr:data.totp.qr_code};
+  }
+  const factorId=(verified ?? factors.data.all[0])?.id;
+  if (!factorId || typeof code !== "string" || !/^\d{6}$/.test(code)) throw new RequestError("Enter the six-digit code.",400);
+  const {error}=await client.auth.mfa.challengeAndVerify({factorId,code});
+  if (error) throw new RequestError("That code did not work. Try the next one.",400);
+  return {ok:true};
+}
+
 export async function hostedTranslationBatch(operation: "claim"|"finish", input: Record<string,unknown>) {
   const secret=process.env.NOBIO_TRANSLATION_PROOF_KEY;
   if (!secret || !/^[a-f0-9]{64}$/.test(secret)) throw new RequestError("The hosted request could not be completed.",503);

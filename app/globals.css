@@ -428,3 +428,5 @@ body { background-image: radial-gradient(#4537000c .7px, transparent .7px); back
 .panel-fields select[size] option { padding: 4px 2px; }
 
 .rank-heading .rank-copy { min-width: 0; }
+.reply-tool { margin-inline-start: 10px; }
+.comment .warning { color: var(--error); }

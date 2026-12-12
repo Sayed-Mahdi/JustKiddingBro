@@ -102,14 +102,14 @@ declare payload jsonb := jsonb_build_object('action','post','body','Verified bur
 begin
   assert public.nobio_mutate(payload)->>'ok'='true','verified write did not succeed';
   begin
-    perform public.nobio_mutate(payload);
+    perform public.nobio_mutate(payload||'{"body":"Replayed burst"}');
     raise exception 'verification replay succeeded';
   exception when sqlstate 'PT428' then null;
   end;
 end $$;
 reset role;
 select set_config('nobio.test_post', (select id::text from nobio_private.posts where body='Isolated PostgreSQL joke.'),true);
-select nobio_private.moderate_joke(current_setting('nobio.test_post')::uuid,true,'Isolated moderation fixture');
+select nobio_private.decide('post',current_setting('nobio.test_post')::uuid,'hide','Isolated moderation fixture');
 set local role anon;
 do $$ begin
   assert public.nobio_text('post',current_setting('nobio.test_post')::uuid) is null,'moderated joke leaked through public content lookup';

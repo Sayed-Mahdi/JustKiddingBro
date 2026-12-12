@@ -70,6 +70,13 @@ export function db() {
       token TEXT PRIMARY KEY, owner TEXT NOT NULL REFERENCES sessions, expires INTEGER NOT NULL
     );
     CREATE INDEX IF NOT EXISTS guest_tokens_owner ON guest_tokens(owner);
+    CREATE TABLE IF NOT EXISTS reply_reports (
+      comment TEXT NOT NULL REFERENCES comments, post TEXT NOT NULL REFERENCES posts, owner TEXT NOT NULL REFERENCES sessions,
+      reason TEXT NOT NULL, created INTEGER NOT NULL, resolved INTEGER, PRIMARY KEY(comment,owner)
+    );
+    CREATE TABLE IF NOT EXISTS moderation_events (
+      id INTEGER PRIMARY KEY, kind TEXT NOT NULL, item TEXT NOT NULL, decision TEXT NOT NULL, note TEXT NOT NULL, created INTEGER NOT NULL
+    );
     CREATE INDEX IF NOT EXISTS posts_feed ON posts(hidden,created DESC,id);
     CREATE INDEX IF NOT EXISTS comments_thread ON comments(post,created,id);
     CREATE INDEX IF NOT EXISTS likes_pulse ON likes(active,first,post);
@@ -86,6 +93,9 @@ export function db() {
     const comments = database.prepare("PRAGMA table_info(comments)").all();
     if (!comments.some(column => column.name === "country")) database.exec("ALTER TABLE comments ADD COLUMN country TEXT");
     if (!comments.some(column => column.name === "language")) database.exec("ALTER TABLE comments ADD COLUMN language TEXT");
+    if (!comments.some(column => column.name === "moderated_body")) database.exec("ALTER TABLE comments ADD COLUMN moderated_body TEXT");
+    const reports = database.prepare("PRAGMA table_info(reports)").all();
+    if (!reports.some(column => column.name === "resolved")) database.exec("ALTER TABLE reports ADD COLUMN resolved INTEGER");
     const reactions = database.prepare("PRAGMA table_info(likes)").all();
     if (!reactions.some(column => column.name === "kind")) database.exec("ALTER TABLE likes ADD COLUMN kind TEXT NOT NULL DEFAULT 'laugh'");
     database.exec("COMMIT");
@@ -243,6 +253,30 @@ function content(value: unknown, max: number) {
   if (typeof value !== "string" || !value.trim() || value.trim().length > max) throw new RequestError(`Enter 1–${max} characters.`);
   return value.trim();
 }
+const fingerprint = (body: string) => body.toLowerCase().replace(/[\s\p{P}]+/gu,"") || body;
+
+// Mirrors nobio_private.reject_duplicate.
+function rejectDuplicate(owner: string, body: string, post: string | null, now: number) {
+  const print = fingerprint(body);
+  const substantial = [...body].length>=12;
+  const since = (table: "posts" | "comments", time: number) => db().prepare(`SELECT * FROM ${table} WHERE created>?`).all(now-time)
+    .filter(row => row.body && fingerprint(String(row.body)) === print);
+  if (post === null) {
+    const copies = since("posts",30*day);
+    const recent = copies.filter(row => Number(row.created)>now-day);
+    if (recent.some(row => row.owner === owner)) throw new RequestError("You already posted this joke.",409);
+    if (substantial && (recent.length>=2 || copies.some(row => row.hidden === 1))) {
+      throw new RequestError("This joke is already making the rounds. Try a fresh one.",409);
+    }
+  } else {
+    const copies = since("comments",day);
+    if (copies.some(row => row.owner === owner && row.post === post) ||
+        substantial && copies.filter(row => Number(row.created)>now-3600000).length>=4) {
+      throw new RequestError("This reply has already been posted.",409);
+    }
+  }
+}
+
 export function mutate(owner: string, input: Record<string, unknown>, token?: string) {
   const sql = db();
   const now = Date.now();
@@ -266,8 +300,10 @@ export function mutate(owner: string, input: Record<string, unknown>, token?: st
       if (Number(recent?.n) >= 5) throw new RequestError("Please wait before posting again.", 429);
       if (input.country != null && !isCountry(input.country)) throw new RequestError("Invalid country.");
       if (input.language != null && !isLanguage(input.language)) throw new RequestError("Invalid language.");
+      const body = content(input.body,500);
+      rejectDuplicate(owner,body,null,now);
       sql.prepare("INSERT INTO posts(id,owner,body,created,question,country,language) VALUES (?,?,?,?,?,?,?)")
-        .run(randomUUID(),owner,content(input.body,500),now,typeof challenge === "string" ? challenge : null,
+        .run(randomUUID(),owner,body,now,typeof challenge === "string" ? challenge : null,
           isCountry(input.country) ? input.country : null, isLanguage(input.language) ? input.language : null);
     } else {
       if (typeof input.post !== "string") throw new RequestError("Post unavailable.",404);
@@ -319,8 +355,16 @@ export function mutate(owner: string, input: Record<string, unknown>, token?: st
           if (Number(recent?.n) >= 10) throw new RequestError("Please wait before replying again.", 429);
           if (input.country != null && !isCountry(input.country)) throw new RequestError("Invalid country.");
           if (input.language != null && !isLanguage(input.language)) throw new RequestError("Invalid language.");
+          const body = content(input.body,400);
+          rejectDuplicate(owner,body,input.post,now);
           sql.prepare("INSERT INTO comments(id,post,owner,parent,body,created,depth,country,language) VALUES (?,?,?,?,?,?,?,?,?)")
-            .run(randomUUID(),input.post,owner,parent,content(input.body,400),now,Number(row?.depth ?? -1)+1,isCountry(input.country) ? input.country : null,isLanguage(input.language) ? input.language : null);
+            .run(randomUUID(),input.post,owner,parent,body,now,Number(row?.depth ?? -1)+1,isCountry(input.country) ? input.country : null,isLanguage(input.language) ? input.language : null);
+          break;
+        }
+        case "delete-reply": {
+          const removed = typeof input.comment === "string" && sql.prepare(`UPDATE comments SET body='',moderated_body=NULL,country=NULL,language=NULL
+            WHERE id=? AND post=? AND owner=? AND body<>''`).run(input.comment,input.post,owner).changes;
+          if (!removed) throw new RequestError("Reply unavailable.",404);
           break;
         }
         case "remove-reply-country": {
@@ -336,7 +380,10 @@ export function mutate(owner: string, input: Record<string, unknown>, token?: st
           break;
         case "report":
           if (!reportReasons.some(reason => reason === input.reason)) throw new RequestError("Choose a report reason.");
-          sql.prepare("INSERT OR IGNORE INTO reports VALUES (?,?,?,?)").run(input.post,owner,String(input.reason),now);
+          if (typeof input.comment === "string") {
+            if (!sql.prepare("SELECT 1 FROM comments WHERE id=? AND post=? AND body<>''").get(input.comment,input.post)) throw new RequestError("Reply unavailable.",404);
+            sql.prepare("INSERT OR IGNORE INTO reply_reports VALUES (?,?,?,?,?,NULL)").run(input.comment,input.post,owner,String(input.reason),now);
+          } else sql.prepare("INSERT OR IGNORE INTO reports VALUES (?,?,?,?,NULL)").run(input.post,owner,String(input.reason),now);
           break;
         default:
           throw new RequestError("Unknown action.");
@@ -561,8 +608,8 @@ export function deleteGuest(owner: string) {
   sql.exec("BEGIN IMMEDIATE");
   try {
     sql.prepare("UPDATE posts SET body='',hidden=1,question=NULL,country=NULL,language=NULL WHERE owner=?").run(owner);
-    sql.prepare("UPDATE comments SET body='',country=NULL WHERE owner=?").run(owner);
-    for (const table of ["likes","bookmarks","reports","presence_buckets","presence","recovery","recovery_email","recovery_email_tokens","guest_tokens"]) {
+    sql.prepare("UPDATE comments SET body='',moderated_body=NULL,country=NULL,language=NULL WHERE owner=?").run(owner);
+    for (const table of ["likes","bookmarks","reports","reply_reports","presence_buckets","presence","recovery","recovery_email","recovery_email_tokens","guest_tokens"]) {
       sql.prepare("DELETE FROM "+table+" WHERE owner=?").run(owner);
     }
     sql.prepare("DELETE FROM pulse_entries WHERE post IN (SELECT id FROM posts WHERE owner=?)").run(owner);

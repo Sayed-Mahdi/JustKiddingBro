@@ -371,6 +371,7 @@ function PostCard({ post, snap, change, tell, pending, initialOpen, prefs }: {
   const [report,setReport] = useState(false);
   const menu = useRef<HTMLDetailsElement>(null);
   const [reason,setReason] = useState("Harassment");
+  const [replyAction,setReplyAction] = useState<{ id:string; kind:"report" | "delete" } | null>(null);
   const [parent,setParent] = useState<string | null>(null);
   const [reply,setReply] = useState("");
   const commentInput = useRef<HTMLTextAreaElement>(null);
@@ -392,6 +393,17 @@ function PostCard({ post, snap, change, tell, pending, initialOpen, prefs }: {
     group.push(comment);
     children.set(comment.parent,group);
   }
+  const ownReplies = new Set(snap.comments.map(item => item.id));
+  function reportForm(comment: string | null, close: () => void) {
+    return <form className="inline-actions" onSubmit={async event => {
+      event.preventDefault();
+      if (await change({ action:"report",post:post.id,reason,...(comment ? { comment } : {}) },"Report sent for review.")) close();
+    }}>
+      <label>{t("Reason")} <select value={reason} onChange={event => setReason(event.target.value)}>{reportReasons.map(item => <option key={item} value={item}>{t(item)}</option>)}</select></label>
+      <button className="primary" disabled={pending}>{t("Submit report")}</button>
+      <button className="plain" type="button" onClick={close}>{t("Cancel")}</button>
+    </form>;
+  }
   function thread(id: string | null): ReactNode {
     return children.get(id)?.map(comment => <div key={comment.id} className="comment">
       {comment.removed ? <p>{t("Reply removed.")}</p> : <>
@@ -401,6 +413,14 @@ function PostCard({ post, snap, change, tell, pending, initialOpen, prefs }: {
         <ContentText id={comment.id} body={comment.body} kind="comment" language={comment.language} translation={comment.translation} prefs={prefs} />
       </>}
       {comment.depth < 4 && <button className="plain" onClick={() => { setParent(comment.id); commentInput.current?.focus(); }}>{t("Reply")}</button>}
+      {!comment.removed && replyAction?.id !== comment.id && <button className="plain reply-tool" onClick={() => setReplyAction({ id:comment.id,kind:ownReplies.has(comment.id) ? "delete" : "report" })}>
+        {t(ownReplies.has(comment.id) ? "Delete reply" : "Report")}</button>}
+      {replyAction?.id === comment.id && replyAction.kind === "delete" && <div className="inline-actions">
+        <button className="plain warning" disabled={pending} onClick={async () => {
+          if (await change({ action:"delete-reply",post:post.id,comment:comment.id },"Reply deleted.")) setReplyAction(null);
+        }}>{t("Confirm delete reply")}</button>
+        <button className="plain" onClick={() => setReplyAction(null)}>{t("Cancel")}</button></div>}
+      {replyAction?.id === comment.id && replyAction.kind === "report" && reportForm(comment.id,() => setReplyAction(null))}
       {thread(comment.id)}
     </div>);
   }
@@ -467,9 +487,7 @@ function PostCard({ post, snap, change, tell, pending, initialOpen, prefs }: {
       <a href={"/api/card/"+post.id} download>{t("Download joke card")}</a>
       <a href={"/api/card/"+post.id+"?format=story"} download>{t("Download Story image")}</a>
     </div>}
-    {report && <form className="inline-actions" onSubmit={async event => { event.preventDefault(); if (await change({ action: "report", post: post.id, reason }, "Report sent for review.")) setReport(false); }}>
-      <label>{t("Reason")} <select value={reason} onChange={event => setReason(event.target.value)}>{reportReasons.map(item => <option key={item} value={item}>{t(item)}</option>)}</select></label><button className="primary" disabled={pending}>{t("Submit report")}</button>
-    </form>}
+    {report && reportForm(null,() => setReport(false))}
     {open && <div className="thread">{thread(null)}<form onSubmit={addReply}>
       {parent && <div className="inline-actions">{t("Replying to a comment")} <button className="plain" type="button" onClick={() => setParent(null)}>{t("Cancel")}</button></div>}
       <textarea dir="auto" aria-label={t("Write a reply")} ref={commentInput} value={reply} maxLength={400} onChange={event => setReply(event.target.value)} placeholder={t("A comeback, a callback or a good riff…")} required />

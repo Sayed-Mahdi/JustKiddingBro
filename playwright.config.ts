@@ -16,7 +16,7 @@ export default defineConfig({
   }, {
     command: "npm run dev -- --port 3100",
     url: "http://127.0.0.1:3100",
-    env: { NOBIO_DIST_DIR: ".next-test", NOBIO_LOCAL_DB: database, NOBIO_TRANSLATION_URL: "http://127.0.0.1:3101/translate",
+    env: { NOBIO_DIST_DIR: ".next-test", NOBIO_LOCAL_STAFF:"1", NOBIO_LOCAL_DB: database, NOBIO_TRANSLATION_URL: "http://127.0.0.1:3101/translate",
       NOBIO_BACKEND:"sqlite",NOBIO_PUBLIC_URL:"http://127.0.0.1:3100",
       NOBIO_RECOVERY_TEST_MAIL_URL:"http://127.0.0.1:3101/mail",
       NOBIO_RECOVERY_EMAIL_SECRET:"isolated-test-only-email-digest-secret",
