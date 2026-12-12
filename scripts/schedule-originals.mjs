@@ -1,4 +1,5 @@
 // Writes the SQL that queues the curated jokes in content/originals.txt, all due now. Running it again changes nothing already queued.
+// 001 stands for the world, for jokes tied to no country.
 // Usage: node scripts/schedule-originals.mjs <output.sql>
 import { readFileSync, writeFileSync } from "node:fs";
 
@@ -7,7 +8,7 @@ export function curated(now = Date.now()) {
     const [head,...lines] = block.split("\n");
     const [inspired,language] = head.split(" | ");
     const [body,english] = lines.join("\n").split("\n--\n").map(text => text.trim());
-    if (!/^[A-Z]{2}$/.test(inspired) || !body || language !== "en" && !english) throw new Error("Unreadable joke "+(index+1));
+    if (!/^([A-Z]{2}|001)$/.test(inspired) || !body || language !== "en" && !english) throw new Error("Unreadable joke "+(index+1));
     // One millisecond apart, so the feed keeps the order of the file.
     return { id:"curated-"+String(index+1).padStart(2,"0"),inspired,language,body,english:english ?? null,due:now-index };
   });

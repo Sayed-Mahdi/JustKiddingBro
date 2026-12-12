@@ -12,7 +12,7 @@ import type { Preferences } from "./world-controls";
 import { brand, challengePrefix, reportReasons } from "../lib/brand";
 import { AuthorFlag } from "./author-flag";
 import { useFeedPages } from "./feed-pages";
-import { authorIdentity, countryName } from "../lib/world";
+import { isCountry, authorIdentity, countryName } from "../lib/world";
 import { isLanguage } from "../lib/world";
 import type { Language } from "../lib/world";
 import { countWords, feedFilters, jokeCharacters, jokeWords } from "../lib/comedy";
@@ -376,11 +376,11 @@ function AuthorLabel({ country }: { country?: string | null }) {
     {identity.country ? t("Someone from {country}").replace("{country}",identity.label.slice("Someone from ".length)) : t(identity.label)}</span>;
 }
 
-// The flag shows which culture inspired the story. It never says where an author is.
+// The flag shows which culture inspired the story. It never says where an author is. A joke from no culture in particular (001, the world) carries our name.
 function OriginalLabel({ country }: { country: string }) {
   const t = useText();
   const { language } = useInterface();
-  return <span className="author-label original-label"><AuthorFlag country={country} /><span>{t("Inspired by {country}").replace("{country}",countryName(country,language))}</span></span>;
+  return <span className="author-label original-label"><AuthorFlag country={isCountry(country) ? country : null} /><span>{isCountry(country) ? t("Inspired by {country}").replace("{country}",countryName(country,language)) : "JustKiddingBro"}</span></span>;
 }
 
 function PostCard({ post, snap, change, tell, pending, initialOpen, prefs }: {

@@ -23,7 +23,7 @@ for (const [name,width,height] of [["desktop",1440,900],["mobile",390,844]] as c
       await page.setViewportSize({width,height});
       await page.goto("/");
       const region=page.getByRole("region",{name:"Comedy Feed"});
-      await expect(region.locator("article")).toHaveCount(10);
+      await expect(region.locator("article")).toHaveCount(12);
       const story=region.locator("article").filter({hasText:"My neighbour and I"});
       await expect(story).not.toContainText("Curated by");
       await expect(story).toContainText("Inspired by United Kingdom");
@@ -34,6 +34,8 @@ for (const [name,width,height] of [["desktop",1440,900],["mobile",390,844]] as c
       await story.getByRole("button",{name:"Show less"}).click();
       expect((await body.boundingBox())!.height).toBe(closed);
       await expect(region.locator("article").filter({hasText:"So I went home."}).getByRole("button",{name:"Read more"})).toHaveCount(0);
+      const worldly=region.locator("article").filter({hasText:"Like a glove."});
+      await expect(worldly.locator(".author-label")).toHaveText("JustKiddingBro");
       const penguin=region.locator("article").filter({hasText:"A penguin breathes"});
       await penguin.getByRole("button",{name:"View original"}).click();
       await expect(region.locator("article").filter({hasText:"Tu connais l'histoire du pingouin"})).toHaveCount(1);

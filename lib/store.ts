@@ -379,7 +379,7 @@ export const worldActivity = async () => (await cached("world-totals",worldLifet
     sql(`SELECT COUNT(*) n FROM sessions WHERE expires>0 OR id IN (SELECT owner FROM guest_tokens UNION ALL SELECT owner FROM google_accounts
       UNION ALL SELECT owner FROM recovery_email UNION ALL SELECT owner FROM recovery)`),
     sql("SELECT (SELECT COALESCE(MAX(rowid),0) FROM posts)+(SELECT COUNT(*) FROM sessions) n"),
-    sql("SELECT inspired country,COUNT(*) jokes FROM posts WHERE hidden=0 AND inspired IS NOT NULL GROUP BY inspired"),
+    sql("SELECT inspired country,COUNT(*) jokes FROM posts WHERE hidden=0 AND inspired IS NOT NULL AND inspired<>'001' GROUP BY inspired"),
   ])).map(result => result.results);
   const byCountry = (rows: Row[]) => rows.map(row => ({ country:String(row.country),jokes:Number(row.jokes) }))
     .sort((a,b) => b.jokes-a.jokes || a.country.localeCompare(b.country));
