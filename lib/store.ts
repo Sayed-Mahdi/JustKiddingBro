@@ -1,5 +1,6 @@
 import { createHash, createHmac, randomBytes, randomUUID } from "node:crypto";
-import { challengePrefix, reportReasons } from "./brand";
+import { reportReasons } from "./brand";
+import { challengeId } from "./challenges";
 import { eligibleReactionSql, isReaction, pulseWindows, type Reaction } from "./comedy";
 import { db, RequestError, sql, type Row, type Statement } from "./database";
 import type { Activity, Comment, CountryPrivacy, Post, Snapshot } from "./model";
@@ -75,19 +76,6 @@ export async function consumeQuota(scope: string, limit: number, seconds = 60) {
 
 /* Reading */
 
-const challenges = [
-  "Describe your job badly.",
-  "Finish the sentence: My biggest financial mistake was…",
-  "Give the worst possible dating advice.",
-  "Describe adulthood in five words.",
-  "What’s the most useless talent you have?",
-  "Write a motivational quote that motivates absolutely nobody.",
-  "Explain your sleep schedule without using the word disaster.",
-];
-export function dailyChallenge(now = Date.now()) {
-  return { id:challengePrefix+new Date(now).toISOString().slice(0,10),body:challenges[Math.floor(now/day)%challenges.length] };
-}
-
 type BarePost = Omit<Post,"comments">;
 const postColumns = "p.id,p.body,p.created,p.edited,p.question AS challenge,p.country,p.language,p.laughs,p.reactions";
 const listed = "IN (SELECT value FROM json_each(?))";
@@ -110,7 +98,7 @@ export async function feedPage(kind: "Latest" | "Trending" | "Challenge", offset
       ? sql(`SELECT ${postColumns} FROM (SELECT post,COUNT(*) score FROM likes WHERE active=1 AND first>? AND first<=? AND kind IN (${eligibleReactionSql}) GROUP BY post) r
           JOIN posts p ON p.id=r.post WHERE p.hidden=0 ORDER BY r.score DESC,p.created DESC,p.id LIMIT ? OFFSET ?`,asOf-day,asOf,limit,offset)
       : kind === "Challenge"
-        ? sql(`SELECT ${postColumns} FROM posts p WHERE p.question=? AND p.hidden=0 AND p.created<=? ORDER BY p.created DESC,p.id LIMIT ? OFFSET ?`,dailyChallenge().id,asOf,limit,offset)
+        ? sql(`SELECT ${postColumns} FROM posts p WHERE p.question=? AND p.hidden=0 AND p.created<=? ORDER BY p.created DESC,p.id LIMIT ? OFFSET ?`,challengeId(),asOf,limit,offset)
         : sql(`SELECT ${postColumns} FROM posts p WHERE p.hidden=0 AND p.created<=? ORDER BY p.created DESC,p.id LIMIT ? OFFSET ?`,asOf,limit,offset);
     const { results } = await query.all<BarePost>();
     return { posts:await withThreads(results.slice(0,12),language),next:results.length>12 ? offset+12 : null };
@@ -147,7 +135,7 @@ const publicPage = (language: string | null) => cached("pulse:"+(language ?? "-"
   return { pulse:rankings,posts:await withThreads(results,language) };
 });
 
-export async function snapshot(owner: string | null, focus: string | null, language: string | null): Promise<Omit<Snapshot,"recovery" | "detectedCountry">> {
+export async function snapshot(owner: string | null, focus: string | null, language: string | null): Promise<Omit<Snapshot,"recovery" | "detectedCountry" | "challenge">> {
   const shared = await publicPage(language);
   const queries: Record<string,Statement> = owner ? {
     mine:sql("SELECT id FROM posts WHERE owner=? AND hidden=0 ORDER BY created DESC LIMIT 100",owner),
@@ -182,7 +170,7 @@ export async function snapshot(owner: string | null, focus: string | null, langu
   const settings = rows<{ disclose: number | null; aggregate: number }>("settings")[0];
   return {
     posts:[...shared.posts.map(post => fresh.get(post.id) ?? post).filter(post => !wanted.has(post.id) || fresh.has(post.id)),...own.filter(post => !have.has(post.id))],
-    pulse:shared.pulse,mine,laughed,saved,myReactions,challenge:dailyChallenge(),appearances,session:!!owner,
+    pulse:shared.pulse,mine,laughed,saved,myReactions,appearances,session:!!owner,
     comments:rows<Activity>("comments"),received:rows<{ id: string; count: number }>("received"),
     decisions:decisions(rows("decisions")),
     notifications:[...appearances.map(item => ({ ...item,body:"The internet thinks you’re funny. Your joke just entered The Pulse." })),...rows<Activity>("replies")]
@@ -249,7 +237,7 @@ export async function mutate(owner: string, input: Record<string,unknown>, detec
   if (input.language != null && !isLanguage(input.language)) throw new RequestError("Invalid language.");
   const language = isLanguage(input.language) ? input.language : null;
   if (input.action === "post") {
-    const today = dailyChallenge(now).id;
+    const today = challengeId(now);
     const challenge = input.challenge ?? null;
     if (challenge !== null && challenge !== today) throw new RequestError("Today’s comedy challenge has changed.",409);
     const body = content(input.body,500);

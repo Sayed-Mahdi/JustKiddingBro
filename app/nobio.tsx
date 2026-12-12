@@ -55,15 +55,16 @@ const emptyActivity: Record<Tab,string> = {
 const navigation: { label: View; icon: IconName }[] = [{ label: "Feed", icon: "feed" }, { label: "The Pulse", icon: "pulse" }, { label: "My Space", icon: "space" }];
 const labels: Record<Pulse,string> = { Daily:"Today", Weekly:"This Week", "All time":"All Time" };
 const date = (time: number, language: string) => new Date(time).toLocaleDateString(language,{ month: "short", day: "numeric" });
-async function request(options?: RequestInit, focus?: string, language?: string | null) {
-  const query = new URLSearchParams({ ...(focus ? { post:focus } : {}),...(language ? { translate:language } : {}) }).toString();
+// `reader` is the query that says which language the app is in and whether jokes should arrive translated.
+async function request(options?: RequestInit, focus?: string, reader = "") {
+  const query = [focus && new URLSearchParams({ post:focus }),reader].filter(Boolean).join("&");
   const response = await fetch("/api/nobio" + (query && "?"+query), { cache: "no-store", ...options });
   const data = await response.json();
   if (!response.ok) throw Object.assign(new Error(data.error ?? "Could not connect."),{ status:response.status });
   return data;
 }
-function send(action: Record<string,unknown>, language?: string | null) {
-  return request({ method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(action) },undefined,language);
+function send(action: Record<string,unknown>, reader?: string) {
+  return request({ method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(action) },undefined,reader);
 }
 
 export default function NoBio({ focus, hosted = false, fixtures = false }: { focus?: string; hosted?: boolean; fixtures?: boolean }) {
@@ -84,9 +85,9 @@ export default function NoBio({ focus, hosted = false, fixtures = false }: { foc
   const [storedPrefs, setPrefs] = useState<Preferences>(defaults);
   const prefs={...storedPrefs,language};
   const [preferencesReady, setPreferencesReady] = useState(false);
-  const readerLanguage = prefs.automatic ? language : null;
+  const reader = new URLSearchParams({ lang:language,...(prefs.automatic ? { translate:language } : {}) }).toString();
   const { current:feedPage,scroller:feedScroller,end:feedEnd,refresh:refreshFeed,remove:removeFeedPost,more:loadMore } = useFeedPages(!preferencesReady || view !== "Feed" || focus || filter === "Surprise Me" && !challengeView
-    ? null : challengeView ? "Challenge" : filter as FeedFilter,readerLanguage);
+    ? null : challengeView ? "Challenge" : filter as FeedFilter,reader);
   const [reminderDismissed,setReminderDismissed] = useState(false);
   const [countryChoice,setCountryChoice] = useState(false);
   const [switching,setSwitching] = useState<boolean | null>(null);
@@ -159,7 +160,7 @@ export default function NoBio({ focus, hosted = false, fixtures = false }: { foc
     let active = true;
     function load() {
       if (busy.current) return;
-      request(undefined,focus,readerLanguage).then(next => {
+      request(undefined,focus,reader).then(next => {
         if (active && !busy.current) setSnap(next);
       })
         .catch(error => { if (active) setMessage(error.message); });
@@ -174,8 +175,10 @@ export default function NoBio({ focus, hosted = false, fixtures = false }: { foc
       requestAnimationFrame(() => { setAnswer(true); composer.current?.focus(); });
     }
     window.addEventListener("focus",load);
-    return () => { active = false; window.removeEventListener("focus",load); };
-  }, [focus,readerLanguage,preferencesReady]);
+    // The challenge changes at 00:00 UTC. Open pages follow within a minute, spread out so they do not all ask at once.
+    const rollover = setTimeout(load,86400000-Date.now()%86400000+1000+Math.random()*60000);
+    return () => { active = false; window.removeEventListener("focus",load); clearTimeout(rollover); };
+  }, [focus,reader,preferencesReady]);
   useEffect(() => {
     document.documentElement.dataset.theme = dark ? "dark" : "light";
     window.localStorage.setItem("nobio-theme",dark ? "dark" : "light");
@@ -200,11 +203,11 @@ export default function NoBio({ focus, hosted = false, fixtures = false }: { foc
         if (navigator.locks) await navigator.locks.request("nobio-guest",startGuest);
         else await startGuest();
       }
-      try { setSnap(await send(action,readerLanguage)); }
+      try { setSnap(await send(action,reader)); }
       catch (error) {
         const siteKey = snap?.recovery.captchaSiteKey;
         if (!siteKey || !(error instanceof Error) || !("status" in error) || error.status !== 428) throw error;
-        setSnap(await send({ ...action,captchaToken:await turnstileToken(siteKey,t,language) },readerLanguage));
+        setSnap(await send({ ...action,captchaToken:await turnstileToken(siteKey,t,language) },reader));
       }
       if (action.action === "post" || action.action === "country-privacy" && action.field === "disclose" && action.enabled === false) refreshFeed();
       if (action.action === "delete" && typeof action.post === "string") removeFeedPost(action.post);
@@ -234,7 +237,7 @@ export default function NoBio({ focus, hosted = false, fixtures = false }: { foc
       const response = await fetch("/api/nobio?random=1",{ cache:"no-store" });
       if (!response.ok) throw new Error("The comedy drawer is stuck. Try again.");
       const { id } = await response.json();
-      const result: Snapshot | null = id ? await request(undefined,id,readerLanguage) : null;
+      const result: Snapshot | null = id ? await request(undefined,id,reader) : null;
       const joke = result?.posts.find(post=>post.id===id) ?? null;
       if (result) setSnap(result);
       setRandom(joke); setFilter("Surprise Me"); setView("Feed");
@@ -267,7 +270,7 @@ export default function NoBio({ focus, hosted = false, fixtures = false }: { foc
     setAnswer(false);
     setChallengeView(false);
   }
-  const reload = async () => setSnap(await request(undefined,undefined,readerLanguage));
+  const reload = async () => setSnap(await request(undefined,undefined,reader));
   const account = snap && <Account key={String(snap.session)} session={snap.session} recovery={snap.recovery} language={language} refresh={reload} send={send} tell={text => { setErrorState(false); setPosted(false); setMessage(text); }} />;
   const pulsePanel = <section className="rail-card pulse-full" aria-label={t("Pulse rankings")}>
     <div className="rail-title"><Icon name="pulse" /><h2>{t("The Pulse")}</h2></div>
@@ -308,7 +311,7 @@ export default function NoBio({ focus, hosted = false, fixtures = false }: { foc
           </> : <>
             <form id="compose" className="composer" onSubmit={publish}>
               <h1 className="composer-title"><label htmlFor="joke">{t(answer ? "Your take on today’s challenge" : "Make a stranger laugh.")}</label></h1>
-              {answer && <div className="answer-prompt"><span>{t(snap?.challenge.body ?? "")}</span>
+              {answer && <div className="answer-prompt"><span>{snap?.challenge.body}</span>
                 <button type="button" className="plain" onClick={() => { setChallengeView(true); requestAnimationFrame(() => document.getElementById("feed-heading")?.scrollIntoView({ block:"nearest" })); }}>{t("Explore submissions")}</button>
                 <button type="button" onClick={leaveChallenge} aria-label={t("Remove Daily Comedy Challenge")}>×</button></div>}
               <textarea ref={composer} id="joke" dir="auto" placeholder={t("Go on, make us laugh…")} maxLength={500} value={draft} onChange={event => { setDraft(event.target.value); }} required />
@@ -473,6 +476,7 @@ function PostCard({ post, snap, change, tell, pending, initialOpen, prefs }: {
       {post.country && owned && <button className="plain" disabled={pending}
         onClick={() => void change({ action:"remove-country", post:post.id }, "Country removed from this joke.")}>{t("Remove country")}</button>}
     </div>
+    {post.prompt && <p className="challenge-prompt" dir="auto">{post.prompt}</p>}
     {post.edited && <small className="post-edited">{t("Edited")}</small>}
     {editing ? <form className="post-edit" onSubmit={async event => {
       event.preventDefault();

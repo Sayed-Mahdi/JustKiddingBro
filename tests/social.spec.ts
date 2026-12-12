@@ -18,6 +18,8 @@ test("isolated guests can converse, rank, save and report a joke", async ({ page
   await expect(page.getByText("No community jokes to surprise you with yet.")).toBeVisible();
   await page.getByRole("button", { name: "Latest", exact: true }).click();
   await page.getByRole("button", { name: "Challenge", exact: true }).click();
+  const prompt=(await (await page.request.get("/api/nobio?lang=en")).json()).challenge.body as string;
+  await expect(page.locator(".answer-prompt")).toContainText(prompt);
   await page.getByRole("textbox", { name: "Your take on today’s challenge" }).fill(joke);
   await page.getByRole("button", { name: "Drop the joke 😂" }).click();
   await expect(page.getByText(joke, { exact: true })).toBeVisible();
@@ -27,6 +29,8 @@ test("isolated guests can converse, rank, save and report a joke", async ({ page
   await page.getByRole("button",{name:"Explore submissions"}).click();
   await expect(page.getByRole("heading",{name:"Challenge submissions"})).toBeVisible();
   await expect(page.locator("article")).toContainText(joke);
+  await expect(page.locator("article .challenge-prompt")).toHaveText(prompt);
+  await page.screenshot({path:info.outputPath("challenge.png"),fullPage:true});
 
   const guest = await browser.newContext({ baseURL: "http://127.0.0.1:3100", viewport: { width: 390, height: 844 } });
   const reader = await guest.newPage();
@@ -38,6 +42,7 @@ test("isolated guests can converse, rank, save and report a joke", async ({ page
   const post = reader.locator("article");
   await expect(post.getByText(joke)).toBeVisible();
   await expect(post.getByText("Daily Comedy Challenge")).toBeVisible();
+  await expect(post.locator(".challenge-prompt")).toHaveText(prompt);
   await post.getByRole("button", { name: "Heart", exact: true }).click();
   await expect(post.getByRole("button", { name: "Remove reaction" }).locator(".reaction-count")).toHaveText("1");
   await reader.mouse.move(2,2);

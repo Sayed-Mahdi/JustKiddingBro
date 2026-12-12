@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import ts from "typescript";
 
-// The JSON list holds labels that reach t() through a variable, such as tab names and challenge prompts.
+// The JSON list holds labels that reach t() through a variable, such as tab names.
 export function interfaceMessageKeys() {
   const keys=new Set(JSON.parse(readFileSync(new URL("./interface-dynamic-keys.json",import.meta.url),"utf8")));
   const files=["app/nobio.tsx","app/reactions.tsx","app/decisions.tsx","app/account.tsx","app/share-menu.tsx","app/private-settings.tsx","app/world-controls.tsx","app/globe.tsx","app/recover/page.tsx","lib/turnstile.ts",

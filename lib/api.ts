@@ -1,7 +1,9 @@
 import { randomBytes } from "node:crypto";
 import { RequestError } from "./database";
 import { confidentLanguage } from "./detect-language";
-import { isInterfaceLocale } from "./interface-locale";
+import { isInterfaceLocale, type InterfaceLocale } from "./interface-locale";
+import { challengePrompt, dailyChallenge } from "./challenges";
+import type { Post } from "./model";
 import { recoveryEmailAvailable, sendRecoveryEmail } from "./recovery-mail";
 import { batchLimit, translateBatch, type Claim, type TranslationItem } from "./server-translation";
 import { screen } from "./moderation";
@@ -56,14 +58,22 @@ async function readJson(request: Request): Promise<Record<string,unknown>> {
   return input as Record<string,unknown>;
 }
 
-async function state(owner: string | null, focus: string | null, language: string | null, edge: Edge) {
+// Challenges arrive in the app's language even for readers who keep jokes in the original.
+function readerOf(params: URLSearchParams) {
+  const [translate,lang] = [params.get("translate"),params.get("lang")];
+  const language = isInterfaceLocale(translate) ? translate : null;
+  return { language,app:isInterfaceLocale(lang) ? lang : language ?? "en" };
+}
+const withPrompts = (posts: Post[], app: InterfaceLocale) => posts.map(post => post.challenge ? { ...post,prompt:challengePrompt(post.challenge,app) } : post);
+
+async function state(owner: string | null, focus: string | null, params: URLSearchParams, edge: Edge) {
+  const { language,app } = readerOf(params);
   const [current,recovery] = await Promise.all([snapshot(owner,focus,language),recoveryStatus(owner)]);
-  return { ...current,detectedCountry:edge.country,recovery:{ ...recovery,available:recoveryEmailAvailable(),googleAvailable:googleAvailable(),captchaSiteKey:turnstileSiteKey() } };
+  return { ...current,posts:withPrompts(current.posts,app),challenge:dailyChallenge(app),detectedCountry:edge.country,recovery:{ ...recovery,available:recoveryEmailAvailable(),googleAvailable:googleAvailable(),captchaSiteKey:turnstileSiteKey() } };
 }
 
 async function read(request: Request, edge: Edge) {
   const params = new URL(request.url).searchParams;
-  const language = isInterfaceLocale(params.get("translate")) ? params.get("translate") : null;
   const feed = params.get("feed");
   if (feed !== null) {
     const offset = Number(params.get("offset") ?? 0);
@@ -71,14 +81,16 @@ async function read(request: Request, edge: Edge) {
     if (feed !== "Latest" && feed !== "Trending" && feed !== "Challenge" || !Number.isSafeInteger(offset) || offset<0 || offset>2000 || !Number.isSafeInteger(asOf) || asOf<0) {
       return send({ error:"Invalid feed page." },400);
     }
-    return send(await feedPage(feed,offset,asOf,language));
+    const { language,app } = readerOf(params);
+    const page = await feedPage(feed,offset,asOf,language);
+    return send({ ...page,posts:withPrompts(page.posts,app) });
   }
   if (params.get("random") === "1") return send({ id:await randomJoke() });
   const token = cookie(request,guestCookie());
   const owner = await viewer(token);
   const focus = params.get("post");
   const renewed = owner && token && await renewGuest(token);
-  return send(await state(owner,focus && focus.length<=64 ? focus : null,language,edge),200,renewed ? setCookie(guestCookie(),token!,guestLifetime/1000) : {});
+  return send(await state(owner,focus && focus.length<=64 ? focus : null,params,edge),200,renewed ? setCookie(guestCookie(),token!,guestLifetime/1000) : {});
 }
 
 async function write(request: Request, edge: Edge) {
@@ -162,8 +174,7 @@ async function write(request: Request, edge: Edge) {
   }
   const written = await mutate(owner,input,edge.country);
   if (written) edge.defer(screen(written).catch(() => console.error("[screening] failed")));
-  const language = new URL(request.url).searchParams.get("translate");
-  return send(await state(owner,typeof input.post === "string" ? input.post : null,isInterfaceLocale(language) ? language : null,edge));
+  return send(await state(owner,typeof input.post === "string" ? input.post : null,new URL(request.url).searchParams,edge));
 }
 
 async function world(request: Request, edge: Edge) {

@@ -7,7 +7,7 @@ export type FeedKind = "Latest" | "Trending" | "Challenge";
 type Page = { posts: Post[]; next: number | null };
 type Feed = Page & { kind: FeedKind; asOf: number; error: boolean };
 
-export function useFeedPages(kind: FeedKind | null, language: string | null) {
+export function useFeedPages(kind: FeedKind | null, reader: string) {
   const [feed,setFeed] = useState<Feed>();
   const [revision,setRevision] = useState(0);
   const request = useRef<AbortController | null>(null);
@@ -20,7 +20,7 @@ export function useFeedPages(kind: FeedKind | null, language: string | null) {
     const controller = new AbortController();
     request.current = controller;
     try {
-      const query = new URLSearchParams({ feed:type, offset:String(offset), asOf:String(asOf),...(language ? { translate:language } : {}) });
+      const query = new URLSearchParams({ feed:type, offset:String(offset), asOf:String(asOf) })+"&"+reader;
       const response = await fetch("/api/nobio?"+query,{ signal:controller.signal,cache:"no-store" });
       if (!response.ok) throw new Error("Feed unavailable");
       const page: Page = await response.json();
@@ -38,7 +38,7 @@ export function useFeedPages(kind: FeedKind | null, language: string | null) {
     } finally {
       if (request.current === controller) request.current = null;
     }
-  },[language]);
+  },[reader]);
 
   useEffect(() => {
     if (!kind) return;
