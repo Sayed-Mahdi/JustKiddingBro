@@ -29,7 +29,7 @@ beforeEach(() => {
   human = true;
   database.store.exec("DELETE FROM quotas; DELETE FROM translation_usage");
   ai = { calls:0,answer:async ({ text }) => ({ translated_text:"¡"+text+" traducido!" }) };
-  provider.setWorkersAI({ run:(_model,input) => { ai.calls++; ai.chars = (ai.chars ?? 0)+[...input.text].length; return ai.answer(input); } });
+  provider.setWorkersAI({ run:async (model,input) => { if (model.includes("llama-guard")) return { response:"safe" }; ai.calls++; ai.chars = (ai.chars ?? 0)+[...input.text].length; return ai.answer(input); } });
 });
 
 let address = 0;

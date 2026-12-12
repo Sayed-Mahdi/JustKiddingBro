@@ -8,5 +8,5 @@ export const brand = {
 export const challengePrefix = "comedy:";
 
 export const reportReasons = [
-  "Harassment", "Personal information", "Spam", "Threats", "Off topic", "Other",
+  "Harassment", "Hate speech", "Threats", "Personal information", "Sexual content involving minors", "Spam", "Off topic", "Other",
 ] as const;

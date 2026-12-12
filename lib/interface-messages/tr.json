@@ -286,5 +286,18 @@
   "Countries & regions joined": "Katılan ülke ve bölgeler",
   "Total members": "Toplam üye",
   "Jokes shared": "Paylaşılan şakalar",
-  "Reactions worldwide": "Dünya genelinde tepkiler"
+  "Reactions worldwide": "Dünya genelinde tepkiler",
+  "Appeal sent. We’ll look again.": "İtiraz gönderildi. Yeniden inceleyeceğiz.",
+  "Send appeal": "İtirazı gönder",
+  "This decision can’t be appealed.": "Bu karara itiraz edilemez.",
+  "We looked again and kept this decision.": "Yeniden inceledik ve kararı koruduk.",
+  "Why should we look again?": "Neden yeniden incelemeliyiz?",
+  "You can’t post, reply, edit or react for now. See Notifications in My Space.": "Şimdilik paylaşım yapamaz, yanıtlayamaz, düzenleyemez veya tepki veremezsiniz. Alanınızdaki bildirimlere bakın.",
+  "You can’t post, reply, edit or react until we lift this.": "Biz kaldırana kadar paylaşım yapamaz, yanıtlayamaz, düzenleyemez veya tepki veremezsiniz.",
+  "You can’t post, reply, edit or react until {date}.": "{date} tarihine kadar paylaşım yapamaz, yanıtlayamaz, düzenleyemez veya tepki veremezsiniz.",
+  "Your appeal was accepted.": "İtirazınız kabul edildi.",
+  "Your joke was removed.": "Şakanız kaldırıldı.",
+  "Your reply was removed.": "Yanıtınız kaldırıldı.",
+  "Hate speech": "Nefret söylemi",
+  "Sexual content involving minors": "Reşit olmayanları içeren cinsel içerik"
 }

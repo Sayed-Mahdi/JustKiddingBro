@@ -22,4 +22,5 @@
 - Country sharing is opt-in and off by default, through the composer switch. Keep it off by default unless a lawful basis is documented.
 - The globe marks countries with a visible, country-labeled joke and sends arrows only from those countries to the fictional JustKiddingBro Island. Never add decorative activity.
 - Blockers and post-launch work: `docs/LAUNCH_READINESS.md`. Public deployment needs Sayed's explicit approval.
+- Moderation rules, limits and the automatic-hold policy are in `docs/trust-and-safety.md`, and legal escalation is in `docs/escalation.md`. The AI check only flags. Never let it remove content on its own.
 - Before every push, audit the exact staged tree for credentials, user content, databases and fixture payloads.

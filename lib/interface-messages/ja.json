@@ -286,5 +286,18 @@
   "Countries & regions joined": "参加している国と地域",
   "Total members": "メンバー総数",
   "Jokes shared": "共有されたジョーク",
-  "Reactions worldwide": "世界中のリアクション"
+  "Reactions worldwide": "世界中のリアクション",
+  "Appeal sent. We’ll look again.": "異議を送信しました。もう一度確認します。",
+  "Send appeal": "異議を送信",
+  "This decision can’t be appealed.": "この決定には異議を申し立てられません。",
+  "We looked again and kept this decision.": "再確認の結果、この決定を維持しました。",
+  "Why should we look again?": "再確認が必要な理由を教えてください",
+  "You can’t post, reply, edit or react for now. See Notifications in My Space.": "現在、投稿、返信、編集、リアクションはできません。マイスペースの通知をご覧ください。",
+  "You can’t post, reply, edit or react until we lift this.": "制限が解除されるまで、投稿、返信、編集、リアクションはできません。",
+  "You can’t post, reply, edit or react until {date}.": "{date}まで、投稿、返信、編集、リアクションはできません。",
+  "Your appeal was accepted.": "異議が認められました。",
+  "Your joke was removed.": "あなたのジョークは削除されました。",
+  "Your reply was removed.": "あなたの返信は削除されました。",
+  "Hate speech": "ヘイトスピーチ",
+  "Sexual content involving minors": "未成年者に関わる性的な内容"
 }

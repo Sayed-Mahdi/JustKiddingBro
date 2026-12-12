@@ -286,5 +286,18 @@
   "Countries & regions joined": "شامل ممالک اور علاقے",
   "Total members": "کل اراکین",
   "Jokes shared": "شیئر کیے گئے لطیفے",
-  "Reactions worldwide": "دنیا بھر میں ردعمل"
+  "Reactions worldwide": "دنیا بھر میں ردعمل",
+  "Appeal sent. We’ll look again.": "اپیل بھیج دی گئی۔ ہم دوبارہ دیکھیں گے۔",
+  "Send appeal": "اپیل بھیجیں",
+  "This decision can’t be appealed.": "اس فیصلے کے خلاف اپیل نہیں ہو سکتی۔",
+  "We looked again and kept this decision.": "ہم نے دوبارہ دیکھا اور یہ فیصلہ برقرار رکھا۔",
+  "Why should we look again?": "ہمیں دوبارہ کیوں دیکھنا چاہیے؟",
+  "You can’t post, reply, edit or react for now. See Notifications in My Space.": "آپ فی الحال پوسٹ، جواب، ترمیم یا ردعمل نہیں دے سکتے۔ میری جگہ میں اطلاعات دیکھیں۔",
+  "You can’t post, reply, edit or react until we lift this.": "جب تک ہم یہ پابندی نہیں ہٹاتے، آپ پوسٹ، جواب، ترمیم یا ردعمل نہیں دے سکتے۔",
+  "You can’t post, reply, edit or react until {date}.": "آپ {date} تک پوسٹ، جواب، ترمیم یا ردعمل نہیں دے سکتے۔",
+  "Your appeal was accepted.": "آپ کی اپیل منظور ہو گئی۔",
+  "Your joke was removed.": "آپ کا لطیفہ ہٹا دیا گیا۔",
+  "Your reply was removed.": "آپ کا جواب ہٹا دیا گیا۔",
+  "Hate speech": "نفرت انگیز تقریر",
+  "Sexual content involving minors": "نابالغوں سے متعلق جنسی مواد"
 }

@@ -286,5 +286,18 @@
   "Countries & regions joined": "Quốc gia & khu vực tham gia",
   "Total members": "Tổng số thành viên",
   "Jokes shared": "Truyện cười đã chia sẻ",
-  "Reactions worldwide": "Lượt cảm xúc toàn cầu"
+  "Reactions worldwide": "Lượt cảm xúc toàn cầu",
+  "Appeal sent. We’ll look again.": "Đã gửi khiếu nại. Chúng tôi sẽ xem xét lại.",
+  "Send appeal": "Gửi khiếu nại",
+  "This decision can’t be appealed.": "Không thể khiếu nại quyết định này.",
+  "We looked again and kept this decision.": "Chúng tôi đã xem xét lại và giữ nguyên quyết định.",
+  "Why should we look again?": "Vì sao chúng tôi nên xem xét lại?",
+  "You can’t post, reply, edit or react for now. See Notifications in My Space.": "Hiện bạn không thể đăng, trả lời, chỉnh sửa hoặc bày tỏ cảm xúc. Hãy xem Thông báo trong không gian của bạn.",
+  "You can’t post, reply, edit or react until we lift this.": "Bạn không thể đăng, trả lời, chỉnh sửa hoặc bày tỏ cảm xúc cho đến khi chúng tôi gỡ hạn chế.",
+  "You can’t post, reply, edit or react until {date}.": "Bạn không thể đăng, trả lời, chỉnh sửa hoặc bày tỏ cảm xúc cho đến {date}.",
+  "Your appeal was accepted.": "Khiếu nại của bạn đã được chấp nhận.",
+  "Your joke was removed.": "Truyện cười của bạn đã bị gỡ.",
+  "Your reply was removed.": "Câu trả lời của bạn đã bị gỡ.",
+  "Hate speech": "Phát ngôn thù ghét",
+  "Sexual content involving minors": "Nội dung tình dục liên quan đến trẻ vị thành niên"
 }

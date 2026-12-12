@@ -286,5 +286,18 @@
   "Countries & regions joined": "Países e regiões participantes",
   "Total members": "Total de membros",
   "Jokes shared": "Piadas compartilhadas",
-  "Reactions worldwide": "Reações no mundo"
+  "Reactions worldwide": "Reações no mundo",
+  "Appeal sent. We’ll look again.": "Recurso enviado. Vamos analisar de novo.",
+  "Send appeal": "Enviar recurso",
+  "This decision can’t be appealed.": "Não é possível recorrer desta decisão.",
+  "We looked again and kept this decision.": "Analisamos de novo e mantivemos a decisão.",
+  "Why should we look again?": "Por que devemos analisar de novo?",
+  "You can’t post, reply, edit or react for now. See Notifications in My Space.": "Por enquanto você não pode publicar, responder, editar nem reagir. Veja as notificações no seu espaço.",
+  "You can’t post, reply, edit or react until we lift this.": "Você não pode publicar, responder, editar nem reagir até retirarmos a restrição.",
+  "You can’t post, reply, edit or react until {date}.": "Você não pode publicar, responder, editar nem reagir até {date}.",
+  "Your appeal was accepted.": "Seu recurso foi aceito.",
+  "Your joke was removed.": "Sua piada foi removida.",
+  "Your reply was removed.": "Sua resposta foi removida.",
+  "Hate speech": "Discurso de ódio",
+  "Sexual content involving minors": "Conteúdo sexual envolvendo menores"
 }

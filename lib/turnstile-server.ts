@@ -27,7 +27,7 @@ export async function slowDownBots(owner: string, token: unknown, ip: string | n
   if (!turnstileSiteKey()) return;
   const now = Date.now();
   const row = await sql(`SELECT (SELECT COUNT(*) FROM posts WHERE owner=?1 AND created>?2)+(SELECT COUNT(*) FROM comments WHERE owner=?1 AND created>?2)
-    +(SELECT COUNT(*) FROM reports WHERE owner=?1 AND created>?2) recent,COALESCE((SELECT verified_until FROM guest_settings WHERE owner=?1),0) verified`,owner,now-600000)
+    +(SELECT COUNT(*) FROM reports WHERE owner=?1 AND created>?2)+(SELECT COUNT(*) FROM reply_reports WHERE owner=?1 AND created>?2) recent,COALESCE((SELECT verified_until FROM guest_settings WHERE owner=?1),0) verified`,owner,now-600000)
     .first<{ recent: number; verified: number }>();
   if (!row || row.recent<4 || row.verified>now) return;
   if (!token) throw new RequestError("Verify you’re human to continue.",428);

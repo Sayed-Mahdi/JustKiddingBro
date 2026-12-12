@@ -6,6 +6,7 @@ export type Provider = { engine: "cloudflare" | "ollama" | "loopback" | "azure" 
 export type WorkersAI = { run(model: string, input: Record<string,unknown>): Promise<unknown> };
 let workersAI: WorkersAI | undefined;
 export const setWorkersAI = (binding: WorkersAI | undefined) => { workersAI = binding; };
+export const workersAIBinding = () => workersAI;
 const model = "@cf/meta/m2m100-1.2b";
 // What a batch really sent, so the unused part of its reservation can be returned.
 export type Meter = { chars: number; spares: number };

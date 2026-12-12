@@ -286,5 +286,18 @@
   "Countries & regions joined": "Countries & regions joined",
   "Total members": "Total members",
   "Jokes shared": "Jokes shared",
-  "Reactions worldwide": "Reactions worldwide"
+  "Reactions worldwide": "Reactions worldwide",
+  "Appeal sent. We’ll look again.": "Appeal sent. We’ll look again.",
+  "Send appeal": "Send appeal",
+  "This decision can’t be appealed.": "This decision can’t be appealed.",
+  "We looked again and kept this decision.": "We looked again and kept this decision.",
+  "Why should we look again?": "Why should we look again?",
+  "You can’t post, reply, edit or react for now. See Notifications in My Space.": "You can’t post, reply, edit or react for now. See Notifications in My Space.",
+  "You can’t post, reply, edit or react until we lift this.": "You can’t post, reply, edit or react until we lift this.",
+  "You can’t post, reply, edit or react until {date}.": "You can’t post, reply, edit or react until {date}.",
+  "Your appeal was accepted.": "Your appeal was accepted.",
+  "Your joke was removed.": "Your joke was removed.",
+  "Your reply was removed.": "Your reply was removed.",
+  "Hate speech": "Hate speech",
+  "Sexual content involving minors": "Sexual content involving minors"
 }

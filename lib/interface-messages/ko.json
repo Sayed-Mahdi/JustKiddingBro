@@ -286,5 +286,18 @@
   "Countries & regions joined": "참여한 국가 및 지역",
   "Total members": "전체 회원",
   "Jokes shared": "공유된 농담",
-  "Reactions worldwide": "전 세계 반응"
+  "Reactions worldwide": "전 세계 반응",
+  "Appeal sent. We’ll look again.": "이의 신청을 보냈습니다. 다시 검토하겠습니다.",
+  "Send appeal": "이의 신청 보내기",
+  "This decision can’t be appealed.": "이 결정에는 이의를 신청할 수 없습니다.",
+  "We looked again and kept this decision.": "다시 검토한 결과 이 결정을 유지했습니다.",
+  "Why should we look again?": "다시 검토해야 하는 이유는 무엇인가요?",
+  "You can’t post, reply, edit or react for now. See Notifications in My Space.": "지금은 게시, 답글, 수정, 반응을 할 수 없습니다. 내 공간의 알림을 확인하세요.",
+  "You can’t post, reply, edit or react until we lift this.": "제한이 해제될 때까지 게시, 답글, 수정, 반응을 할 수 없습니다.",
+  "You can’t post, reply, edit or react until {date}.": "{date}까지 게시, 답글, 수정, 반응을 할 수 없습니다.",
+  "Your appeal was accepted.": "이의 신청이 받아들여졌습니다.",
+  "Your joke was removed.": "회원님의 농담이 삭제되었습니다.",
+  "Your reply was removed.": "회원님의 답글이 삭제되었습니다.",
+  "Hate speech": "혐오 발언",
+  "Sexual content involving minors": "미성년자 관련 성적 콘텐츠"
 }

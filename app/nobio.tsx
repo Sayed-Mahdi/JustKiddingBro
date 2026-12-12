@@ -21,6 +21,7 @@ import { Mascot } from "./mascot";
 import { downloadJokeCard, type CardFormat } from "../lib/joke-card";
 import { turnstileToken } from "../lib/turnstile";
 import { PrivateSettings } from "./private-settings";
+import { Decisions } from "./decisions";
 import type { Comment, Post, Pulse, Snapshot } from "../lib/model";
 
 type View = "Feed" | "The Pulse" | "My Space";
@@ -338,8 +339,9 @@ export default function NoBio({ focus, hosted = false, fixtures = false }: { foc
                 changeCountry={(field,enabled)=>field === "disclose" ? toggleCountry(enabled,false) : change({ action:"country-privacy",field,enabled })} prefs={prefs} save={savePreferences}
                 refresh={async()=>setSnap(await request(undefined,undefined,readerLanguage))} send={send} />;
               if (tab === "Received") return snap.received.length ? snap.received.map(item => <a className="activity" key={item.id} href={"/p/"+item.id}>{postById(item.id)?.body}<small>{item.count.toLocaleString(language)} {t(item.count === 1 ? "reaction" : "reactions")}</small></a>) : <p className="empty">{t(emptyActivity.Received)}</p>;
+              if (tab === "Notifications" && snap.decisions.length && !snap.notifications.length) return <Decisions decisions={snap.decisions} change={change} pending={pending} />;
               const activity = tab === "Replies" ? snap.comments : tab === "Notifications" ? snap.notifications : tab === "Pulse" ? snap.appearances : null;
-              if (activity) return activity.length ? activity.map(item => <a className="activity" key={item.id} href={"/p/"+item.post}>{tab === "Notifications" && <Mascot mood={item.id.startsWith("pulse-") ? "celebrate" : "crying"} size={30} />}{tab === "Replies" ? item.body : t(item.body)}<small>{date(item.created,language)}</small></a>) : <p className="empty">{t(emptyActivity[tab])}</p>;
+              if (activity) return activity.length ? <>{tab === "Notifications" && <Decisions decisions={snap.decisions} change={change} pending={pending} />}{activity.map(item => <a className="activity" key={item.id} href={"/p/"+item.post}>{tab === "Notifications" && <Mascot mood={item.id.startsWith("pulse-") ? "celebrate" : "crying"} size={30} />}{tab === "Replies" ? item.body : t(item.body)}<small>{date(item.created,language)}</small></a>)}</> : <p className="empty">{t(emptyActivity[tab])}</p>;
               const list = tab === "Jokes" ? snap.mine : tab === "Laughs" ? snap.laughed : snap.saved;
               const selected = list.map(postById).filter((post): post is Post => !!post);
               return selected.length ? cards(selected) : <p className="empty">{t(emptyActivity[tab])}</p>;

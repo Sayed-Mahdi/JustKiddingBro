@@ -286,5 +286,18 @@
   "Countries & regions joined": "Стран и регионов с нами",
   "Total members": "Всего участников",
   "Jokes shared": "Опубликовано шуток",
-  "Reactions worldwide": "Реакций по всему миру"
+  "Reactions worldwide": "Реакций по всему миру",
+  "Appeal sent. We’ll look again.": "Апелляция отправлена. Мы проверим ещё раз.",
+  "Send appeal": "Отправить апелляцию",
+  "This decision can’t be appealed.": "Это решение нельзя обжаловать.",
+  "We looked again and kept this decision.": "Мы проверили ещё раз и оставили решение в силе.",
+  "Why should we look again?": "Почему нам стоит проверить ещё раз?",
+  "You can’t post, reply, edit or react for now. See Notifications in My Space.": "Сейчас вы не можете публиковать, отвечать, редактировать и ставить реакции. Посмотрите уведомления в своём пространстве.",
+  "You can’t post, reply, edit or react until we lift this.": "Вы не можете публиковать, отвечать, редактировать и ставить реакции, пока мы не снимем ограничение.",
+  "You can’t post, reply, edit or react until {date}.": "Вы не можете публиковать, отвечать, редактировать и ставить реакции до {date}.",
+  "Your appeal was accepted.": "Ваша апелляция принята.",
+  "Your joke was removed.": "Ваша шутка удалена.",
+  "Your reply was removed.": "Ваш ответ удалён.",
+  "Hate speech": "Разжигание ненависти",
+  "Sexual content involving minors": "Сексуальный контент с участием несовершеннолетних"
 }

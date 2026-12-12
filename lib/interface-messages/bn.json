@@ -286,5 +286,18 @@
   "Countries & regions joined": "যোগ দেওয়া দেশ ও অঞ্চল",
   "Total members": "মোট সদস্য",
   "Jokes shared": "শেয়ার করা কৌতুক",
-  "Reactions worldwide": "বিশ্বজুড়ে প্রতিক্রিয়া"
+  "Reactions worldwide": "বিশ্বজুড়ে প্রতিক্রিয়া",
+  "Appeal sent. We’ll look again.": "আপিল পাঠানো হয়েছে। আমরা আবার দেখব।",
+  "Send appeal": "আপিল পাঠান",
+  "This decision can’t be appealed.": "এই সিদ্ধান্তের বিরুদ্ধে আপিল করা যায় না।",
+  "We looked again and kept this decision.": "আমরা আবার দেখে এই সিদ্ধান্ত বহাল রেখেছি।",
+  "Why should we look again?": "আমাদের কেন আবার দেখা উচিত?",
+  "You can’t post, reply, edit or react for now. See Notifications in My Space.": "আপনি আপাতত পোস্ট, উত্তর, সম্পাদনা বা প্রতিক্রিয়া করতে পারবেন না। আমার জায়গার বিজ্ঞপ্তি দেখুন।",
+  "You can’t post, reply, edit or react until we lift this.": "আমরা এটি তুলে না নেওয়া পর্যন্ত আপনি পোস্ট, উত্তর, সম্পাদনা বা প্রতিক্রিয়া করতে পারবেন না।",
+  "You can’t post, reply, edit or react until {date}.": "{date} পর্যন্ত আপনি পোস্ট, উত্তর, সম্পাদনা বা প্রতিক্রিয়া করতে পারবেন না।",
+  "Your appeal was accepted.": "আপনার আপিল গৃহীত হয়েছে।",
+  "Your joke was removed.": "আপনার কৌতুকটি সরানো হয়েছে।",
+  "Your reply was removed.": "আপনার উত্তরটি সরানো হয়েছে।",
+  "Hate speech": "ঘৃণামূলক বক্তব্য",
+  "Sexual content involving minors": "অপ্রাপ্তবয়স্কদের নিয়ে যৌন বিষয়বস্তু"
 }

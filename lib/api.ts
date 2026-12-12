@@ -4,6 +4,7 @@ import { confidentLanguage } from "./detect-language";
 import { isInterfaceLocale } from "./interface-locale";
 import { recoveryEmailAvailable, sendRecoveryEmail } from "./recovery-mail";
 import { batchLimit, translateBatch, type Claim, type TranslationItem } from "./server-translation";
+import { screen } from "./moderation";
 import { staffDecision, staffQueue, staffSignIn, staffVerified } from "./staff";
 import { consumeQuota, createEmailLink, deleteGuest, exportGuest, feedPage, guest, guestLifetime, heartbeat, issueRecovery, keyedDigest, mutate, normalizeRecoveryEmail,
   randomJoke, recoveryStatus, redeemEmailLink, removeRecoveryEmail, renewGuest, restoreGuest, revokeEmailLink, revokeRecovery, snapshot, viewer, worldActivity } from "./store";
@@ -144,7 +145,8 @@ async function write(request: Request, edge: Edge) {
     case "report":
       await slowDownBots(owner,input.captchaToken,edge.ip);
   }
-  await mutate(owner,input,edge.country);
+  const written = await mutate(owner,input,edge.country);
+  if (written) edge.defer(screen(written).catch(() => console.error("[screening] failed")));
   const language = new URL(request.url).searchParams.get("translate");
   return send(await state(owner,typeof input.post === "string" ? input.post : null,isInterfaceLocale(language) ? language : null,edge));
 }
@@ -193,11 +195,11 @@ async function translate(request: Request, edge: Edge) {
 
 async function staff(request: Request, edge: Edge) {
   const verified = !!edge.localStaff || staffVerified(cookie(request,staffCookie()));
-  if (request.method === "GET") return send(verified ? { verified,...await staffQueue() } : { verified });
+  if (request.method === "GET") return send(verified ? { verified,...await staffQueue(new URL(request.url).searchParams) } : { verified });
   if (!sameOrigin(request)) return send({ error:"Invalid request." },403);
   const input = await readJson(request);
   if (input.action === "sign-in") {
-    const session = await staffSignIn(input.key,input.code);
+    const session = await staffSignIn(input.key,input.code,visitor(edge));
     return send({ ok:true },200,setCookie(staffCookie(),session.value,session.seconds));
   }
   if (input.action === "sign-out") return send({ ok:true },200,setCookie(staffCookie(),"",0));

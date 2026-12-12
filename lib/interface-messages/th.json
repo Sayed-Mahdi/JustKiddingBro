@@ -286,5 +286,18 @@
   "Countries & regions joined": "ประเทศและภูมิภาคที่เข้าร่วม",
   "Total members": "สมาชิกทั้งหมด",
   "Jokes shared": "มุกตลกที่แชร์",
-  "Reactions worldwide": "รีแอ็กชันทั่วโลก"
+  "Reactions worldwide": "รีแอ็กชันทั่วโลก",
+  "Appeal sent. We’ll look again.": "ส่งคำอุทธรณ์แล้ว เราจะตรวจสอบอีกครั้ง",
+  "Send appeal": "ส่งคำอุทธรณ์",
+  "This decision can’t be appealed.": "ไม่สามารถอุทธรณ์คำตัดสินนี้ได้",
+  "We looked again and kept this decision.": "เราตรวจสอบอีกครั้งแล้วและยืนยันคำตัดสินเดิม",
+  "Why should we look again?": "ทำไมเราควรตรวจสอบอีกครั้ง",
+  "You can’t post, reply, edit or react for now. See Notifications in My Space.": "ตอนนี้คุณโพสต์ ตอบกลับ แก้ไข หรือแสดงความรู้สึกไม่ได้ ดูการแจ้งเตือนในพื้นที่ของฉัน",
+  "You can’t post, reply, edit or react until we lift this.": "คุณโพสต์ ตอบกลับ แก้ไข หรือแสดงความรู้สึกไม่ได้จนกว่าเราจะยกเลิกข้อจำกัดนี้",
+  "You can’t post, reply, edit or react until {date}.": "คุณโพสต์ ตอบกลับ แก้ไข หรือแสดงความรู้สึกไม่ได้จนถึง {date}",
+  "Your appeal was accepted.": "คำอุทธรณ์ของคุณได้รับการยอมรับ",
+  "Your joke was removed.": "มุกตลกของคุณถูกลบแล้ว",
+  "Your reply was removed.": "คำตอบของคุณถูกลบแล้ว",
+  "Hate speech": "คำพูดแสดงความเกลียดชัง",
+  "Sexual content involving minors": "เนื้อหาทางเพศที่เกี่ยวข้องกับผู้เยาว์"
 }

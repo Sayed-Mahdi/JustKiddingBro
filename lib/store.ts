@@ -3,6 +3,7 @@ import { challengePrefix, reportReasons } from "./brand";
 import { eligibleReactionSql, isReaction, pulseWindows, type Reaction } from "./comedy";
 import { db, RequestError, sql, type Row, type Statement } from "./database";
 import type { Activity, Comment, CountryPrivacy, Post, Snapshot } from "./model";
+import { appeal, decisions, flagStatement, mayPublish, ownDecisions, type Kind } from "./moderation";
 import { withTranslations } from "./translation-store";
 import { day, isCountry, isLanguage, presenceBucket, type WorldActivity } from "./world";
 
@@ -162,6 +163,7 @@ export async function snapshot(owner: string | null, focus: string | null, langu
           WHERE mine.owner=? AND p.hidden=0 AND c.owner<>? AND c.body<>''
       ) ORDER BY created DESC LIMIT 50`,owner,owner,owner,owner),
     settings:sql("SELECT disclose,aggregate FROM guest_settings WHERE owner=?",owner),
+    decisions:ownDecisions(owner),
   } : {};
   const names = Object.keys(queries);
   const answers = names.length ? await db().batch(Object.values(queries)) : [];
@@ -180,6 +182,7 @@ export async function snapshot(owner: string | null, focus: string | null, langu
     posts:[...shared.posts.map(post => fresh.get(post.id) ?? post).filter(post => !wanted.has(post.id) || fresh.has(post.id)),...own.filter(post => !have.has(post.id))],
     pulse:shared.pulse,mine,laughed,saved,myReactions,challenge:dailyChallenge(),appearances,session:!!owner,
     comments:rows<Activity>("comments"),received:rows<{ id: string; count: number }>("received"),
+    decisions:decisions(rows("decisions")),
     notifications:[...appearances.map(item => ({ ...item,body:"The internet thinks you’re funny. Your joke just entered The Pulse." })),...rows<Activity>("replies")]
       .sort((a,b) => b.created-a.created),
     countryPrivacy:{ disclose:settings?.disclose === 1,aggregate:settings?.aggregate === 1,decided:settings?.disclose != null },
@@ -210,14 +213,20 @@ function postGuard(owner: string, body: string, print: string, now: number) {
   };
 }
 
+const removedBefore = (table: "posts" | "comments", body: string, now: number) => sql(`SELECT ?1 AND EXISTS(SELECT 1 FROM ${table} WHERE fingerprint=?2 AND created>?3
+  AND ${table === "posts" ? "hidden=1 AND body<>''" : "moderated_body IS NOT NULL"}) hit`,[...body].length>=12 ? 1 : 0,fingerprint(body),now-30*day);
+
 async function refused(checks: [Statement,RequestError][]) {
   const results = await db().batch<{ hit: number }>(checks.map(([statement]) => statement));
   const index = results.findIndex(result => result.results[0]?.hit);
   if (index>=0) throw checks[index][1];
 }
 
-export async function mutate(owner: string, input: Record<string,unknown>, detectedCountry: string | null) {
+// Returns what was written, so it can get a second look once the visitor has their answer.
+export async function mutate(owner: string, input: Record<string,unknown>, detectedCountry: string | null): Promise<{ kind: Kind; id: string } | void> {
   const now = Date.now();
+  if (input.action === "appeal") return appeal(owner,input,now);
+  if (["post","comment","edit"].includes(String(input.action)) || input.action === "reaction" && input.active) await mayPublish(owner,now);
   const settings = () => sql("SELECT disclose FROM guest_settings WHERE owner=?",owner).first<{ disclose: number | null }>();
   if (input.action === "country-privacy") {
     const { field,enabled } = input;
@@ -250,16 +259,18 @@ export async function mutate(owner: string, input: Record<string,unknown>, detec
       [guard.copied,new RequestError("This joke is already making the rounds. Try a fresh one.",409)],
     ]);
     const country = detectedCountry && (await settings())?.disclose === 1 ? detectedCountry : null;
+    const id = randomUUID();
     // The conditions repeat inside the insert so simultaneous requests cannot slip past them.
     const saved = await db().batch([
       sql(`INSERT INTO posts(id,owner,body,created,question,country,language,fingerprint) SELECT ?1,?2,?3,?4,?5,?6,?7,?8
         WHERE (SELECT COUNT(*) FROM posts WHERE owner=?2 AND created>?9)<5
           AND NOT EXISTS(SELECT 1 FROM posts WHERE fingerprint=?8 AND created>?10 AND owner=?2 AND body<>'') RETURNING id`,
-        randomUUID(),owner,body,now,challenge === null ? null : today,country,language,print,now-60000,now-day),
+        id,owner,body,now,challenge === null ? null : today,country,language,print,now-60000,now-day),
+      flagStatement("post",id,body,now),
       refreshFeeds(),
     ]);
     if (!saved[0].results.length) throw new RequestError("Please wait before posting again.",429);
-    return;
+    return { kind:"post",id };
   }
 
   const unavailable = () => new RequestError("Post unavailable.",404);
@@ -269,8 +280,8 @@ export async function mutate(owner: string, input: Record<string,unknown>, detec
   const post = await sql("SELECT owner FROM posts WHERE id=? AND hidden=0",id).first<{ owner: string }>();
   if (!post) throw unavailable();
   const own = () => { if (post.owner !== owner) throw unavailable(); };
-  const changed = async (statement: Statement, error: RequestError) => {
-    const [result] = await db().batch([statement,refreshEverything()]);
+  const changed = async (statement: Statement, error: RequestError, ...also: Statement[]) => {
+    const [result] = await db().batch([statement,...also,refreshEverything()]);
     if (!result.results.length) throw error;
   };
   switch (input.action) {
@@ -287,7 +298,10 @@ export async function mutate(owner: string, input: Record<string,unknown>, detec
     case "edit": {
       own();
       const body = content(input.body,500);
-      return changed(sql("UPDATE posts SET body=?,language=?,edited=?,fingerprint=? WHERE id=? AND owner=? AND hidden=0 RETURNING id",body,language,now,fingerprint(body),id,owner),unavailable());
+      // Editing is no way around a removal.
+      await refused([[removedBefore("posts",body,now),new RequestError("This joke is already making the rounds. Try a fresh one.",409)]]);
+      await changed(sql("UPDATE posts SET body=?,language=?,edited=?,fingerprint=? WHERE id=? AND owner=? AND hidden=0 RETURNING id",body,language,now,fingerprint(body),id,owner),unavailable(),flagStatement("post",id,body,now));
+      return { kind:"post",id };
     }
     case "delete":
       own();
@@ -311,14 +325,16 @@ export async function mutate(owner: string, input: Record<string,unknown>, detec
         [sql("SELECT COUNT(*)>=10 hit FROM (SELECT 1 FROM comments WHERE owner=? AND created>? LIMIT 10)",owner,now-60000),new RequestError("Please wait before replying again.",429)],
         [sql("SELECT EXISTS(SELECT 1 FROM comments WHERE fingerprint=? AND created>? AND owner=? AND post=? AND body<>'') hit",print,now-day,owner,id),repeated()],
         [sql("SELECT ? AND (SELECT COUNT(*) FROM comments WHERE fingerprint=? AND created>? AND body<>'')>=4 hit",[...body].length>=12 ? 1 : 0,print,now-3600000),repeated()],
+        [removedBefore("comments",body,now),repeated()],
       ]);
       const country = detectedCountry && (await settings())?.disclose === 1 ? detectedCountry : null;
-      const saved = await sql(`INSERT INTO comments(id,post,owner,parent,body,created,depth,country,language,fingerprint) SELECT ?1,?2,?3,?4,?5,?6,?7,?8,?9,?10
+      const reply = randomUUID();
+      const [saved] = await db().batch([sql(`INSERT INTO comments(id,post,owner,parent,body,created,depth,country,language,fingerprint) SELECT ?1,?2,?3,?4,?5,?6,?7,?8,?9,?10
         WHERE (SELECT COUNT(*) FROM comments WHERE owner=?3 AND created>?11)<10
           AND NOT EXISTS(SELECT 1 FROM comments WHERE fingerprint=?10 AND created>?12 AND owner=?3 AND post=?2 AND body<>'') RETURNING id`,
-        randomUUID(),id,owner,parent,body,now,(above?.depth ?? -1)+1,country,language,print,now-60000,now-day).first();
-      if (!saved) throw new RequestError("Please wait before replying again.",429);
-      return;
+        reply,id,owner,parent,body,now,(above?.depth ?? -1)+1,country,language,print,now-60000,now-day),flagStatement("comment",reply,body,now)]);
+      if (!saved.results.length) throw new RequestError("Please wait before replying again.",429);
+      return { kind:"comment",id:reply };
     }
     case "delete-reply":
       if (typeof input.comment !== "string") throw noReply();
@@ -332,7 +348,11 @@ export async function mutate(owner: string, input: Record<string,unknown>, detec
       if (typeof input.comment === "string") {
         if (!await sql("SELECT 1 hit FROM comments WHERE id=? AND post=? AND body<>''",input.comment,id).first()) throw noReply();
         await sql("INSERT OR IGNORE INTO reply_reports(comment,post,owner,reason,created) VALUES (?,?,?,?,?)",input.comment,id,owner,String(input.reason),now).run();
-      } else await sql("INSERT OR IGNORE INTO reports(post,owner,reason,created) VALUES (?,?,?,?)",id,owner,String(input.reason),now).run();
+      } else {
+        // One report each, which counts again if the joke was edited after staff reviewed it.
+        await sql(`INSERT INTO reports(post,owner,reason,created) VALUES (?,?,?,?) ON CONFLICT(post,owner) DO UPDATE SET reason=excluded.reason,created=excluded.created,resolved=NULL
+          WHERE reports.resolved IS NOT NULL AND (SELECT edited FROM posts WHERE id=reports.post)>reports.resolved`,id,owner,String(input.reason),now).run();
+      }
       return;
     default:
       throw new RequestError("Unknown action.");
@@ -466,21 +486,23 @@ export const removeRecoveryEmail = (owner: string) => db().batch([
 /* A guest's own data */
 
 export async function exportGuest(owner: string) {
-  const [posts,replies,reactions,bookmarks] = (await db().batch([
+  const [posts,replies,reactions,bookmarks,appeals] = (await db().batch([
     sql("SELECT id,body,created,edited,question AS challenge,language,country,hidden FROM posts WHERE owner=? AND body<>''",owner),
     sql("SELECT id,post,parent,body,created,country FROM comments WHERE owner=? AND body<>''",owner),
     sql("SELECT post,kind,first,active FROM likes WHERE owner=?",owner),
     sql("SELECT post FROM bookmarks WHERE owner=?",owner),
+    sql("SELECT kind,item,message,created,resolved,outcome FROM appeals WHERE owner=?",owner),
   ])).map(result => result.results);
-  const { appearances,notifications,received } = await snapshot(owner,null,null);
-  return { posts,replies,reactions,bookmarks,appearances,notifications,received };
+  const { appearances,notifications,received,decisions } = await snapshot(owner,null,null);
+  return { posts,replies,reactions,bookmarks,appearances,notifications,received,decisions,appeals };
 }
 
 export const deleteGuest = (owner: string) => db().batch([
   sql("DELETE FROM pulse_entries WHERE post IN (SELECT id FROM posts WHERE owner=?)",owner),
+  sql("DELETE FROM flags WHERE item IN (SELECT id FROM posts WHERE owner=?1 UNION ALL SELECT id FROM comments WHERE owner=?1)",owner),
   sql("UPDATE posts SET body='',hidden=1,question=NULL,country=NULL,language=NULL,fingerprint=NULL WHERE owner=?",owner),
   sql("UPDATE comments SET body='',moderated_body=NULL,country=NULL,language=NULL,fingerprint=NULL WHERE owner=?",owner),
-  ...["likes","bookmarks","reports","reply_reports","presence_buckets","presence","guest_settings","recovery","recovery_email","recovery_email_tokens","guest_tokens"]
+  ...["likes","bookmarks","reports","reply_reports","presence_buckets","presence","guest_settings","recovery","recovery_email","recovery_email_tokens","guest_tokens","appeals","restrictions"]
     .map(table => sql(`DELETE FROM ${table} WHERE owner=?`,owner)),
   sql("UPDATE sessions SET expires=0 WHERE id=?",owner),
   refreshEverything(),
@@ -493,6 +515,8 @@ export const cleanUp = (now = Date.now()) => db().batch([
   sql("DELETE FROM recovery_email_tokens WHERE expires<?",now),
   sql("DELETE FROM guest_tokens WHERE expires<?",now),
   sql("DELETE FROM page_cache WHERE made<?",now-day),
+  sql("DELETE FROM evidence WHERE expires<?",now),
+  sql("DELETE FROM translation_usage WHERE period LIKE 'screen%' AND substr(period,-10)<?",new Date(now-7*day).toISOString().slice(0,10)),
   sql("DELETE FROM translation_usage WHERE period LIKE 'minute:%' AND period<?","minute:"+new Date(now-3600000).toISOString().slice(0,16)),
 ]);
 
