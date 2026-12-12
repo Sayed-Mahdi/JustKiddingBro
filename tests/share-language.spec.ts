@@ -59,20 +59,15 @@ test("a joke is shared in the language on screen: link, preview, pictures and th
       });
       await menu.locator(".share-send").click();
       await expect(page).toHaveTitle(/^files image\/png \d{4,} true$/);
-      // Where pictures can be shared, the share button opens the device's sheet directly and no menu appears.
       await page.keyboard.press("Escape");
-      await page.evaluate(()=>{ document.title=""; });
-      await page.locator(".share-trigger").click();
-      await expect(page).toHaveTitle(/^files image\/png \d{4,} true$/);
-      await expect(menu).toHaveCount(0);
+      expect(new URL((await page.locator(".post-on-x").getAttribute("href"))!).searchParams.get("url")).toBe(link);
       await page.evaluate(()=>navigator.clipboard.writeText(""));
       await page.locator(".post-menu summary").click();
       await page.locator(".post-menu-items button").first().click();
       await expect.poll(()=>page.evaluate(()=>navigator.clipboard.readText())).toBe(link);
-      // A refused sheet leaves the menu.
-      await page.evaluate(()=>Object.defineProperty(navigator,"share",{configurable:true,value:async()=>{ throw new DOMException("","NotAllowedError"); }}));
+      // The share button always opens the menu, even where pictures can be shared.
       await page.locator(".share-trigger").click();
-      await expect(menu).toBeVisible();
+      await expect(menu.locator(".share-option")).toHaveCount(6);
       await page.context().close();
     }
 

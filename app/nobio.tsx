@@ -24,7 +24,7 @@ import { turnstileToken } from "../lib/turnstile";
 import { PrivateSettings } from "./private-settings";
 import { Decisions } from "./decisions";
 import { Account } from "./account";
-import { ShareMenu } from "./share-menu";
+import { Logo, ShareMenu, xPost } from "./share-menu";
 import type { Comment, Post, Pulse, Snapshot } from "../lib/model";
 
 type View = "Feed" | "The Pulse" | "My Space";
@@ -422,15 +422,6 @@ function PostCard({ post, snap, change, tell, pending, initialOpen, prefs }: {
     observer.observe(shareButton.current);
     return () => observer.disconnect();
   },[language,post.country,shown.body]);
-  async function tapShare() {
-    if (share || !sharesPictures()) return toggleShare();
-    const card = wideCard();
-    const file = card.ready ?? await Promise.race([card.file,new Promise<null>(resolve => setTimeout(() => resolve(null),3500))]);
-    if (!file) return toggleShare();
-    try { await navigator.share({ files:[file] }); }
-    // Closing the sheet is fine. Anything else leaves the menu, whose own Send has the finished picture.
-    catch (error) { if (!(error instanceof DOMException && ["AbortError","InvalidStateError"].includes(error.name))) toggleShare(); }
-  }
   async function prepareLink() {
     // A translation made on this device is not on the server yet, and the preview needs it there.
     if (shown.language === language && shown.body !== post.body) await fetch("/api/translate",{ method:"POST",
@@ -528,10 +519,10 @@ function PostCard({ post, snap, change, tell, pending, initialOpen, prefs }: {
     <div className="post-actions">
       <ReactionControl reaction={reaction} count={post.reactions} disabled={pending || owned} react={react} />
       <button aria-label={t("Replies")} aria-expanded={open} onClick={() => setOpen(!open)}><Icon name="reply" />{post.comments.length}</button>
-      <button className="share-trigger" ref={shareButton} aria-label={t("Share")} aria-expanded={share} onClick={() => void tapShare()}><Icon name="share" /></button>
+      <button className="share-trigger" ref={shareButton} aria-label={t("Share")} aria-expanded={share} onClick={toggleShare}><Icon name="share" /></button>
       <button aria-label={t(saved ? "Remove bookmark" : "Bookmark")} aria-pressed={saved} disabled={pending} onClick={() => void change({ action: "bookmark", post: post.id, active: !saved })}><Icon name="bookmark" /></button>
 
-      <details className="post-menu" ref={menu}>
+      <div className="post-end"><details className="post-menu" ref={menu}>
         <summary aria-label={t("More joke actions")} title={t("More joke actions")}>···</summary>
         <div className="post-menu-items">
           <button type="button" onClick={()=>{void copy();menu.current?.removeAttribute("open");}}>{t("Copy joke link")}</button>
@@ -542,6 +533,7 @@ function PostCard({ post, snap, change, tell, pending, initialOpen, prefs }: {
           <button type="button" onClick={()=>{setReport(true);menu.current?.removeAttribute("open");}}>{t("Report")}</button>
         </div>
       </details>
+      <a className="post-on-x" href={xPost(publicLink())} target="_blank" rel="noopener noreferrer" onPointerDown={() => { if (process.env.NODE_ENV === "production") void prepareLink().catch(() => {}); }}><Logo name="X" />{t("Post on X")}</a></div>
     </div>
     {share && <ShareMenu link={publicLink()} trigger={shareButton} close={() => setShare(false)} copy={() => void copy()} send={() => void nativeShare()} save={format => void card(format)} />}
     {deleting && <div className="inline-actions">

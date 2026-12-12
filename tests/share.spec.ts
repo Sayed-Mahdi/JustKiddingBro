@@ -68,6 +68,9 @@ test("the share menu copies, sends, links out, saves and closes, on every screen
         await page.evaluate(value=>{ document.documentElement.dataset.theme=value; },theme);
         await page.screenshot({path:info.outputPath(`share-${name}-${theme}.png`)});
       }
+      const [end,card]=[(await post.locator(".post-on-x").boundingBox())!,(await post.boundingBox())!];
+      expect(card.x+card.width-end.x-end.width).toBeLessThan(20);
+      if (width>=390) expect(Math.abs(end.y+end.height/2-(await trigger.boundingBox())!.y-(await trigger.boundingBox())!.height/2)).toBeLessThan(3);
       const round=(await trigger.boundingBox())!;
       expect(Math.abs(round.width-round.height)).toBeLessThan(1);
       await page.mouse.move(1,1);
