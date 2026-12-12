@@ -59,9 +59,9 @@ test("each is published once, on time, labeled and without a location, and then 
   assert.equal(await store.viewer("community-starters"),null);
 });
 
-test("a joke may hold 3,500 characters and a reply 400",async () => {
+test("a joke may hold 500 characters and a reply 400",async () => {
   const { id } = await store.guest();
-  const { id:post } = await store.mutate(id,{ action:"post",body:"ha ".repeat(1166)+"ha" },null);
-  await assert.rejects(store.mutate(id,{ action:"post",body:"b".repeat(3501) },null),/3500/);
+  const { id:post } = await store.mutate(id,{ action:"post",body:"ha ".repeat(166)+"ha" },null);
+  await assert.rejects(store.mutate(id,{ action:"post",body:"b".repeat(501) },null),/500/);
   await assert.rejects(store.mutate(id,{ action:"comment",post,body:"c".repeat(401) },null),/400/);
 });
