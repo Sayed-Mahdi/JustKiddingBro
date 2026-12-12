@@ -4,11 +4,12 @@ import { cardJokes, cardPath, cardTitles, jokeCard, setBrowser, type Browser, ty
 import { setDatabase, type Database } from "../lib/database";
 import { isInterfaceLocale } from "../lib/interface-locale";
 import { simulatedCountry } from "../lib/local-config";
-import { publishOriginals } from "../lib/originals";
+import { nextDue, publishOnSchedule } from "../lib/originals";
 import { cleanUp } from "../lib/store";
 import { setWorkersAI, type WorkersAI } from "../lib/translation-provider";
 
-type Env = { DB: Database; AI?: WorkersAI; BROWSER?: Browser; ASSETS: { fetch(request: Request | string): Promise<Response> } };
+type Env = { DB: Database; AI?: WorkersAI; BROWSER?: Browser; ASSETS: { fetch(request: Request | string): Promise<Response> };
+  CLOCK?: { idFromName(name: string): unknown; get(id: unknown): { fetch(url: string): Promise<Response> } } };
 type Context = { waitUntil(work: Promise<unknown>): void };
 
 const local = () => process.env.NODE_ENV === "development";
@@ -59,6 +60,32 @@ async function cardImage(url: URL, id: string, lang: string | undefined, env: En
   return new Response((await env.ASSETS.fetch(new URL("/og.png",url).href)).body,{ headers:{ ...headers,"Cache-Control":"no-store" } });
 }
 
+type Storage = { getAlarm(): Promise<number | null>; setAlarm(time: number): Promise<void> };
+// Publishes the queue on Cloudflare's side, with no visitor and no open tab. There is one of these, it sets its own alarm for the next post, and it stops when the queue is empty or paused.
+export class Clock {
+  private storage: Storage;
+  private env: Env;
+  constructor(state: { storage: Storage }, env: Env) { this.storage = state.storage; this.env = env; }
+  async fetch() {
+    connect(this.env);
+    const [next,alarm] = [await nextDue(),await this.storage.getAlarm()];
+    if (next !== null && (alarm === null || next>Date.now() && alarm>next)) await this.storage.setAlarm(Math.max(next,Date.now()));
+    return new Response(null,{ status:204 });
+  }
+  async alarm() {
+    connect(this.env);
+    const next = await publishOnSchedule();
+    if (next !== null) await this.storage.setAlarm(Math.max(next,Date.now()+1000));
+  }
+}
+// Starts the clock after a new queue is loaded, or if it ever lost its alarm.
+let nextWake = 0;
+function wakeClock(env: Env, context: Context) {
+  if (!env.CLOCK || !local() && Date.now()<nextWake) return;
+  nextWake = Date.now()+300000;
+  context.waitUntil(env.CLOCK.get(env.CLOCK.idFromName("queue")).fetch("https://clock/").catch(() => console.error("[clock] unreachable")));
+}
+
 const worker = {
   async fetch(request: Request, env: Env, context: Context): Promise<Response> {
     const url = new URL(request.url);
@@ -67,6 +94,7 @@ const worker = {
     if (!local() && url.origin !== home) return Response.redirect(home+url.pathname+url.search,308);
     connect(env);
     if (url.pathname.startsWith("/api/")) {
+      wakeClock(env,context);
       const country = (request as Request & { cf?: { country?: string } }).cf?.country ?? null;
       return handleApi(request,{ country:local() ? simulatedCountry(request) : country,ip:local() ? null : request.headers.get("cf-connecting-ip"),
         defer:work => context.waitUntil(work) });
@@ -78,7 +106,7 @@ const worker = {
   },
   async scheduled(_event: unknown, env: Env) {
     connect(env);
-    await publishOriginals();
+    await publishOnSchedule();
     await cleanUp();
   },
 };

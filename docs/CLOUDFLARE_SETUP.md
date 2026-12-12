@@ -27,4 +27,4 @@ Recovery keys need no setup. Google and email stay hidden or say they are unavai
 - `node scripts/wrangler.mjs secret put NOBIO_RECOVERY_MAIL_KEY`, then `NOBIO_RECOVERY_MAIL_FROM`, for example `JustKiddingBro <signin@justkiddingbro.com>`.
 - The free plan pauses sending at its daily limit. The app then asks the visitor to try later.
 
-**Undo a release:** `node scripts/wrangler.mjs rollback`. **Restore the database:** `node scripts/wrangler.mjs d1 time-travel restore justkiddingbro --timestamp=<ISO time>` (last 7 days). **Hide a joke from a terminal:** `npm run moderate -- hide <id> --remote`. Everyday review is at `/staff`.
+**Undo a release:** `node scripts/wrangler.mjs rollback`. It cannot go back past the release that added the `Clock` Durable Object (2026-12-12). **Restore the database:** `node scripts/wrangler.mjs d1 time-travel restore justkiddingbro --timestamp=<ISO time>` (last 7 days). **Hide a joke from a terminal:** `npm run moderate -- hide <id> --remote`. Everyday review is at `/staff`.

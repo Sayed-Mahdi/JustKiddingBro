@@ -12,6 +12,9 @@
     "database_id": "f93aa558-9db3-45e7-a426-35e58810b2be",
     "migrations_dir": "migrations"
   }],
+  // One clock that publishes the queue of curated posts. Free plan, SQLite-backed.
+  "durable_objects": { "bindings": [{ "name": "CLOCK", "class_name": "Clock" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Clock"] }],
   "ai": { "binding": "AI" },
   // Draws each joke's link preview once. Free: 10 minutes a day, then it refuses.
   "browser": { "binding": "BROWSER" },

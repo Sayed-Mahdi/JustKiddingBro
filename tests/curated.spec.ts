@@ -2,7 +2,7 @@ import { expect,test } from "@playwright/test";
 import { DatabaseSync } from "node:sqlite";
 import { readFileSync } from "node:fs";
 
-const curated=()=>readFileSync("content/originals.txt","utf8").split(/^@@ /m).slice(1).map((block,index)=>{
+const curated=()=>readFileSync("content/originals.txt","utf8").split(/^@@ /m).slice(1,21).map((block,index)=>{
   const [head,...lines]=block.split("\n"),[inspired,language]=head.split(" | ");
   const [body,english]=lines.join("\n").split("\n--\n").map(text=>text.trim());
   return { id:"curated-"+index,inspired,language,body,english,due:Date.now()-index };
@@ -36,6 +36,7 @@ for (const [name,width,height] of [["desktop",1440,900],["mobile",390,844]] as c
       await expect(region.locator("article").filter({hasText:"So I went home."}).getByRole("button",{name:"Read more"})).toHaveCount(0);
       const worldly=region.locator("article").filter({hasText:"Like a glove."});
       await expect(worldly.locator(".author-label")).toHaveText("JustKiddingBro");
+      await expect(story.locator(".author-label")).toHaveText("Inspired by United Kingdom");
       const penguin=region.locator("article").filter({hasText:"A penguin breathes"});
       await penguin.getByRole("button",{name:"View original"}).click();
       await expect(region.locator("article").filter({hasText:"Tu connais l'histoire du pingouin"})).toHaveCount(1);
@@ -50,3 +51,19 @@ for (const [name,width,height] of [["desktop",1440,900],["mobile",390,844]] as c
     }
   });
 }
+
+test("the server's clock publishes a due post by itself",async ({request},info)=>{
+  test.skip(process.env.NOBIO_TEST_TARGET !== "worker","The development server has no clock.");
+  const database=new DatabaseSync(info.config.metadata.database as string),id="clock-test";
+  try {
+    database.prepare("INSERT INTO original_posts(id,body,language,inspired,due) VALUES (?,'Published with nobody watching.','en','GB',?)").run(id,Date.now()+3000);
+    await request.get("/api/nobio");
+    const find=()=>database.prepare("SELECT COUNT(*) n FROM posts WHERE id=?").get(id) as { n: number };
+    expect(find().n).toBe(0);
+    // No request is made from here on.
+    await expect.poll(()=>find().n,{timeout:15000}).toBe(1);
+  } finally {
+    for (const sql of ["DELETE FROM pulse_entries WHERE post=?","DELETE FROM posts WHERE id=?","DELETE FROM original_posts WHERE id=?"]) database.prepare(sql).run(id);
+    database.close();
+  }
+});
