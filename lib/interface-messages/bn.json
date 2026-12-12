@@ -320,10 +320,13 @@
   "Save": "সেভ",
   "Image saved and joke link copied. Paste the link next to it.": "ছবি সেভ হয়েছে ও কৌতুকের লিঙ্ক কপি হয়েছে। ছবির পাশে লিঙ্কটি পেস্ট করুন।",
   "Post on X": "X-এ পোস্ট করুন",
-  "JustKiddingBro originals": "JustKiddingBro-এর নিজস্ব গল্প",
   "Inspired by {country}": "অনুপ্রেরণা: {country}",
-  "Jokes shared includes {count} JustKiddingBro originals.": "শেয়ার করা কৌতুকের মধ্যে JustKiddingBro-এর নিজস্ব {count}টি আছে।",
   "Round flags and dotted arrows show the countries that inspired them.": "গোল পতাকা ও বিন্দু-বিন্দু তীরগুলো দেখায় কোন দেশগুলো এগুলোর অনুপ্রেরণা।",
-  "Enter 1–250 characters.": "Enter 1–250 characters.",
-  "Be the first to laugh 😂": "প্রথম হাসিটা আপনার হোক 😂"
+  "Be the first to laugh 😂": "প্রথম হাসিটা আপনার হোক 😂",
+  "Curated by JustKiddingBro": "JustKiddingBro-এর বাছাই",
+  "Jokes shared includes {count} curated by JustKiddingBro.": "শেয়ার করা কৌতুকের মধ্যে JustKiddingBro-এর বাছাই {count}টি আছে।",
+  "Enter 1–250 words.": "১–২৫০ শব্দ লিখুন।",
+  "{count}/{limit} words": "{count}/{limit} শব্দ",
+  "Read more": "আরও পড়ুন",
+  "Show less": "কম দেখান"
 }

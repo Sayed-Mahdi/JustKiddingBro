@@ -320,10 +320,13 @@
   "Save": "Opslaan",
   "Image saved and joke link copied. Paste the link next to it.": "Afbeelding opgeslagen en link naar de grap gekopieerd. Plak de link ernaast.",
   "Post on X": "Plaats op X",
-  "JustKiddingBro originals": "JustKiddingBro-originelen",
   "Inspired by {country}": "Geïnspireerd door {country}",
-  "Jokes shared includes {count} JustKiddingBro originals.": "Bij de gedeelde grappen zitten {count} JustKiddingBro-originelen.",
   "Round flags and dotted arrows show the countries that inspired them.": "Ronde vlaggen en stippelpijlen tonen de landen die ze inspireerden.",
-  "Enter 1–250 characters.": "Enter 1–250 characters.",
-  "Be the first to laugh 😂": "Lach als eerste 😂"
+  "Be the first to laugh 😂": "Lach als eerste 😂",
+  "Curated by JustKiddingBro": "Gekozen door JustKiddingBro",
+  "Jokes shared includes {count} curated by JustKiddingBro.": "Bij de gedeelde grappen zitten er {count} gekozen door JustKiddingBro.",
+  "Enter 1–250 words.": "Voer 1–250 woorden in.",
+  "{count}/{limit} words": "{count}/{limit} woorden",
+  "Read more": "Lees meer",
+  "Show less": "Minder tonen"
 }

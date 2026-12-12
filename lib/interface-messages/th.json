@@ -320,10 +320,13 @@
   "Save": "บันทึก",
   "Image saved and joke link copied. Paste the link next to it.": "บันทึกรูปและคัดลอกลิงก์มุกตลกแล้ว วางลิงก์ไว้ข้างรูปได้เลย",
   "Post on X": "โพสต์บน X",
-  "JustKiddingBro originals": "เรื่องต้นฉบับจาก JustKiddingBro",
   "Inspired by {country}": "ได้แรงบันดาลใจจาก{country}",
-  "Jokes shared includes {count} JustKiddingBro originals.": "มุกที่แชร์รวมเรื่องต้นฉบับจาก JustKiddingBro {count} เรื่อง",
   "Round flags and dotted arrows show the countries that inspired them.": "ธงวงกลมและลูกศรเส้นจุดแสดงประเทศที่เป็นแรงบันดาลใจ",
-  "Enter 1–250 characters.": "Enter 1–250 characters.",
-  "Be the first to laugh 😂": "หัวเราะเป็นคนแรก 😂"
+  "Be the first to laugh 😂": "หัวเราะเป็นคนแรก 😂",
+  "Curated by JustKiddingBro": "คัดสรรโดย JustKiddingBro",
+  "Jokes shared includes {count} curated by JustKiddingBro.": "มุกที่แชร์รวมมุกที่ JustKiddingBro คัดสรร {count} มุก",
+  "Enter 1–250 words.": "พิมพ์ 1–250 คำ",
+  "{count}/{limit} words": "{count}/{limit} คำ",
+  "Read more": "อ่านต่อ",
+  "Show less": "แสดงน้อยลง"
 }

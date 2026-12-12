@@ -69,7 +69,7 @@ export function countrySummary(code: string, regions: RegionActivity[], inspired
   const name = countryName(code,language);
   return { name:region || !story ? name : t("Inspired by {country}").replace("{country}",name),
     stats:[...(region || !story ? [t("Jokes")+": "+(region?.jokes ?? 0).toLocaleString(language)] : []),
-      ...(story ? [t("JustKiddingBro originals")+": "+story.jokes.toLocaleString(language)] : [])].join(" · ") };
+      ...(story ? [t("Curated by JustKiddingBro")+": "+story.jokes.toLocaleString(language)] : [])].join(" · ") };
 }
 
 const flagImages = new Map<string,HTMLImageElement>();

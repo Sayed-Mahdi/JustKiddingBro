@@ -320,10 +320,13 @@
   "Save": "Lưu",
   "Image saved and joke link copied. Paste the link next to it.": "Đã lưu ảnh và sao chép liên kết truyện cười. Hãy dán liên kết bên cạnh ảnh.",
   "Post on X": "Đăng lên X",
-  "JustKiddingBro originals": "Truyện gốc của JustKiddingBro",
   "Inspired by {country}": "Lấy cảm hứng từ {country}",
-  "Jokes shared includes {count} JustKiddingBro originals.": "Số chuyện cười đã chia sẻ gồm {count} truyện gốc của JustKiddingBro.",
   "Round flags and dotted arrows show the countries that inspired them.": "Cờ tròn và mũi tên chấm cho biết các quốc gia truyền cảm hứng.",
-  "Enter 1–250 characters.": "Enter 1–250 characters.",
-  "Be the first to laugh 😂": "Hãy là người cười đầu tiên 😂"
+  "Be the first to laugh 😂": "Hãy là người cười đầu tiên 😂",
+  "Curated by JustKiddingBro": "JustKiddingBro tuyển chọn",
+  "Jokes shared includes {count} curated by JustKiddingBro.": "Số chuyện cười đã chia sẻ gồm {count} chuyện do JustKiddingBro tuyển chọn.",
+  "Enter 1–250 words.": "Nhập 1–250 từ.",
+  "{count}/{limit} words": "{count}/{limit} từ",
+  "Read more": "Xem thêm",
+  "Show less": "Thu gọn"
 }

@@ -162,6 +162,8 @@ textarea::placeholder { color: var(--muted); }
 .inline-actions select { background: var(--paper); border: 1px solid var(--line); }
 .comment { margin: 8px 0 8px 4px; padding-left: 10px; border-left: 1px solid var(--line); overflow-wrap: anywhere; }
 .comment p { white-space: pre-wrap; }
+.post-body.clamped { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 8; overflow: hidden; }
+.read-more { display: block; font-weight: 700; min-height: 32px; }
 .first-laugh { font-size: 12px; }
 .house-comment { display: block; font-size: 12.5px; min-height: 30px; text-align: start; overflow-wrap: anywhere; }
 .house-comment strong { color: var(--ink); }

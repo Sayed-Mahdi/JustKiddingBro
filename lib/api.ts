@@ -55,7 +55,7 @@ async function readBytes(request: Request, limit: number) {
 
 async function readJson(request: Request): Promise<Record<string,unknown>> {
   if (!request.headers.get("content-type")?.startsWith("application/json")) throw new RequestError("Invalid request origin or content type.",403);
-  const raw = await readBytes(request,4096);
+  const raw = await readBytes(request,16384);
   if (!raw.length) throw new RequestError("Request body required.");
   let input: unknown;
   try { input = JSON.parse(raw.toString()); } catch { throw new RequestError("Invalid JSON."); }

@@ -320,10 +320,13 @@
   "Save": "保存",
   "Image saved and joke link copied. Paste the link next to it.": "画像を保存し、ジョークのリンクをコピーしました。画像と一緒に貼り付けてください。",
   "Post on X": "Xに投稿",
-  "JustKiddingBro originals": "JustKiddingBroオリジナル",
   "Inspired by {country}": "{country}にちなんだ話",
-  "Jokes shared includes {count} JustKiddingBro originals.": "投稿されたジョークにはJustKiddingBroオリジナル{count}件が含まれます。",
   "Round flags and dotted arrows show the countries that inspired them.": "丸い旗と点線の矢印は、題材になった国を示します。",
-  "Enter 1–250 characters.": "Enter 1–250 characters.",
-  "Be the first to laugh 😂": "最初に笑う 😂"
+  "Be the first to laugh 😂": "最初に笑う 😂",
+  "Curated by JustKiddingBro": "JustKiddingBroセレクト",
+  "Jokes shared includes {count} curated by JustKiddingBro.": "投稿されたジョークにはJustKiddingBroが選んだ{count}件が含まれます。",
+  "Enter 1–250 words.": "1～250語で入力してください。",
+  "{count}/{limit} words": "{count}/{limit}語",
+  "Read more": "続きを読む",
+  "Show less": "閉じる"
 }

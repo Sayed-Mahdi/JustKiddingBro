@@ -320,10 +320,13 @@
   "Save": "保存",
   "Image saved and joke link copied. Paste the link next to it.": "图片已保存，笑话链接已复制。把链接粘贴在图片旁边吧。",
   "Post on X": "发布到 X",
-  "JustKiddingBro originals": "JustKiddingBro 原创",
   "Inspired by {country}": "灵感来自{country}",
-  "Jokes shared includes {count} JustKiddingBro originals.": "已分享的笑话中包含 {count} 篇 JustKiddingBro 原创。",
   "Round flags and dotted arrows show the countries that inspired them.": "圆形旗帜和点状箭头表示带来灵感的国家/地区。",
-  "Enter 1–250 characters.": "Enter 1–250 characters.",
-  "Be the first to laugh 😂": "来当第一个笑的人 😂"
+  "Be the first to laugh 😂": "来当第一个笑的人 😂",
+  "Curated by JustKiddingBro": "JustKiddingBro 精选",
+  "Jokes shared includes {count} curated by JustKiddingBro.": "已分享的笑话中包含 {count} 篇 JustKiddingBro 精选。",
+  "Enter 1–250 words.": "请输入 1–250 个词。",
+  "{count}/{limit} words": "{count}/{limit} 词",
+  "Read more": "展开",
+  "Show less": "收起"
 }

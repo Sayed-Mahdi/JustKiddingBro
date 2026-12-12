@@ -320,10 +320,13 @@
   "Save": "Simpan",
   "Image saved and joke link copied. Paste the link next to it.": "Gambar disimpan dan tautan lelucon disalin. Tempel tautan di sampingnya.",
   "Post on X": "Posting di X",
-  "JustKiddingBro originals": "Karya asli JustKiddingBro",
   "Inspired by {country}": "Terinspirasi dari {country}",
-  "Jokes shared includes {count} JustKiddingBro originals.": "Lelucon yang dibagikan termasuk {count} karya asli JustKiddingBro.",
   "Round flags and dotted arrows show the countries that inspired them.": "Bendera bulat dan panah titik-titik menunjukkan negara yang menginspirasinya.",
-  "Enter 1–250 characters.": "Enter 1–250 characters.",
-  "Be the first to laugh 😂": "Jadilah yang pertama tertawa 😂"
+  "Be the first to laugh 😂": "Jadilah yang pertama tertawa 😂",
+  "Curated by JustKiddingBro": "Pilihan JustKiddingBro",
+  "Jokes shared includes {count} curated by JustKiddingBro.": "Lelucon yang dibagikan termasuk {count} pilihan JustKiddingBro.",
+  "Enter 1–250 words.": "Tulis 1–250 kata.",
+  "{count}/{limit} words": "{count}/{limit} kata",
+  "Read more": "Baca selengkapnya",
+  "Show less": "Tampilkan lebih sedikit"
 }

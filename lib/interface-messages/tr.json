@@ -320,10 +320,13 @@
   "Save": "Kaydet",
   "Image saved and joke link copied. Paste the link next to it.": "Görsel kaydedildi ve şakanın bağlantısı kopyalandı. Bağlantıyı yanına yapıştırın.",
   "Post on X": "X'te paylaş",
-  "JustKiddingBro originals": "JustKiddingBro özgün hikâyeleri",
   "Inspired by {country}": "İlham kaynağı: {country}",
-  "Jokes shared includes {count} JustKiddingBro originals.": "Paylaşılan şakalara {count} JustKiddingBro özgün hikâyesi dahildir.",
   "Round flags and dotted arrows show the countries that inspired them.": "Yuvarlak bayraklar ve noktalı oklar ilham veren ülkeleri gösterir.",
-  "Enter 1–250 characters.": "Enter 1–250 characters.",
-  "Be the first to laugh 😂": "İlk gülen sen ol 😂"
+  "Be the first to laugh 😂": "İlk gülen sen ol 😂",
+  "Curated by JustKiddingBro": "JustKiddingBro seçkisi",
+  "Jokes shared includes {count} curated by JustKiddingBro.": "Paylaşılan şakalara JustKiddingBro'nun seçtiği {count} şaka dahildir.",
+  "Enter 1–250 words.": "1–250 kelime gir.",
+  "{count}/{limit} words": "{count}/{limit} kelime",
+  "Read more": "Devamını oku",
+  "Show less": "Daha az göster"
 }

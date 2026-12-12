@@ -320,10 +320,13 @@
   "Save": "Guardar",
   "Image saved and joke link copied. Paste the link next to it.": "Imagen guardada y enlace del chiste copiado. Pega el enlace junto a ella.",
   "Post on X": "Publicar en X",
-  "JustKiddingBro originals": "Originales de JustKiddingBro",
   "Inspired by {country}": "Inspirado en {country}",
-  "Jokes shared includes {count} JustKiddingBro originals.": "Los chistes compartidos incluyen {count} originales de JustKiddingBro.",
   "Round flags and dotted arrows show the countries that inspired them.": "Las banderas redondas y las flechas de puntos muestran los países que los inspiraron.",
-  "Enter 1–250 characters.": "Enter 1–250 characters.",
-  "Be the first to laugh 😂": "Sé la primera risa 😂"
+  "Be the first to laugh 😂": "Sé la primera risa 😂",
+  "Curated by JustKiddingBro": "Seleccionado por JustKiddingBro",
+  "Jokes shared includes {count} curated by JustKiddingBro.": "Los chistes compartidos incluyen {count} seleccionados por JustKiddingBro.",
+  "Enter 1–250 words.": "Escribe de 1 a 250 palabras.",
+  "{count}/{limit} words": "{count}/{limit} palabras",
+  "Read more": "Leer más",
+  "Show less": "Mostrar menos"
 }

@@ -320,10 +320,13 @@
   "Save": "حفظ",
   "Image saved and joke link copied. Paste the link next to it.": "حُفظت الصورة ونُسخ رابط النكتة. الصق الرابط بجانبها.",
   "Post on X": "انشر على X",
-  "JustKiddingBro originals": "من إبداعات JustKiddingBro",
   "Inspired by {country}": "مستوحاة من {country}",
-  "Jokes shared includes {count} JustKiddingBro originals.": "يشمل عدد النكات المنشورة {count} من إبداعات JustKiddingBro.",
   "Round flags and dotted arrows show the countries that inspired them.": "تشير الأعلام الدائرية والأسهم المنقطة إلى البلدان التي ألهمتها.",
-  "Enter 1–250 characters.": "Enter 1–250 characters.",
-  "Be the first to laugh 😂": "كن أول من يضحك 😂"
+  "Be the first to laugh 😂": "كن أول من يضحك 😂",
+  "Curated by JustKiddingBro": "اختيار JustKiddingBro",
+  "Jokes shared includes {count} curated by JustKiddingBro.": "يشمل عدد النكات المنشورة {count} من اختيار JustKiddingBro.",
+  "Enter 1–250 words.": "اكتب من 1 إلى 250 كلمة.",
+  "{count}/{limit} words": "{count}/{limit} كلمة",
+  "Read more": "اقرأ المزيد",
+  "Show less": "عرض أقل"
 }

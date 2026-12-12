@@ -320,10 +320,13 @@
   "Save": "सेव",
   "Image saved and joke link copied. Paste the link next to it.": "तस्वीर सेव हो गई और चुटकुले का लिंक कॉपी हो गया। लिंक उसके साथ पेस्ट करें।",
   "Post on X": "X पर पोस्ट करें",
-  "JustKiddingBro originals": "JustKiddingBro की अपनी कहानियाँ",
   "Inspired by {country}": "प्रेरणा: {country}",
-  "Jokes shared includes {count} JustKiddingBro originals.": "साझा किए गए चुटकुलों में JustKiddingBro के अपने {count} शामिल हैं।",
   "Round flags and dotted arrows show the countries that inspired them.": "गोल झंडे और बिंदीदार तीर उन देशों को दिखाते हैं जिनसे इनकी प्रेरणा मिली।",
-  "Enter 1–250 characters.": "Enter 1–250 characters.",
-  "Be the first to laugh 😂": "पहली हँसी आपकी 😂"
+  "Be the first to laugh 😂": "पहली हँसी आपकी 😂",
+  "Curated by JustKiddingBro": "JustKiddingBro की पसंद",
+  "Jokes shared includes {count} curated by JustKiddingBro.": "साझा किए गए चुटकुलों में JustKiddingBro के चुने हुए {count} शामिल हैं।",
+  "Enter 1–250 words.": "1–250 शब्द लिखें।",
+  "{count}/{limit} words": "{count}/{limit} शब्द",
+  "Read more": "और पढ़ें",
+  "Show less": "कम दिखाएँ"
 }

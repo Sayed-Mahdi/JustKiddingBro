@@ -320,10 +320,13 @@
   "Save": "Save",
   "Image saved and joke link copied. Paste the link next to it.": "Image saved and joke link copied. Paste the link next to it.",
   "Post on X": "Post on X",
-  "JustKiddingBro originals": "JustKiddingBro originals",
   "Inspired by {country}": "Inspired by {country}",
-  "Jokes shared includes {count} JustKiddingBro originals.": "Jokes shared includes {count} JustKiddingBro originals.",
   "Round flags and dotted arrows show the countries that inspired them.": "Round flags and dotted arrows show the countries that inspired them.",
-  "Enter 1–250 characters.": "Enter 1–250 characters.",
-  "Be the first to laugh 😂": "Be the first to laugh 😂"
+  "Be the first to laugh 😂": "Be the first to laugh 😂",
+  "Curated by JustKiddingBro": "Curated by JustKiddingBro",
+  "Jokes shared includes {count} curated by JustKiddingBro.": "Jokes shared includes {count} curated by JustKiddingBro.",
+  "Enter 1–250 words.": "Enter 1–250 words.",
+  "{count}/{limit} words": "{count}/{limit} words",
+  "Read more": "Read more",
+  "Show less": "Show less"
 }

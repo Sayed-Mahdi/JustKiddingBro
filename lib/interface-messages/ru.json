@@ -320,10 +320,13 @@
   "Save": "Скачать",
   "Image saved and joke link copied. Paste the link next to it.": "Картинка сохранена, ссылка на шутку скопирована. Вставьте ссылку рядом.",
   "Post on X": "Опубликовать в X",
-  "JustKiddingBro originals": "Оригинальные истории JustKiddingBro",
   "Inspired by {country}": "Вдохновение: {country}",
-  "Jokes shared includes {count} JustKiddingBro originals.": "В число опубликованных шуток входят оригинальные истории JustKiddingBro: {count}.",
   "Round flags and dotted arrows show the countries that inspired them.": "Круглые флаги и пунктирные стрелки показывают страны, которые их вдохновили.",
-  "Enter 1–250 characters.": "Enter 1–250 characters.",
-  "Be the first to laugh 😂": "Засмейтесь первыми 😂"
+  "Be the first to laugh 😂": "Засмейтесь первыми 😂",
+  "Curated by JustKiddingBro": "Выбор JustKiddingBro",
+  "Jokes shared includes {count} curated by JustKiddingBro.": "В число опубликованных шуток входят выбранные JustKiddingBro: {count}.",
+  "Enter 1–250 words.": "Введите от 1 до 250 слов.",
+  "{count}/{limit} words": "Слова: {count}/{limit}",
+  "Read more": "Читать дальше",
+  "Show less": "Свернуть"
 }

@@ -123,7 +123,7 @@ function WorldView() {
     {failed && !data ? <p className="world-note" role="status">{t("Activity is temporarily unavailable.")}</p> : <dl className="world-metrics" aria-busy={!data}>
       {totals.map(([count,label]) => <div key={label}><dt>{t(label)}</dt><dd>{count?.toLocaleString(language) ?? "–"}</dd></div>)}
     </dl>}
-    {!!data?.originals && <p className="world-note">{t("Jokes shared includes {count} JustKiddingBro originals.").replace("{count}",data.originals.toLocaleString(language))}{" "}
+    {!!data?.originals && <p className="world-note">{t("Jokes shared includes {count} curated by JustKiddingBro.").replace("{count}",data.originals.toLocaleString(language))}{" "}
       {t("Round flags and dotted arrows show the countries that inspired them.")}</p>}
   </>;
 }
@@ -138,13 +138,17 @@ export function WorldControl() {
 // The words on screen right now, which are also what a share carries.
 export type Shown = { body: string; language?: string };
 
-export function ContentText({ id, body, language, kind, prefs, href, translation, onShown }: {
-  id: string; body: string; language?: string | null; kind: ContentKind; prefs: Preferences; href?: string; translation?: CachedTranslation; onShown?: (shown: Shown) => void;
+// Counted from the text, so a long joke is never drawn in full first and then cut.
+const isLong = (text: string) => text.length>420 || text.split("\n").length>11;
+
+export function ContentText({ id, body, language, kind, prefs, href, translation, onShown, whole }: {
+  id: string; body: string; language?: string | null; kind: ContentKind; prefs: Preferences; href?: string; translation?: CachedTranslation; onShown?: (shown: Shown) => void; whole?: boolean;
 }) {
   const t = useText();
   const name = useLanguageNames();
   const target = prefs.language;
   const [original,setOriginal] = useState(false);
+  const [expanded,setExpanded] = useState(false);
   const [status,setStatus] = useState("");
   const [busy,setBusy] = useState(false);
   const [fetched,setFetched] = useState<Result>();
@@ -210,10 +214,12 @@ export function ContentText({ id, body, language, kind, prefs, href, translation
   const shownIn=translated?.target ?? language ?? text?.source;
   const label={dir:"auto",lang:shownIn};
   const value=translated?.value ?? body;
+  const long=kind === "post" && !whole && isLong(value);
   useEffect(()=>{ onShown?.({ body:value,language:shownIn }); },[onShown,value,shownIn]);
   return <>
     {href ? <a ref={element=>{content.current=element;}} href={href} {...label}>{value}</a> :
-      <p ref={element=>{content.current=element;}} className={kind === "post" ? "post-body" : "reply-text"} {...label}>{value}</p>}
+      <p ref={element=>{content.current=element;}} className={kind === "post" ? "post-body"+(long && !expanded ? " clamped" : "") : "reply-text"} {...label}>{value}</p>}
+    {long && <button className="plain read-more" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>{t(expanded ? "Show less" : "Read more")}</button>}
     {(translated || canRequest || status) && <div className="translation-actions">
       {translated ? <button className="plain" title={t("Translated from {language}").replace("{language}",name(translated.source))} onClick={() => setOriginal(true)}>{t("View original")}</button> :
       <>{canRequest && <button className="plain" disabled={busy} onClick={() => void translate()}>{failed ? t("Retry translation") : t("Translate to {language}").replace("{language}",name(target))}</button>}</>}

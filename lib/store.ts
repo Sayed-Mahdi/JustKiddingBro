@@ -1,7 +1,7 @@
 import { createHash, createHmac, randomBytes, randomUUID } from "node:crypto";
 import { reportReasons } from "./brand";
 import { challengeId } from "./challenges";
-import { eligibleReactionSql, isReaction, jokeLimit, pulseWindows, type Reaction } from "./comedy";
+import { eligibleReactionSql, isReaction, countWords, jokeCharacters, jokeWords, pulseWindows, type Reaction } from "./comedy";
 import { db, RequestError, sql, type Row, type Statement } from "./database";
 import type { Activity, Comment, CountryPrivacy, Post, Snapshot } from "./model";
 import { appeal, decisions, flagStatement, mayPublish, ownDecisions, type Kind } from "./moderation";
@@ -191,6 +191,11 @@ function content(value: unknown, max: number) {
   if (typeof value !== "string" || !value.trim() || value.trim().length>max) throw new RequestError(`Enter 1–${max} characters.`);
   return value.trim();
 }
+function joke(value: unknown) {
+  const body = typeof value === "string" ? value.trim() : "";
+  if (!body || body.length>jokeCharacters || countWords(body)>jokeWords) throw new RequestError("Enter 1–250 words.");
+  return body;
+}
 const fingerprint = (body: string) => body.toLowerCase().replace(/[\s\p{P}]+/gu,"") || body;
 
 function postGuard(owner: string, body: string, print: string, now: number) {
@@ -240,7 +245,7 @@ export async function mutate(owner: string, input: Record<string,unknown>, detec
     const today = challengeId(now);
     const challenge = input.challenge ?? null;
     if (challenge !== null && challenge !== today) throw new RequestError("Today’s comedy challenge has changed.",409);
-    const body = content(input.body,jokeLimit);
+    const body = joke(input.body);
     const print = fingerprint(body);
     const guard = postGuard(owner,body,print,now);
     await refused([
@@ -287,7 +292,7 @@ export async function mutate(owner: string, input: Record<string,unknown>, detec
     }
     case "edit": {
       own();
-      const body = content(input.body,jokeLimit);
+      const body = joke(input.body);
       // Editing is no way around a removal.
       await refused([[removedBefore("posts",body,now),new RequestError("This joke is already making the rounds. Try a fresh one.",409)]]);
       await changed(sql("UPDATE posts SET body=?,language=?,edited=?,fingerprint=? WHERE id=? AND owner=? AND hidden=0 RETURNING id",body,language,now,fingerprint(body),id,owner),unavailable(),flagStatement("post",id,body,now));

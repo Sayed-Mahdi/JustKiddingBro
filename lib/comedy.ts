@@ -17,5 +17,7 @@ export const eligibleReactionSql = Object.entries(reactions).filter(([,reaction]
 
 export const reactionCount = (count: number) => count + (count === 1 ? " reaction" : " reactions");
 
-// For visitors. Our own scheduled stories may be longer. Replies stay at 400 characters.
-export const jokeLimit = 250;
+// A joke holds up to 250 words. The character cap only stops text without real words. Replies stay at 400 characters.
+export const jokeWords = 250, jokeCharacters = 2500;
+const segmenter = typeof Intl !== "undefined" && "Segmenter" in Intl ? new Intl.Segmenter(undefined,{ granularity:"word" }) : null;
+export const countWords = (text: string) => segmenter ? [...segmenter.segment(text)].filter(part => part.isWordLike).length : text.split(/\s+/u).filter(Boolean).length;

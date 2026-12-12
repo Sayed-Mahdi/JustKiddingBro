@@ -48,7 +48,7 @@ export async function drawJokeCard(canvas: HTMLCanvasElement, joke: { body: stri
   const author = authorIdentity(joke.inspired ?? joke.country,language);
   const origin = author.label.slice("Someone from ".length);
   // A story of our own names the culture it plays with, never a person from there.
-  const name = joke.inspired ? text("JustKiddingBro originals")+" · "+text("Inspired by {country}").replace("{country}",origin)
+  const name = joke.inspired ? text("Curated by JustKiddingBro")+" · "+text("Inspired by {country}").replace("{country}",origin)
     : author.country ? text("Someone from {country}").replace("{country}",origin) : text(author.label);
   // The app's bundled fonts load on first use, and a canvas does not wait for them.
   const words = [joke.body,...["Think you’re funnier? Prove it.","Someone somewhere","Someone from {country}"].map(text),author.label,name].join(" ");
