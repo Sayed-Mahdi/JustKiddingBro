@@ -70,7 +70,7 @@ export function likelyLanguage(text: string) {
 
 // Everyday words that rarely appear in the other languages listed. Short jokes give letter statistics little to work with.
 const everyday: Record<string,string> = {
-  en:"the and is my to of i you that it was what why how he she they this with for are have not don't i'm it's at who when said we me on just told",
+  en:"the and is my to of i you that it was what why how he she they this with for are have not don't i'm it's at who when said we me on just told only mine your yours our his her him its if or but not no yes can can't could would should will won't did didn't does doesn't do got get had has been were be by from out up down about because then than there their them these those some any all every never always still again after before into over really actually very too same here now my i've i'll you're he's she's that's bought said says think know like want need make made good funny day today people work",
   de:"der die das und ist ich nicht ein eine mein meine mit auch wir sich auf zu hat dem den wie was wenn aber er sie es bin war noch von heute",
   fr:"le la les et est je un une mon ma des du que qui pas dans pour sur il elle nous vous c'est j'ai au avec mais ce sont aujourd'hui m'a a",
   es:"el la los las y es un una mi que de en por con para se no lo pero yo su del como más cuando me qué está hoy al muy le fue ya",

@@ -1,6 +1,6 @@
 type Widget = {
   render: (element: HTMLElement,options: {
-    sitekey:string; language:string; callback:(token:string)=>void; "error-callback":()=>void; "expired-callback":()=>void;
+    sitekey:string; language:string; callback:(token:string)=>void; "error-callback":(code?:string)=>boolean; "expired-callback":()=>void;
   })=>string;
   remove:(id:string)=>void;
 };
@@ -42,7 +42,10 @@ export async function turnstileToken(sitekey: string, text: (message:string)=>st
       cancel.onclick=failed;
       dialog.oncancel=failed;
       timer=setTimeout(failed,120000);
-      id=widget.render(field,{sitekey,language,callback:resolve,"error-callback":failed,"expired-callback":failed});
+      let errors=0;
+      // Turnstile retries passing trouble (codes 300 and 600) by itself. Anything else is a setup or browser problem.
+      const trouble=(code="")=>{if(!/^[36]00/.test(String(code)) || ++errors>=4) failed(); return true;};
+      id=widget.render(field,{sitekey,language,callback:resolve,"error-callback":trouble,"expired-callback":failed});
     });
   } finally {
     clearTimeout(timer);

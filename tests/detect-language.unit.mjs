@@ -52,6 +52,7 @@ test("short jokes are identified by everyday words",()=>{
     assert.equal(detectLanguage(text),language,text);
   }
   assert.equal(detectLanguage("bro😂"),"en");
+  for (const text of ["mine only opens indoors","I bought a standing desk.","My cat judges me","That was actually funny","Launch check reply: mine only opens indoors."]) assert.equal(detectLanguage(text),"en",text);
 });
 
 test("a translation that repeats the original sentence is rejected",()=>{

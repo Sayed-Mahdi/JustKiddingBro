@@ -16,8 +16,8 @@ export const metadata: Metadata = {
 };
 
 // The page is static English. Other readers see it once their language has loaded, or after three seconds at worst.
-// Static files are served without the Worker, so the page itself sends www visitors to the main address.
-const chooseLanguage = `(function(d,s){if(location.hostname==="www.justkiddingbro.com")location.replace("https://justkiddingbro.com"+location.pathname+location.search+location.hash);try{var known=${JSON.stringify(Object.keys(interfaceLanguages))},saved=localStorage.getItem("jkb-interface-language"),
+// Static files are served without the Worker, so the page itself sends www and http visitors to the main address.
+const chooseLanguage = `(function(d,s){if(/^(www\\.)?justkiddingbro\\.com$/.test(location.hostname)&&location.origin!=="https://justkiddingbro.com")location.replace("https://justkiddingbro.com"+location.pathname+location.search+location.hash);try{var known=${JSON.stringify(Object.keys(interfaceLanguages))},saved=localStorage.getItem("jkb-interface-language"),
 old=JSON.parse(localStorage.getItem("nobio-world")||"null"),list=[saved,old&&old.interfaceVersion===1&&old.language].concat(navigator.languages||[]),pick="en";
 for(var i=0;i<list.length;i++){var code=String(list[i]||"").toLowerCase().split("-")[0];if(known.indexOf(code)>=0){pick=code;break}}
 if(localStorage.getItem("nobio-theme")==="dark")d.dataset.theme="dark";
