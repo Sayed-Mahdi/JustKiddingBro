@@ -59,25 +59,44 @@ test("the share menu copies, sends, links out, saves and closes, on every screen
     });
     for (const [name,width] of [["desktop",1280],["phone",390],["small",320]] as const) {
       await page.setViewportSize({width,height:800});
+      // Opening near the bottom edge still puts it underneath.
+      await page.evaluate(()=>scrollTo(0,0));
+      await trigger.scrollIntoViewIfNeeded();
+      if (await menu.count()) await page.keyboard.press("Escape");
+      await trigger.click();
       for (const theme of ["light","dark"]) {
         await page.evaluate(value=>{ document.documentElement.dataset.theme=value; },theme);
-        await post.scrollIntoViewIfNeeded();
-        await post.screenshot({path:info.outputPath(`share-${name}-${theme}.png`)});
+        await page.screenshot({path:info.outputPath(`share-${name}-${theme}.png`)});
       }
       const round=(await trigger.boundingBox())!;
       expect(Math.abs(round.width-round.height)).toBeLessThan(1);
+      await page.mouse.move(1,1);
+      await page.waitForTimeout(250);
       const sizes=await menu.locator(".share-option > span").evaluateAll(items=>items.map(item=>item.getBoundingClientRect().width));
-      expect(new Set(sizes).size).toBe(1);
+      expect([...new Set(sizes)]).toEqual([40]);
+      const [popover,button]=[(await menu.boundingBox())!,(await trigger.boundingBox())!];
+      expect(popover.width).toBeLessThanOrEqual(360);
+      expect(Math.abs(popover.y-(button.y+button.height)-6)).toBeLessThan(1.5);
+      // The whole popover is on screen and nothing covers or cuts it.
+      expect(popover.x).toBeGreaterThanOrEqual(0);
+      expect(popover.x+popover.width).toBeLessThanOrEqual(width);
+      expect(popover.y+popover.height).toBeLessThanOrEqual(800);
+      expect(await menu.locator(".share-option").evaluateAll(items=>items.every(item=>{ const box=item.getBoundingClientRect(); return item.contains(document.elementFromPoint(box.x+box.width/2,box.bottom-3)); }))).toBe(true);
+      expect(await menu.locator(".share-option").evaluateAll(items=>items.every(item=>{ const box=item.getBoundingClientRect(); return box.width>=44 && box.height>=44 && getComputedStyle(item).fontSize==="12px"; }))).toBe(true);
       expect(await tightest()).toBeGreaterThan(3);
       expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(0);
     }
     const names=Object.fromEntries(readdirSync("lib/interface-messages").map(file=>[file.slice(0,-5),JSON.parse(readFileSync("lib/interface-messages/"+file,"utf8"))]));
-    await page.setViewportSize({width:375,height:800});
+    await page.setViewportSize({width:360,height:800});
+    await trigger.scrollIntoViewIfNeeded();
+    if (!await menu.count()) await trigger.click();
     const crowded:string[]=[];
     for (const [language,words] of Object.entries(names)) {
       await menu.locator(".share-option").evaluateAll((items,labels)=>items.forEach((item,index)=>{ item.lastChild!.textContent=labels[index]; }),
         ["Copy","Send","X","WhatsApp","Story","Save"].map(word=>words[word] ?? word));
-      if (await tightest()<1) crowded.push(language);
+      const gap=await tightest();
+      const over=await menu.locator(".share-options").evaluate(item=>item.scrollWidth-item.clientWidth);
+      if (gap<1 || over>0) crowded.push(language+" "+gap.toFixed(1));
     }
     expect(crowded).toEqual([]);
   } finally {

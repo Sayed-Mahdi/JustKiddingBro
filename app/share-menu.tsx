@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useRef, type ReactNode, type RefObject } from "react";
 import { useText } from "../lib/i18n";
 
 const lines = {
@@ -24,13 +24,38 @@ export function ShareMenu({ link, trigger, close, copy, send, save }: {
   const t = useText();
   const panel = useRef<HTMLElement>(null);
   const latest = useRef(close);
+  // Fixed, so the scrolling feed cannot cut it off. It always sits under its button.
+  useLayoutEffect(() => {
+    const [menu,button] = [panel.current!,trigger.current!];
+    const place = () => {
+      const at = button.getBoundingClientRect(), feed = button.closest(".feed-scroll")?.getBoundingClientRect();
+      // The button scrolled out of sight, so the popover has nothing to belong to.
+      if (at.bottom<Math.max(0,feed?.top ?? 0) || at.top>Math.min(innerHeight,feed?.bottom ?? innerHeight)) return latest.current();
+      const width = menu.offsetWidth;
+      const room = document.documentElement.clientWidth-width-8;
+      const card = button.closest("article")!.getBoundingClientRect();
+      menu.style.left = Math.min(Math.max((at.left+at.right-width)/2,card.left,8),Math.max(8,Math.min(room,Math.max(card.right-width,card.left))))+"px";
+      menu.style.top = at.bottom+6+"px";
+    };
+    // Makes room underneath, by no more than is needed. At the very end of the page that takes a little extra length while it is open.
+    const missing = Math.ceil(button.getBoundingClientRect().bottom+6+menu.offsetHeight-(innerHeight-8));
+    const page = document.documentElement, spare = page.scrollHeight-innerHeight-scrollY;
+    if (missing>0) {
+      if (missing>spare) document.body.style.paddingBottom = missing-Math.max(0,spare)+"px";
+      window.scrollBy({ top:missing,behavior:"instant" });
+    }
+    place();
+    window.addEventListener("resize",place);
+    document.addEventListener("scroll",place,true);
+    return () => { document.body.style.paddingBottom = ""; window.removeEventListener("resize",place); document.removeEventListener("scroll",place,true); };
+  },[trigger]);
   useEffect(() => { latest.current = close; });
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | undefined;
     const outside = (event: PointerEvent) => {
       const target = event.target as Node;
       if (panel.current?.contains(target) || trigger.current?.contains(target)) return;
-      // Closing moves the page, so the tap reaches whatever it was aimed at first.
+      // The tap reaches whatever it was aimed at before the popover goes.
       timer = setTimeout(() => latest.current(),event.pointerType === "touch" ? 300 : 0);
     };
     const escape = (event: KeyboardEvent) => { if (event.key === "Escape") { latest.current(); trigger.current?.focus(); } };

@@ -503,11 +503,11 @@ function PostCard({ post, snap, change, tell, pending, initialOpen, prefs }: {
         </div>
       </details>
     </div>
+    {share && <ShareMenu link={publicLink()} trigger={shareButton} close={() => setShare(false)} copy={() => void copy()} send={() => void nativeShare()} save={format => void card(format)} />}
     {deleting && <div className="inline-actions">
       <button className="plain warning" disabled={pending} onClick={()=>void change({ action:"delete",post:post.id },"Joke deleted.")}>{t("Confirm delete joke")}</button>
       <button className="plain" onClick={()=>setDeleting(false)}>{t("Keep joke")}</button>
     </div>}
-    {share && <ShareMenu link={publicLink()} trigger={shareButton} close={() => setShare(false)} copy={() => void copy()} send={() => void nativeShare()} save={format => void card(format)} />}
     {report && reportForm(null,() => setReport(false))}
     {open && <div className="thread">{thread(null)}<form onSubmit={addReply}>
       {parent && <div className="inline-actions">{t("Replying to a comment")} <button className="plain" type="button" onClick={() => setParent(null)}>{t("Cancel")}</button></div>}
