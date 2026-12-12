@@ -53,6 +53,7 @@ export async function translateBatch(hosted: boolean, available: Provider[], ite
     if (claim.state === "claimed") groups.set(claim.source,[...groups.get(claim.source) ?? [],claim]);
   }
   if (!groups.size) return claims;
+  const started = performance.now();
   const finished = (await Promise.all([...groups].map(async ([source,group]): Promise<Finished[]> => {
     try {
       const results = await translateTexts(config,group.map(item => item.body),source,target);
@@ -69,13 +70,14 @@ export async function translateBatch(hosted: boolean, available: Provider[], ite
       return group.map(({ kind,id }) => ({ kind,id,error:true,refund:error instanceof ProviderRejection }));
     }
   }))).flat();
+  console.info(`[translation] ${config.engine} returned ${finished.filter(item => "value" in item).length} of ${finished.length} for ${target} in ${Math.round(performance.now()-started)} ms`);
   const removed = hosted
     ? await hostedTranslationBatch("finish",{ target,lease,items:finished }) as Claim[]
     : finishLocal(finished,target,lease);
   const key = (item: TranslationItem) => item.kind+":"+item.id;
   const outcome = new Map<string,Claim>(finished.map(item => [key(item),"value" in item
     ? { kind:item.kind,id:item.id,state:"done",value:item.value,source:item.source }
-    : { kind:item.kind,id:item.id,state:"failed",retryAfter:20 }]));
+    : { kind:item.kind,id:item.id,state:"failed",retryAfter:8 }]));
   // Anything hidden or deleted while the provider was working stays private.
   for (const item of removed) outcome.set(key(item),item);
   return claims.map(claim => claim.state === "claimed" ? outcome.get(key(claim))! : claim);

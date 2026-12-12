@@ -1,6 +1,7 @@
 import { setTimeout as delay } from "node:timers/promises";
 import { createServer } from "node:http";
 
+const flaky=new Set();
 let calls = 0;
 const mail = new Map();
 createServer(async (request, response) => {
@@ -27,6 +28,14 @@ createServer(async (request, response) => {
   if (input.q?.startsWith("fixture unchanged ")) {
     calls++;
     response.end(JSON.stringify({translatedText:input.q,detectedLanguage:{language:"de"}}));
+    return;
+  }
+  if (input.q?.startsWith("fixture flaky ")) {
+    calls++;
+    const again=flaky.has(input.q);
+    flaky.add(input.q);
+    if (!again) response.statusCode=503;
+    response.end(JSON.stringify(again ? {translatedText:"Recovered translated card",detectedLanguage:{language:"de"}} : {}));
     return;
   }
   if (input.q?.startsWith("fixture broken ")) {

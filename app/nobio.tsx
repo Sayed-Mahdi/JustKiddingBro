@@ -6,7 +6,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { FormEvent, ReactNode } from "react";
-import { defaults, LanguageOptions, LanguageSettings, ContentText, readPreferences, WorldControl } from "./world-controls";
+import { defaults, LanguageOptions, LanguageSettings, ContentText, preferencesVersion, readPreferences, WorldControl } from "./world-controls";
 import type { Preferences } from "./world-controls";
 import { brand, challengePrefix, reportReasons } from "../lib/brand";
 import { AuthorFlag } from "./author-flag";
@@ -80,7 +80,7 @@ export default function NoBio({ focus, hosted = false, fixtures = false }: { foc
   const [storedPrefs, setPrefs] = useState<Preferences>(defaults);
   const prefs={...storedPrefs,language};
   const [preferencesReady, setPreferencesReady] = useState(false);
-  const readerLanguage = prefs.automatic && prefs.fallback ? language : null;
+  const readerLanguage = prefs.automatic ? language : null;
   const { current:feedPage,scroller:feedScroller,end:feedEnd,refresh:refreshFeed,remove:removeFeedPost,more:loadMore } = useFeedPages(!preferencesReady || view !== "Feed" || focus || filter === "Surprise Me" && !challengeView
     ? null : challengeView ? "Challenge" : filter as FeedFilter,readerLanguage);
   const [reminderDismissed,setReminderDismissed] = useState(false);
@@ -95,7 +95,7 @@ export default function NoBio({ focus, hosted = false, fixtures = false }: { foc
   function savePreferences(next: Preferences) {
     setPrefs(next);
     setLanguage(next.language);
-    try { localStorage.setItem("nobio-world", JSON.stringify({ ...next, interfaceVersion:1 })); } catch {}
+    try { localStorage.setItem("nobio-world", JSON.stringify({ ...next, interfaceVersion:1, version:preferencesVersion })); } catch {}
   }
   const session = snap?.session;
   const showRecoveryReminder = preferencesReady && !reminderDismissed && !!snap?.session &&

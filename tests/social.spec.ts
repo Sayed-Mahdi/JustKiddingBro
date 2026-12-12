@@ -163,8 +163,9 @@ test("cross-origin and unauthenticated mutations are rejected", async ({ request
 });
 
 test("language settings and private fallback when country detection is unavailable", async ({ page }) => {
+  await page.route("**/api/translate",route => route.fulfill({ status:503,json:{ error:"Translation is unavailable." } }));
   await page.addInitScript(() => {
-    if (!localStorage.getItem("nobio-world")) localStorage.setItem("nobio-world",JSON.stringify({language:"en",interfaceVersion:1,automatic:false,fallback:false}));
+    if (!localStorage.getItem("nobio-world")) localStorage.setItem("nobio-world",JSON.stringify({language:"en",interfaceVersion:1,automatic:false,version:2}));
     Object.defineProperty(window, "LanguageDetector", { value: {
       availability: async () => "available",
       create: async () => ({ detect:async () => [{ detectedLanguage:"fr",confidence:1 }], destroy() {} }),
@@ -314,9 +315,9 @@ test("textured country polygons are selectable with privacy-filtered activity", 
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
-test("on-demand comment and reply translation and cached opt-in fallback", async ({ page, request }) => {
+test("on-demand comment and reply translation when automatic translation is off", async ({ page, request }) => {
   await page.addInitScript(() => {
-    if (!localStorage.getItem("nobio-world")) localStorage.setItem("nobio-world",JSON.stringify({language:"en",interfaceVersion:1,automatic:false,fallback:false}));
+    if (!localStorage.getItem("nobio-world")) localStorage.setItem("nobio-world",JSON.stringify({language:"en",interfaceVersion:1,automatic:false,version:2}));
     Object.defineProperty(window, "Translator", { value: undefined });
     Object.defineProperty(window, "LanguageDetector", { value: {
       availability: async () => "available",
@@ -336,10 +337,6 @@ test("on-demand comment and reply translation and cached opt-in fallback", async
   await post.getByRole("button", { name: "Post reply" }).click();
   await expect(post.getByText("Une réponse en français.")).toBeVisible();
 
-  await page.getByRole("button", { name: "Language and privacy" }).click();
-  const settings = page.getByRole("dialog", { name: "Language and privacy" });
-  await settings.getByLabel("Allow server translation", { exact: false }).check();
-  await settings.getByRole("button", { name: "Close Language and privacy" }).click();
   const nested = page.locator(".comment .comment");
   await expect(nested.getByText("Une réponse en français.")).toBeVisible();
   await nested.getByRole("button",{name:"Translate to English"}).click();

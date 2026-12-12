@@ -150,7 +150,7 @@ function deviceTranslation(item:Item,source:Language,target:Language) {
   }));
 }
 
-export async function getTranslation(item:Item, {source,target,fallback}:{source?:Language;target:Language;fallback:boolean}):Promise<Result> {
+export async function getTranslation(item:Item, {source,target}:{source?:Language;target:Language}):Promise<Result> {
   const ready=finishedTranslation(item,target);
   if (ready) return ready;
   async function device() {
@@ -158,7 +158,6 @@ export async function getTranslation(item:Item, {source,target,fallback}:{source
     if (!from) throw new Error("Choose the original language, or use a browser with language detection.");
     return from===target ? {value:item.body,source:from,target} : deviceTranslation(item,from,target);
   }
-  if (!fallback) return device();
   try { return await serverTranslation(item,target); }
   catch (error) {
     try { return await device(); } catch { throw error; }

@@ -92,7 +92,7 @@ export function finishLocal(items: Finished[], target: string, lease: string): C
     } else {
       const row = sql.prepare("SELECT failures FROM translations WHERE kind=? AND item=? AND target=? AND lease=?").get(kind,id,target,lease);
       if (!row) return [];
-      const delay = Math.min(6*3600000,20000*4**Number(row.failures));
+      const delay = Math.min(6*3600000,8000*4**Number(row.failures));
       sql.prepare("UPDATE translations SET lease=NULL,lease_until=0,failures=MIN(failures+1,10),retry_at=? WHERE kind=? AND item=? AND target=?")
         .run(now+delay,kind,id,target);
       if (item.refund) {

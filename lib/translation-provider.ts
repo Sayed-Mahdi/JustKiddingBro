@@ -82,6 +82,21 @@ export function sentences(text: string) {
     .filter(piece => piece).map(value => ({ value,translate:/\p{L}/u.test(value) }));
 }
 
+// Most calls answer within a second, but a few stall. A stalled or failed one gets company, and the first answer wins.
+async function hedged<T>(call: () => Promise<T>) {
+  const first = call();
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const settled = await Promise.race([
+    first.then(() => true,error => {
+      if (error instanceof ProviderRejection && !/HTTP 5/.test(error.message)) throw error;
+      return false;
+    }),
+    new Promise<false>(resolve => { timer = setTimeout(() => resolve(false),2500); }),
+  ]).finally(() => clearTimeout(timer));
+  if (settled) return first;
+  return Promise.any([first,call()]).catch((error: AggregateError) => { throw error.errors[0]; });
+}
+
 async function askCloudflare(config: Provider, text: string, known: string | null, target: string, slot: <T>(run: () => Promise<T>) => Promise<T>) {
   const source = known ?? detectLanguage(text);
   if (!source) throw new UnknownLanguage();
@@ -89,7 +104,7 @@ async function askCloudflare(config: Provider, text: string, known: string | nul
   const parts = await Promise.all(sentences(text).map(async ({ value,translate }) => {
     if (!translate) return value;
     const core = value.trim();
-    const data = await slot(() => post(new URL(config.endpoint),{ Authorization:"Bearer "+config.secret },{ text:core,source_lang:source,target_lang:target },10000));
+    const data = await slot(() => hedged(() => post(new URL(config.endpoint),{ Authorization:"Bearer "+config.secret },{ text:core,source_lang:source,target_lang:target },8000)));
     const translated = data?.result?.translated_text;
     if (typeof translated !== "string" || !translated.trim()) throw new Error("Invalid translation response");
     return value.replace(core,() => translated.trim());
@@ -125,7 +140,7 @@ export async function translateTexts(config: Provider, texts: string[], source: 
     let running = 0;
     const waiting: (() => void)[] = [];
     const slot = async <T>(run: () => Promise<T>) => {
-      if (running>=10) await new Promise<void>(resolve => waiting.push(resolve));
+      if (running>=24) await new Promise<void>(resolve => waiting.push(resolve));
       running++;
       try { return await run(); } finally { running--; waiting.shift()?.(); }
     };

@@ -13,8 +13,10 @@ import type { CachedTranslation } from "../lib/model";
 import { interfaceLanguages, type InterfaceLocale } from "../lib/interface-locale";
 import type { ContentKind, Result } from "../lib/translation";
 
-export type Preferences = { language: InterfaceLocale; fallback: boolean; automatic: boolean };
-export const defaults: Preferences = { language: "en", fallback: true, automatic: true };
+export type Preferences = { language: InterfaceLocale; automatic: boolean };
+// Earlier releases saved "off" alongside any other setting, so only a choice made since then counts.
+export const preferencesVersion = 2;
+export const defaults: Preferences = { language: "en", automatic: true };
 
 export function readPreferences(): Preferences {
   try {
@@ -22,8 +24,7 @@ export function readPreferences(): Preferences {
     if (!stored) return defaults;
     return {
       language: defaults.language,
-      automatic: stored.automatic !== false,
-      fallback: stored.fallback !== false,
+      automatic: stored.automatic !== false || stored.version !== preferencesVersion,
     };
   } catch { return defaults; }
 }
@@ -77,8 +78,7 @@ export function LanguageSettings({ prefs, save }: { prefs: Preferences; save: (v
       }}><InterfaceOptions options={matched} /></select></label>
       {!matched.length && <p role="status">{t("No matching languages")}</p>}
       <label className="check-setting"><input type="checkbox" checked={prefs.automatic} onChange={event=>save({...prefs,automatic:event.target.checked})} /> {t("Automatically translate visible jokes and replies")}</label>
-      <label className="check-setting"><input type="checkbox" checked={prefs.fallback} onChange={event => save({ ...prefs, fallback: event.target.checked })} /> {t("Allow server translation for faster results")}</label>
-      {prefs.fallback && <small>{t("The server provider can receive visible public jokes and replies when automatic translation is on.")}</small>}
+      {prefs.automatic && <small>{t("The server provider can receive visible public jokes and replies when automatic translation is on.")}</small>}
     </div>}
   </Panel>;
 }
@@ -166,7 +166,7 @@ export function ContentText({ id, body, language, kind, prefs, href, translation
   const known = isLanguage(language) ? language : undefined;
   const delivered = translation?.target === target ? translation : undefined;
   const text = fetched?.target === target ? fetched : delivered ?? finishedTranslation({ id,body,kind },target);
-  const packet = [id,body,kind,target,prefs.fallback].join("\0");
+  const packet = [id,body,kind,target].join("\0");
   const failed = failure === packet;
   // The author's language settles it. Otherwise the provider decides and says so.
   const needed = language !== target && !text;
@@ -180,24 +180,24 @@ export function ContentText({ id, body, language, kind, prefs, href, translation
     const item={ id,body,kind };
     let active=true;
     let timer:ReturnType<typeof setTimeout> | undefined;
-    const run=(attempt:number)=>void getTranslation(item,{ source:known,target,fallback:prefs.fallback }).then(result=>{
+    const run=(attempt:number)=>void getTranslation(item,{ source:known,target }).then(result=>{
       if (active) { setFetched(result); setFailure(undefined); }
     }).catch(error=>{
       if (!active) return;
-      // Recover quietly. A manual retry appears only once waiting has not helped.
-      const wait=error instanceof TranslationDelay ? error.retryAfter : 30;
-      if (prefs.fallback && wait<=90 && attempt<2) timer=setTimeout(()=>run(attempt+1),wait*1000+Math.random()*1500);
-      else setFailure(packet);
+      // The server spaces retries further apart each time. Keep following it, and offer a manual retry once the first has not helped.
+      const wait=error instanceof TranslationDelay ? error.retryAfter : 15*2**attempt;
+      if (wait<=900 && attempt<6) timer=setTimeout(()=>run(attempt+1),wait*1000+Math.random()*1500);
+      if (attempt) setFailure(packet);
     });
-    // Start just before a card scrolls into view.
+    // Cover the loaded page, so scrolling never meets an untranslated joke. Later pages wait until they load.
     const observer=new IntersectionObserver(entries=>{
       if (!entries.some(entry=>entry.isIntersecting)) return;
       observer.disconnect();
       run(0);
-    },{ root:content.current.closest(".feed-scroll"),rootMargin:"500px 0px" });
+    },{ root:content.current.closest(".feed-scroll"),rootMargin:"4000px 0px" });
     observer.observe(content.current);
     return ()=>{ active=false; clearTimeout(timer); observer.disconnect(); };
-  },[id,body,kind,known,target,packet,needed,prefs.automatic,prefs.fallback]);
+  },[id,body,kind,known,target,packet,needed,prefs.automatic]);
 
   const different = text && text.source !== target && text.value.trim() !== body.trim() ? text : undefined;
   const translated = !original && (prefs.automatic || fetched) ? different : undefined;
@@ -210,7 +210,7 @@ export function ContentText({ id, body, language, kind, prefs, href, translation
     setFailure(undefined);
     setStatus("Preparing translation…");
     try {
-      const result = await getTranslation({ id,body,kind },{ source:known,target,fallback:prefs.fallback });
+      const result = await getTranslation({ id,body,kind },{ source:known,target });
       setFetched(result);
       setOriginal(false);
       setStatus(result.source === target ? t("Already in {language}.").replace("{language}",name(target)) : "");

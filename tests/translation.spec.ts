@@ -55,6 +55,19 @@ test("a batch shares provider work, persists results and arrives inside later fe
   } finally { data.close(); }
 });
 
+test("a failed translation recovers without anyone pressing retry",async ({page,request},info)=>{
+  await request.get("/api/nobio");
+  const data=fixtures(info.config.metadata.database);
+  try {
+    const id=data.post("fixture flaky Beim ersten Mal klappt es nicht.","de");
+    let requests=0;
+    page.on("request",item=>{ if (item.url().endsWith("/api/translate")) requests++; });
+    await page.goto("/p/"+id);
+    await expect(page.locator("article .post-body")).toHaveText("Recovered translated card",{timeout:20000});
+    expect(requests).toBe(2);
+  } finally { data.close(); }
+});
+
 test("unknown languages are identified once, unsupported ones still translate, and failures back off",async ({request},info)=>{
   await request.get("/api/nobio");
   const data=fixtures(info.config.metadata.database);
@@ -189,7 +202,7 @@ test("a slow provider leaves the original readable with a retry",async ({page,re
   try {
     data.post("fixture slow Übersetzung dauert zu lange.","de");
     await page.addInitScript(()=>{
-      localStorage.setItem("nobio-world",JSON.stringify({fallback:true,automatic:false}));
+      localStorage.setItem("nobio-world",JSON.stringify({automatic:false,version:2}));
       Object.defineProperty(window,"Translator",{value:undefined});
     });
     await page.goto("/");
@@ -233,17 +246,17 @@ test("a downloadable browser model does not start and retry remains available",a
   const id=randomUUID();
   database.prepare("INSERT INTO sessions VALUES (?,0)").run(owner);
   database.prepare("INSERT INTO posts (id,owner,created,body,language) VALUES (?,?,?,?,?)")
-    .run(id,owner,Date.now(),"Fixture Browsermodell bleibt unbegrenzt hängen.","de");
+    .run(id,owner,Date.now(),"fixture broken Browsermodell bleibt unbegrenzt hängen.","de");
   try {
     await page.addInitScript(()=>{
-      localStorage.setItem("nobio-world",JSON.stringify({automatic:false,fallback:false}));
+      localStorage.setItem("nobio-world",JSON.stringify({automatic:false,version:2}));
       Object.defineProperty(window,"Translator",{value:{
         availability:async ()=>"downloadable",
         create:()=>{ document.body.dataset.unexpectedDownload="true"; return new Promise(()=>{}); },
       }});
     });
     await page.goto("/");
-    const post=page.locator("article").filter({hasText:"Fixture Browsermodell"});
+    const post=page.locator("article").filter({hasText:"fixture broken Browsermodell"});
     await post.getByRole("button",{name:"Translate to English"}).click();
     await expect(post.getByRole("button",{name:"Retry translation"})).toBeVisible();
     await expect(page.locator("body")).not.toHaveAttribute("data-unexpected-download","true");
@@ -259,12 +272,11 @@ test("a visible joke uses an installed model automatically and can return to the
   const database=new DatabaseSync(info.config.metadata.database as string);
   const owner=randomUUID();
   const id=randomUUID();
-  const original="Dieses automatische Übersetzungsbeispiel ist isoliert.";
+  const original="fixture broken Dieses automatische Beispiel ist isoliert.";
   database.prepare("INSERT INTO sessions VALUES (?,0)").run(owner);
   database.prepare("INSERT INTO posts (id,owner,created,body,language) VALUES (?,?,?,?,?)").run(id,owner,Date.now(),original,"de");
   try {
     await page.addInitScript(()=>{
-      localStorage.setItem("nobio-world",JSON.stringify({fallback:false}));
       Object.defineProperty(window,"Translator",{value:{
         availability:async ()=>"available",
         create:async ()=>({translate:async ()=>"Isolated automatic translation fixture.",destroy() {}}),
@@ -279,6 +291,18 @@ test("a visible joke uses an installed model automatically and can return to the
     database.prepare("DELETE FROM sessions WHERE id=?").run(owner);
     database.close();
   }
+});
+
+test("settings saved by an earlier release cannot leave jokes untranslated",async ({page,request},info)=>{
+  await request.get("/api/nobio");
+  const data=fixtures(info.config.metadata.database);
+  try {
+    const id=data.post("fixture echo Alte Einstellungen dürfen nichts blockieren.","de");
+    await page.addInitScript(()=>localStorage.setItem("nobio-world",JSON.stringify({language:"en",interfaceVersion:1,automatic:false,fallback:false})));
+    await page.goto("/p/"+id);
+    await expect(page.locator("article .post-body")).toHaveText("Isolated translated card");
+    await expect(page.getByRole("button",{name:"Retry translation"})).toHaveCount(0);
+  } finally { data.close(); }
 });
 
 test("server translation appears automatically on the feed and Pulse using the same cached text",async ({page,request},info)=>{
