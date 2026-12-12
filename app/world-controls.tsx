@@ -120,6 +120,7 @@ function WorldView() {
     {failed && !data ? <p className="world-note" role="status">{t("Activity is temporarily unavailable.")}</p> : <dl className="world-metrics" aria-busy={!data}>
       {totals.map(([count,label]) => <div key={label}><dt>{t(label)}</dt><dd>{count?.toLocaleString(language) ?? "–"}</dd></div>)}
     </dl>}
+    {!!data?.originals && <p className="world-note">{t("Jokes shared includes {count} JustKiddingBro originals.").replace("{count}",data.originals.toLocaleString(language))}</p>}
   </>;
 }
 

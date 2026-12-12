@@ -322,5 +322,6 @@
   "Post on X": "发布到 X",
   "JustKiddingBro originals": "JustKiddingBro 原创",
   "Inspired by {country}": "灵感来自{country}",
-  "Enter 1–3500 characters.": "Enter 1–3500 characters."
+  "Enter 1–3500 characters.": "Enter 1–3500 characters.",
+  "Jokes shared includes {count} JustKiddingBro originals.": "已分享的笑话中包含 {count} 篇 JustKiddingBro 原创。"
 }

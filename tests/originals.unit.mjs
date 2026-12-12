@@ -4,9 +4,9 @@ import { mkdtempSync } from "node:fs";
 import { registerHooks } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { minuteOf, originals } from "../scripts/schedule-originals.mjs";
+import { minuteOf, originals, sent } from "../scripts/schedule-originals.mjs";
 
-const list = originals(), start = Date.UTC(2026,11,12,12), at = index => start+minuteOf(index)*60000;
+const list = originals(), start = Date.UTC(2026,11,12,12), at = index => start+(minuteOf(index+sent)-minuteOf(sent))*60000;
 let store, queue, db;
 before(async () => {
   Object.assign(process.env,{ APP_SECRET:"s".repeat(40),NOBIO_PAGE_CACHE:"off" });
@@ -23,14 +23,15 @@ const load = () => list.forEach((item,index) => db.prepare("INSERT OR IGNORE INT
   .run(item.id,item.body,item.language,item.english,item.inspired,at(index)));
 const published = () => db.prepare("SELECT id,created,country FROM posts WHERE inspired IS NOT NULL ORDER BY created").all();
 
-test("there are 50 different stories of 100 to 500 words from at least 30 countries",() => {
-  assert.equal(new Set(list.map(item => item.body)).size,50);
+test("the rest of the 50 stories are different, short and long, from at least 30 countries",() => {
+  assert.equal(new Set(list.map(item => item.body)).size,50-sent);
   assert.ok(new Set(list.map(item => item.inspired)).size>=30);
   for (const { id,body,language } of list) {
     const words = [...new Intl.Segmenter(language,{ granularity:"word" }).segment(body)].filter(part => part.isWordLike).length;
-    assert.ok(words>=100 && words<=500,id+" has "+words+" words");
+    assert.ok(words<=500,id+" has "+words+" words");
+    assert.ok(language === "en" || list.find(item => item.id === id).english);
   }
-  assert.deepEqual(list.map((_,index) => index ? minuteOf(index)-minuteOf(index-1) : 2),[2,3,4,5,6].flatMap(gap => Array(10).fill(gap)));
+  assert.deepEqual(Array.from({ length:50 },(_,index) => index ? minuteOf(index)-minuteOf(index-1) : 2),[2,3,4,5,6].flatMap(gap => Array(10).fill(gap)));
 });
 
 test("each is published once, on time, labeled and without a location, and then it stops",async () => {
@@ -40,18 +41,20 @@ test("each is published once, on time, labeled and without a location, and then 
     await Promise.all([1,2,3].map(() => queue.publishOriginals(at(turn))));
     assert.equal(published().length,turn+1);
   }
-  assert.equal(await queue.publishOriginals(at(49)),null);
+  assert.equal(await queue.publishOriginals(at(list.length-1)),null);
   load();
-  assert.equal(await queue.publishOriginals(at(49)+86400000),null);
+  assert.equal(await queue.publishOriginals(at(list.length-1)+86400000),null);
   assert.deepEqual(published().map(row => row.created),list.map((_,index) => at(index)));
   assert.ok(published().every(row => row.country === null));
-  const { posts } = await store.feedPage("Latest",0,at(49),"en");
-  assert.equal(posts[0].id,"original-50");
-  assert.equal(posts[0].inspired,list[49].inspired);
-  assert.equal(posts[0].translation.value,list[49].english);
+  const { posts } = await store.feedPage("Latest",0,at(list.length-1),"en");
+  assert.equal(posts[0].id,list.at(-1).id);
+  assert.equal(posts[0].inspired,list.at(-1).inspired);
+  const translated = posts.find(post => post.language !== "en");
+  assert.equal(translated.translation.value,list.find(item => item.id === translated.id).english);
   assert.ok(!JSON.stringify(posts).includes("community-starters"));
-  const { jokes,regions } = await store.worldActivity();
-  assert.equal(jokes,0); assert.deepEqual(regions,[]);
+  const { jokes,originals:ours,countries,members,regions } = await store.worldActivity();
+  assert.equal(jokes,list.length); assert.equal(ours,list.length);
+  assert.equal(countries,0); assert.equal(members,0); assert.deepEqual(regions,[]);
   assert.equal(await store.viewer("community-starters"),null);
 });
 

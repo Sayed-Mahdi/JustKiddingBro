@@ -293,7 +293,7 @@ test("textured country polygons are selectable and the totals are real", async (
   `, String(info.config.metadata.database)]);
   const world = await (await request.get("/api/world")).json();
   expect(world).toEqual({
-    countries: 3, members: before.members+17, jokes: before.jokes+4, reactions: before.reactions+3,
+    countries: 3, members: before.members+17, jokes: before.jokes+4, originals: before.originals, reactions: before.reactions+3,
     regions: ["AU","BE","DE"].map(country => ({ country, jokes: 1 })),
   });
   expect(JSON.stringify(world)).not.toContain("isolated-presence-test");

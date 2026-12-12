@@ -322,5 +322,6 @@
   "Post on X": "Xに投稿",
   "JustKiddingBro originals": "JustKiddingBroオリジナル",
   "Inspired by {country}": "{country}にちなんだ話",
-  "Enter 1–3500 characters.": "Enter 1–3500 characters."
+  "Enter 1–3500 characters.": "Enter 1–3500 characters.",
+  "Jokes shared includes {count} JustKiddingBro originals.": "投稿されたジョークにはJustKiddingBroオリジナル{count}件が含まれます。"
 }

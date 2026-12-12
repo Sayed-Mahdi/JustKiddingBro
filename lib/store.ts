@@ -369,7 +369,7 @@ const worldLifetime = ({ size }: Sized) => Math.max(60,Math.min(3600,size/15));
 export const worldActivity = async () => (await cached("world-totals",worldLifetime,async (): Promise<Sized> => {
   const [shared,totals,members,size] = (await db().batch<Row>([
     sql("SELECT country,COUNT(*) jokes FROM posts WHERE hidden=0 AND country IS NOT NULL GROUP BY country"),
-    sql("SELECT COUNT(*) jokes,COALESCE(SUM(reactions),0) reactions FROM posts WHERE hidden=0 AND inspired IS NULL"),
+    sql("SELECT COUNT(*) jokes,COUNT(inspired) originals,COALESCE(SUM(reactions),0) reactions FROM posts WHERE hidden=0"),
     // Signing out or restoring ends the first session, but the account is still there. Deleting one leaves none of these.
     sql(`SELECT COUNT(*) n FROM sessions WHERE expires>0 OR id IN (SELECT owner FROM guest_tokens UNION ALL SELECT owner FROM google_accounts
       UNION ALL SELECT owner FROM recovery_email UNION ALL SELECT owner FROM recovery)`),
@@ -377,7 +377,7 @@ export const worldActivity = async () => (await cached("world-totals",worldLifet
   ])).map(result => result.results);
   const regions = shared.map(row => ({ country:String(row.country),jokes:Number(row.jokes) }))
     .sort((a,b) => b.jokes-a.jokes || a.country.localeCompare(b.country));
-  return { size:Number(size[0].n),activity:{ countries:regions.length,members:Number(members[0].n),jokes:Number(totals[0].jokes),reactions:Number(totals[0].reactions),regions } };
+  return { size:Number(size[0].n),activity:{ countries:regions.length,members:Number(members[0].n),jokes:Number(totals[0].jokes),originals:Number(totals[0].originals),reactions:Number(totals[0].reactions),regions } };
 })).activity;
 
 export const keyedDigest = (purpose: string, value: string) => {
