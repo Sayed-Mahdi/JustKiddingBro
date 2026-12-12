@@ -2,11 +2,11 @@
 import { registerHooks } from "node:module";
 
 const hooks=registerHooks({resolve:(specifier,context,next)=>next(context.parentURL?.includes("/lib/") && specifier.startsWith("./") && !specifier.endsWith(".ts") ? specifier+".ts" : specifier,context)});
-const { provider,translateTexts }=await import("../lib/translation-provider.ts");
+const { providers,translateTexts }=await import("../lib/translation-provider.ts");
 hooks.deregister();
-const config=provider(false);
+const [config]=providers(false).filter(item=>!process.env.VERIFY_ENGINE || item.engine===process.env.VERIFY_ENGINE);
 if (!config) {
-  console.error("No translation provider is configured. Set NOBIO_AZURE_TRANSLATOR_KEY, or NOBIO_TRANSLATION_URL for a local model.");
+  console.error("No translation provider is configured. Set CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN, or NOBIO_TRANSLATION_URL for a local model.");
   process.exit(2);
 }
 console.log(`Provider: ${config.engine} at ${new URL(config.endpoint).host}. Languages are detected, not supplied.`);

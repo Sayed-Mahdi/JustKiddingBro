@@ -1,6 +1,6 @@
 import { claimLocal, finishLocal } from "./local-translations";
 import { hostedTranslationBatch } from "./supabase-server";
-import { ProviderRejection, translateTexts, WrongLanguage, type Provider } from "./translation-provider";
+import { ProviderRejection, translateTexts, UnknownLanguage, WrongLanguage, type Provider } from "./translation-provider";
 import type { ContentKind } from "./translation";
 
 export type TranslationItem = { kind: ContentKind; id: string };
@@ -10,33 +10,39 @@ export type Claim = TranslationItem & (
 export type Finished = TranslationItem & ({ value: string; source: string } | { error: true; refund: boolean });
 export const batchLimit = 24;
 
-// Defaults stay under the Azure F0 allowance of two million characters a month, consumed evenly at two million an hour.
+// Workers AI gives 10,000 free neurons a day, and M2M100 costs 31,050 per million tokens, so about 322,000 tokens.
+// Jokes measured 0.7 tokens per character, input and output together, and 1.8 at worst: 150,000 characters fit either way.
+// The fallback's own free tier, Azure F0, stops by itself at two million characters a month.
 export function translationBudget(environment: Record<string,string | undefined> = process.env) {
   const limit = (name: string, fallback: number) => {
     const value = Number(environment[name]);
     return Number.isSafeInteger(value) && value>0 ? value : fallback;
   };
-  const perMonth = limit("NOBIO_TRANSLATION_MONTHLY_CHARS",1_900_000);
-  return { perMonth, perDay:limit("NOBIO_TRANSLATION_DAILY_CHARS",Math.ceil(perMonth/10)), perMinute:limit("NOBIO_TRANSLATION_MINUTE_CHARS",30_000) };
+  const perDay = limit("NOBIO_TRANSLATION_DAILY_CHARS",150_000);
+  return { perMonth:limit("NOBIO_TRANSLATION_MONTHLY_CHARS",perDay*31), perDay, perMinute:limit("NOBIO_TRANSLATION_MINUTE_CHARS",25_000) };
 }
 
 // While a provider is down, cached text is still served and nobody waits on calls that cannot succeed.
-let pausedUntil = 0;
-let consecutiveFailures = 0;
+const health = new Map<string,{ failures: number; pausedUntil: number }>();
+const healthOf = (config: Provider) => health.get(config.engine) ?? health.set(config.engine,{ failures:0,pausedUntil:0 }).get(config.engine)!;
 function providerFailed(config: Provider, error: unknown) {
   const { message,name,cause } = error instanceof Error ? error : new Error(String(error));
   const code = (cause as { code?: string } | undefined)?.code;
-  // One badly translated joke says nothing about whether the provider is up.
-  if (!(error instanceof WrongLanguage)) consecutiveFailures++;
+  const state = healthOf(config);
+  // One odd joke says nothing about whether the provider is up.
+  if (!(error instanceof WrongLanguage || error instanceof UnknownLanguage)) state.failures++;
   // A refused connection or rejected key will not fix itself. Anything else gets three tries.
-  const outage = code === "ECONNREFUSED" || /HTTP (401|403|404|429)/.test(message) || consecutiveFailures>=3;
+  const outage = code === "ECONNREFUSED" || /HTTP (401|403|404|429)/.test(message) || state.failures>=3;
+  // Workers AI answers 429 once the free allocation is gone, which can last until midnight UTC.
+  const pause = config.engine === "cloudflare" && message.endsWith("HTTP 429") ? 600 : 60;
   // Never log the text being translated.
-  console.error(`[translation] ${config.engine} at ${new URL(config.endpoint).host} failed: ${code ?? (name === "SyntaxError" ? "unreadable response" : message)}${outage ? ". Pausing calls for 60 seconds." : ""}`);
-  if (outage) pausedUntil = Date.now()+60000;
+  console.error(`[translation] ${config.engine} at ${new URL(config.endpoint).host} failed: ${code ?? (name === "SyntaxError" ? "unreadable response" : message)}${outage ? `. Pausing calls for ${pause} seconds.` : ""}`);
+  if (outage) state.pausedUntil = Date.now()+pause*1000;
 }
 
-export async function translateBatch(hosted: boolean, config: Provider, items: TranslationItem[], target: string, lease: string): Promise<Claim[]> {
-  const wait = Math.ceil((pausedUntil-Date.now())/1000);
+export async function translateBatch(hosted: boolean, available: Provider[], items: TranslationItem[], target: string, lease: string): Promise<Claim[]> {
+  const config = available.find(item => healthOf(item).pausedUntil<=Date.now()) ?? available[0];
+  const wait = Math.ceil((healthOf(config).pausedUntil-Date.now())/1000);
   const budget = wait>0 ? { perMinute:0,perDay:0,perMonth:0 } : translationBudget();
   const claims = hosted
     ? await hostedTranslationBatch("claim",{ target,lease,engine:config.engine,items,...budget }) as Claim[]
@@ -52,7 +58,7 @@ export async function translateBatch(hosted: boolean, config: Provider, items: T
       const results = await translateTexts(config,group.map(item => item.body),source,target);
       const failure = results.find(result => result.status === "rejected");
       if (failure) providerFailed(config,failure.reason);
-      else consecutiveFailures = 0;
+      else healthOf(config).failures = 0;
       return group.map(({ kind,id },index) => {
         const result = results[index];
         return result.status === "fulfilled" ? { kind,id,...result.value }

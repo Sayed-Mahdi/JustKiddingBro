@@ -3,7 +3,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import { NextRequest, NextResponse } from "next/server";
 import { localBackendAllowed } from "../../../lib/local-config";
 import { hostedBackend, hostedRequestAllowed } from "../../../lib/supabase-server";
-import { provider } from "../../../lib/translation-provider";
+import { providers } from "../../../lib/translation-provider";
 import { batchLimit, translateBatch, type Claim, type TranslationItem } from "../../../lib/server-translation";
 import { isInterfaceLocale } from "../../../lib/interface-locale";
 
@@ -16,7 +16,7 @@ export async function POST(request: NextRequest) {
     "Cache-Control":"private, no-store","Server-Timing":"translation;dur="+(performance.now()-started).toFixed(1),
   } });
   const hosted = hostedBackend();
-  const config = provider(hosted);
+  const config = providers(hosted);
   if (!config || !(hosted ? hostedRequestAllowed(request) : localBackendAllowed(request.headers.get("host")))) {
     return send({ error:"Server translation is disabled on this instance." },503);
   }

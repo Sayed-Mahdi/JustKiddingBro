@@ -1,18 +1,24 @@
 import { localTranslationEndpoint } from "./local-config";
-import { confidentLanguage, likelyLanguage, plausibleTranslation } from "./detect-language";
+import { confidentLanguage, detectLanguage, likelyLanguage, plausibleTranslation } from "./detect-language";
 
-export type Provider = { engine: "ollama" | "loopback" | "azure" | "deepl"; endpoint: string; secret?: string; model?: string };
+export type Provider = { engine: "cloudflare" | "ollama" | "loopback" | "azure" | "deepl"; endpoint: string; secret?: string; model?: string };
 export type Translated = { value: string; source: string };
 
-export function provider(hosted: boolean): Provider | null {
+// In order of preference. Later ones are used only while an earlier one is down.
+export function providers(hosted: boolean): Provider[] {
+  const account = process.env.CLOUDFLARE_ACCOUNT_ID;
+  const token = process.env.CLOUDFLARE_API_TOKEN;
   const azure = process.env.NOBIO_AZURE_TRANSLATOR_KEY;
   const deepL = process.env.NOBIO_DEEPL_API_KEY;
   const local = hosted ? null : localTranslationEndpoint(process.env.NOBIO_TRANSLATION_URL);
-  if (local?.pathname === "/api/chat") return { engine:"ollama",endpoint:local.href,model:process.env.NOBIO_TRANSLATION_MODEL || "qwen3.5:9b" };
-  if (local) return { engine:"loopback",endpoint:local.href,secret:process.env.NOBIO_TRANSLATION_API_KEY };
-  if (azure) return { engine:"azure",endpoint:"https://api.cognitive.microsofttranslator.com/translate",secret:azure };
-  if (deepL) return { engine:"deepl",endpoint:"https://api-free.deepl.com/v2/translate",secret:deepL };
-  return null;
+  return [
+    ...(account && /^[a-f0-9]{32}$/.test(account) && token ? [{ engine:"cloudflare" as const,secret:token,
+      endpoint:`https://api.cloudflare.com/client/v4/accounts/${account}/ai/run/@cf/meta/m2m100-1.2b` }] : []),
+    ...(local?.pathname === "/api/chat" ? [{ engine:"ollama" as const,endpoint:local.href,model:process.env.NOBIO_TRANSLATION_MODEL || "qwen3.5:9b" }]
+      : local ? [{ engine:"loopback" as const,endpoint:local.href,secret:process.env.NOBIO_TRANSLATION_API_KEY }] : []),
+    ...(azure ? [{ engine:"azure" as const,endpoint:"https://api.cognitive.microsofttranslator.com/translate",secret:azure }] : []),
+    ...(deepL ? [{ engine:"deepl" as const,endpoint:"https://api-free.deepl.com/v2/translate",secret:deepL }] : []),
+  ];
 }
 
 // An HTTP rejection was not metered. A timeout might have been.
@@ -64,6 +70,36 @@ Reply as JSON: "translation" is the text in ${names.of(target)}, and only in ${n
   return translate(.2).catch(error => error instanceof WrongLanguage ? translate(.7) : Promise.reject(error));
 }
 
+export class UnknownLanguage extends ProviderRejection {
+  constructor() { super("The source language could not be identified"); }
+}
+
+// M2M100 drops whole sentences from longer text, which loses the setup, and turns emoji into question marks.
+// Sentences go one at a time. Emoji, spacing and line breaks never leave the server.
+export function sentences(text: string) {
+  const pieces = text.split(/((?:\p{Extended_Pictographic}|\p{Regional_Indicator}|[\u200d\ufe0f\u{1f3fb}-\u{1f3ff}])+|\s*\n\s*)/u);
+  return pieces.flatMap(piece => piece.split(/(?<=[.!?…।۔؟]["'”’»)\]]*)(\s+)(?=[^\s\p{Ll}])|(?<=[。！？][」』”’）]*)(?![。！？」』”’）と])/u))
+    .filter(piece => piece).map(value => ({ value,translate:/\p{L}/u.test(value) }));
+}
+
+async function askCloudflare(config: Provider, text: string, known: string | null, target: string, slot: <T>(run: () => Promise<T>) => Promise<T>) {
+  const source = known ?? detectLanguage(text);
+  if (!source) throw new UnknownLanguage();
+  if (source === target) return checked(text,source,source,text,target);
+  const parts = await Promise.all(sentences(text).map(async ({ value,translate }) => {
+    if (!translate) return value;
+    const core = value.trim();
+    const data = await slot(() => post(new URL(config.endpoint),{ Authorization:"Bearer "+config.secret },{ text:core,source_lang:source,target_lang:target },10000));
+    const translated = data?.result?.translated_text;
+    if (typeof translated !== "string" || !translated.trim()) throw new Error("Invalid translation response");
+    return value.replace(core,() => translated.trim());
+  }));
+  // Languages written without spaces between sentences need one when translated into a language that uses them.
+  const spaced = !["ja","zh"].includes(target);
+  const value = parts.reduce((all,part) => all+(spaced && /[.!?…।۔؟]["'”’»]*$/u.test(all) && /^[\p{L}\p{N}“"«¿¡]/u.test(part) ? " " : "")+part,"");
+  return checked(value,source,source,text,target);
+}
+
 // Each joke is sent whole so the provider sees the setup together with the punchline.
 export async function translateTexts(config: Provider, texts: string[], source: string | null, target: string): Promise<PromiseSettledResult<Translated>[]> {
   const url = new URL(config.endpoint);
@@ -83,6 +119,17 @@ export async function translateTexts(config: Provider, texts: string[], source: 
     };
     await Promise.all(Array.from({ length:4 },worker));
     return results;
+  }
+  if (config.engine === "cloudflare") {
+    // Workers AI takes one text per call and allows 720 calls a minute.
+    let running = 0;
+    const waiting: (() => void)[] = [];
+    const slot = async <T>(run: () => Promise<T>) => {
+      if (running>=10) await new Promise<void>(resolve => waiting.push(resolve));
+      running++;
+      try { return await run(); } finally { running--; waiting.shift()?.(); }
+    };
+    return Promise.allSettled(texts.map(text => askCloudflare(config,text,source,target,slot)));
   }
   if (config.engine === "azure") {
     const name = (code: string) => code === "zh" ? "zh-Hans" : code;

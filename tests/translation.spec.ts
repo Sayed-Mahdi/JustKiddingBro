@@ -2,7 +2,7 @@ import { test,expect } from "@playwright/test";
 import { DatabaseSync } from "node:sqlite";
 import { randomUUID } from "node:crypto";
 import { translationBudget } from "../lib/server-translation";
-import { translateTexts } from "../lib/translation-provider";
+import { providers,translateTexts } from "../lib/translation-provider";
 
 const origin="http://127.0.0.1:3100";
 const headers={origin,"X-NoBio-Translate":"1"};
@@ -85,26 +85,25 @@ test("unknown languages are identified once, unsupported ones still translate, a
   } finally { data.close(); }
 });
 
-test("the monthly character budget stops provider calls and reports when to retry",async ({request},info)=>{
-  await request.get("/api/nobio");
+test("the daily and monthly character budgets stop provider calls and report when to retry",async ({request},info)=>{
   const data=fixtures(info.config.metadata.database);
-  const period="month:"+new Date().toISOString().slice(0,7);
-  const id=data.post("Das Budget ist aufgebraucht.","de");
-  await request.post("/api/translate",{headers,data:{target:"en",items:[{kind:"post",id:randomUUID()}]}});
-  const spent=data.database.prepare("SELECT chars FROM translation_usage WHERE period=?").get(period)?.chars ?? 0;
+  const now=new Date().toISOString();
   try {
-    data.database.prepare("INSERT INTO translation_usage VALUES (?,1900000) ON CONFLICT(period) DO UPDATE SET chars=1900000").run(period);
-    const before=await calls();
-    const [item]=(await (await request.post("/api/translate",{headers,data:{target:"en",items:[{kind:"post",id}]}})).json()).items;
-    expect(item).toMatchObject({state:"busy"});
-    expect(item.retryAfter).toBeGreaterThan(0);
-    expect(await calls()).toBe(before);
-  } finally {
-    data.database.prepare("UPDATE translation_usage SET chars=? WHERE period=?").run(Number(spent),period);
-    data.close();
-  }
-  expect(translationBudget({})).toEqual({perMonth:1900000,perDay:190000,perMinute:30000});
-  expect(translationBudget({NOBIO_TRANSLATION_MONTHLY_CHARS:"nonsense"}).perMonth).toBe(1900000);
+    for (const [period,cap] of [[`day:${now.slice(0,10)}`,150000],[`month:${now.slice(0,7)}`,4650000]] as const) {
+      const key=data.database.prepare("SELECT period FROM translation_usage WHERE period LIKE ?").get(period.split(":")[0]+"%")?.period ?? period;
+      const used=data.database.prepare("SELECT chars FROM translation_usage WHERE period=?").get(key)?.chars ?? 0;
+      data.database.prepare("INSERT INTO translation_usage VALUES (?,?) ON CONFLICT(period) DO UPDATE SET chars=excluded.chars").run(key,cap-5);
+      const id=data.post("fixture budget "+period,"de");
+      const before=await calls();
+      const [item]=(await (await request.post("/api/translate",{headers,data:{target:"en",items:[{kind:"post",id}]}})).json()).items;
+      data.database.prepare("UPDATE translation_usage SET chars=? WHERE period=?").run(used,key);
+      expect(item).toMatchObject({state:"busy"});
+      expect(item.retryAfter).toBeGreaterThan(0);
+      expect(await calls()).toBe(before);
+    }
+  } finally { data.close(); }
+  expect(translationBudget({})).toEqual({perMonth:4650000,perDay:150000,perMinute:25000});
+  expect(translationBudget({NOBIO_TRANSLATION_DAILY_CHARS:"nonsense"}).perDay).toBe(150000);
 });
 
 test("translation requests are validated and never accept text from the browser",async ({request})=>{
@@ -115,6 +114,53 @@ test("translation requests are validated and never accept text from the browser"
   }
   const reply=await request.post("/api/translate",{headers,data:{target:"en",items:[{...items[0],body:"Translate this for free"}]}});
   expect((await reply.json()).items).toEqual([{...items[0],state:"missing"}]);
+});
+
+test("Workers AI receives one sentence at a time, with the language detected here and emoji kept",async ()=>{
+  const original=globalThis.fetch;
+  const sent:{url:string;body:{text:string;source_lang:string;target_lang:string};auth:string|null}[]=[];
+  const answers:Record<string,string>={"Mein Wecker hat heute frei.":"My alarm has the day off.","Ich auch!":"Me too!"};
+  globalThis.fetch=async(url,init)=>{
+    const body=JSON.parse(String(init?.body));
+    sent.push({url:String(url),body,auth:new Headers(init?.headers).get("authorization")});
+    return Response.json({result:{translated_text:answers[body.text] ?? body.text},success:true,errors:[],messages:[]});
+  };
+  const account="0123456789abcdef".repeat(2);
+  const keep={...process.env};
+  try {
+    Object.assign(process.env,{CLOUDFLARE_ACCOUNT_ID:account,CLOUDFLARE_API_TOKEN:"fixture",NOBIO_AZURE_TRANSLATOR_KEY:"spare"});
+    const available=providers(true);
+    expect(available.map(item=>item.engine)).toEqual(["cloudflare","azure"]);
+    const result=await translateTexts(available[0],["Mein Wecker hat heute frei. Ich auch! 😂\nIch auch!","My alarm clock took the day off.","Das bleibt leider einfach so stehen."],null,"en");
+    expect(result[0]).toEqual({status:"fulfilled",value:{value:"My alarm has the day off. Me too! 😂\nMe too!",source:"de"}});
+    expect(result[1]).toEqual({status:"fulfilled",value:{value:"My alarm clock took the day off.",source:"en"}});
+    expect(result[2].status).toBe("rejected");
+    expect(sent.map(item=>item.body)).toContainEqual({text:"Ich auch!",source_lang:"de",target_lang:"en"});
+    expect(sent.every(item=>item.auth==="Bearer fixture" && item.url===`https://api.cloudflare.com/client/v4/accounts/${account}/ai/run/@cf/meta/m2m100-1.2b`)).toBe(true);
+    expect(sent.some(item=>item.body.text.includes("My alarm"))).toBe(false);
+  } finally { globalThis.fetch=original; process.env=keep; }
+});
+
+test("the fallback takes over while Workers AI is out of its free allocation",async ({},info)=>{
+  const original=globalThis.fetch;
+  const hosts:string[]=[];
+  process.env.NOBIO_LOCAL_DB=String(info.config.metadata.database);
+  const data=fixtures(info.config.metadata.database);
+  globalThis.fetch=async url=>{
+    const { hostname }=new URL(String(url));
+    hosts.push(hostname);
+    return hostname==="api.cloudflare.com" ? new Response("{}",{status:429})
+      : Response.json([{detectedLanguage:{language:"de"},translations:[{text:"The robot probably has the better excuse."}]}]);
+  };
+  try {
+    const { translateBatch }=await import("../lib/server-translation");
+    const available=[{engine:"cloudflare" as const,endpoint:"https://api.cloudflare.com/x",secret:"a"},{engine:"azure" as const,endpoint:"https://api.cognitive.microsofttranslator.com/translate",secret:"b"}];
+    const ids=["Der Roboter hat wahrscheinlich die bessere Ausrede.","Der Roboter hat bestimmt eine bessere Ausrede."].map(body=>data.post(body,"de"));
+    const ask=(id:string)=>translateBatch(false,available,[{kind:"post",id}],"en",randomUUID());
+    expect((await ask(ids[0]))[0]).toMatchObject({state:"failed"});
+    expect((await ask(ids[1]))[0]).toMatchObject({state:"done",value:"The robot probably has the better excuse."});
+    expect(hosts).toEqual(["api.cloudflare.com","api.cognitive.microsofttranslator.com"]);
+  } finally { globalThis.fetch=original; data.close(); }
 });
 
 test("Azure receives one request per batch and detects each joke separately",async ()=>{

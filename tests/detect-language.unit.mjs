@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { confidentLanguage,likelyLanguage,plausibleTranslation } from "../lib/detect-language.ts";
+import { confidentLanguage,detectLanguage,likelyLanguage,plausibleTranslation } from "../lib/detect-language.ts";
 
 const samples=[
   ["en","My boss said dress for the job you want. I came in pajamas."],["en","I told my wife she was drawing her eyebrows too high. She looked surprised."],
@@ -44,4 +44,18 @@ test("text handed back in the wrong language is rejected",()=>{
   assert.equal(plausibleTranslation("내 알람시계는 오늘 휴가예요.","내 알람시계는 오늘 휴가예요.","hi","hi"),false);
   assert.equal(plausibleTranslation(portuguese,portuguese,"en","en"),true,"an uncertain language is left to the provider");
   assert.equal(plausibleTranslation("The Korean word 오빠 does a lot of work in this very short sentence.","오빠라는 말은 이 짧은 문장에서 정말 많은 일을 한다.","ko","en"),true);
+});
+
+test("short jokes are identified by everyday words",()=>{
+  for (const [language,text] of Object.entries({en:"why 6 is afraid of 7",es:"Y esa segunda reunión pudo ser un correo.",fr:"Mon réveil a posé un jour de congé.",id:"Jam weker saya hari ini ambil cuti.",
+    it:"La mia sveglia si è presa un giorno libero.",pt:"Meu despertador tirou o dia de folga.",nl:"Mijn wekker heeft vandaag vrij genomen.",pl:"Mój budzik wziął dziś wolne.",tr:"Çalar saatim bugün izin aldı.",hi:"मेरी घड़ी भी काम नहीं करती।",ar:"أخذ منبهي إجازة اليوم."})) {
+    assert.equal(detectLanguage(text),language,text);
+  }
+  assert.equal(detectLanguage("bro😂"),"en");
+});
+
+test("a translation that repeats the original sentence is rejected",()=>{
+  const original="bro really said 'trust me' and then googled it in front of me";
+  assert.equal(plausibleTranslation(original+". ブラザーは本当に「私を信頼してください」と言って、私の前でそれをググりました。",original,"en","ja"),false);
+  assert.equal(plausibleTranslation("ブラザーは「trust me」と言って、私の前でそれをググりました。",original,"en","ja"),true);
 });
