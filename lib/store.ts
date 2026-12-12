@@ -83,12 +83,12 @@ const list = (ids: Iterable<string>) => JSON.stringify([...ids]);
 
 async function withThreads(posts: BarePost[], language: string | null): Promise<Post[]> {
   if (!posts.length) return [];
-  const { results } = await sql(`SELECT id,post,parent,body,created,depth,country,language FROM (
+  const { results } = await sql(`SELECT id,post,parent,body,created,depth,country,language,owner='community-starters' house FROM (
       SELECT *,ROW_NUMBER() OVER (PARTITION BY post ORDER BY created,id) place FROM comments WHERE post ${listed}
-    ) WHERE place<=200 ORDER BY post,created,id`,list(posts.map(post => post.id))).all<Omit<Comment,"removed"> & { post: string }>();
+    ) WHERE place<=200 ORDER BY post,created,id`,list(posts.map(post => post.id))).all<Omit<Comment,"removed" | "house"> & { post: string; house: number }>();
   const threads = Map.groupBy(results,comment => comment.post);
-  return withTranslations(posts.map(post => ({ ...post,comments:(threads.get(post.id) ?? []).map(({ id,parent,body,created,depth,country,language }): Comment =>
-    body ? { id,parent,body,created,depth,country,language } : { id,parent,body:"Reply removed.",created,depth,country:null,language:null,removed:true }) })),language);
+  return withTranslations(posts.map(post => ({ ...post,comments:(threads.get(post.id) ?? []).map(({ id,parent,body,created,depth,country,language,house }): Comment =>
+    body ? { id,parent,body,created,depth,country,language,...(house ? { house:true } : {}) } : { id,parent,body:"Reply removed.",created,depth,country:null,language:null,removed:true }) })),language);
 }
 
 export async function feedPage(kind: "Latest" | "Trending" | "Challenge", offset: number, asOf: number, language: string | null) {

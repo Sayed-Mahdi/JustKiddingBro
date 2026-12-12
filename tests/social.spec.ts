@@ -192,7 +192,7 @@ test("language settings and private fallback when country detection is unavailab
   await page.getByRole("button", { name: "World activity" }).click();
   const world = page.getByRole("dialog", { name: "World activity" });
   for (const label of ["Jokes shared","Reactions worldwide"]) await expect(world.getByText(label, { exact: true })).toBeVisible();
-  await expect(world.locator(".world-metrics > div")).toHaveCount(4);
+  await expect(world.locator(".world-metrics > div")).toHaveCount(2);
   await expect(world.getByRole("table")).toHaveCount(0);
   await page.keyboard.press("Escape");
   await expect(world).not.toBeVisible();
@@ -204,7 +204,7 @@ test("language settings and private fallback when country detection is unavailab
   await expect(page.getByRole("navigation").getByRole("button",{name:"Inicio"})).toBeVisible();
   await page.keyboard.press("Escape");
   await page.getByRole("button",{name:"Actividad mundial"}).click();
-  await expect(page.getByRole("dialog",{name:"Actividad mundial"}).getByText("Países y regiones participantes")).toBeVisible();
+  await expect(page.getByRole("dialog",{name:"Actividad mundial"}).getByText("Chistes compartidos",{ exact:true })).toBeVisible();
   await page.keyboard.press("Escape");
   await page.getByRole("button",{name:"Mi espacio"}).click();
   await page.getByRole("button",{name:"Ajustes"}).click();
@@ -301,7 +301,7 @@ test("textured country polygons are selectable and the totals are real", async (
   await page.goto("/");
   await page.getByRole("button", { name: "World activity" }).click();
   const dialog = page.getByRole("dialog", { name: "World activity" });
-  await expect(dialog.locator(".world-metrics dd")).toHaveText([world.countries,world.members,world.jokes,world.reactions].map(count => count.toLocaleString("en")));
+  await expect(dialog.locator(".world-metrics dd")).toHaveText([world.jokes,world.reactions].map(count => count.toLocaleString("en")));
   await expect(dialog.getByRole("button", { name: "New Zealand" })).toHaveCount(0);
   await expect(dialog.getByText("JustKiddingBro Island is fictional.")).toBeVisible();
   await stopGlobe(dialog);
@@ -393,7 +393,7 @@ test("world supplies a geographic fallback when Canvas is unavailable", async ({
   await page.goto("/");
   await page.getByRole("button", { name: "World activity" }).click();
   await expect(page.getByRole("img", { name: "Static simplified view of Earth" })).toBeVisible();
-  await expect(page.getByRole("dialog").getByText("Jokes shared")).toBeVisible();
+  await expect(page.getByRole("dialog").getByText("Jokes shared",{ exact:true })).toBeVisible();
 });
 
 test("the flag surface covers countries and disconnected island territories", async ({ page }) => {

@@ -403,6 +403,7 @@ function PostCard({ post, snap, change, tell, pending, initialOpen, prefs }: {
   const commentInput = useRef<HTMLTextAreaElement>(null);
   const reaction = snap.myReactions[post.id];
   const owned = snap.mine.includes(post.id);
+  const house = post.comments.find(comment => comment.house && !comment.removed);
   // Shares carry the words on screen: the link, its preview and the pictures all use this text and language.
   const [shown,setShown] = useState<Shown>({ body:post.body });
   const shareLanguage = !shown.language ? language : isInterfaceLocale(shown.language) ? shown.language : "";
@@ -481,7 +482,7 @@ function PostCard({ post, snap, change, tell, pending, initialOpen, prefs }: {
   function thread(id: string | null): ReactNode {
     return children.get(id)?.map(comment => <div key={comment.id} className="comment">
       {comment.removed ? <p>{t("Reply removed.")}</p> : <>
-        <small><AuthorLabel country={comment.country} /> · {date(comment.created,language)}</small>
+        <small>{comment.house ? <strong>JustKiddingBro</strong> : <AuthorLabel country={comment.country} />} · {date(comment.created,language)}</small>
         {comment.country && snap.comments.some(item => item.id === comment.id) && <button className="plain remove-country" disabled={pending}
           onClick={() => void change({ action:"remove-reply-country", post:post.id, comment:comment.id }, "Country removed from this reply.")}>{t("Remove country")}</button>}
         <ContentText id={comment.id} body={comment.body} kind="comment" language={comment.language} translation={comment.translation} prefs={prefs} />
@@ -513,6 +514,7 @@ function PostCard({ post, snap, change, tell, pending, initialOpen, prefs }: {
       {post.challenge?.startsWith(challengePrefix) && <small className="challenge-tag">{t("Daily Comedy Challenge")}</small>}
       {post.country && owned && <button className="plain" disabled={pending}
         onClick={() => void change({ action:"remove-country", post:post.id }, "Country removed from this joke.")}>{t("Remove country")}</button>}
+      {post.reactions === 0 && !reaction && !owned && <button className="plain first-laugh" disabled={pending} onClick={() => void react("laugh")}>{t("Be the first to laugh 😂")}</button>}
     </div>
     {post.prompt && <p className="challenge-prompt" dir="auto">{post.prompt}</p>}
     {post.edited && <small className="post-edited">{t("Edited")}</small>}
@@ -528,7 +530,7 @@ function PostCard({ post, snap, change, tell, pending, initialOpen, prefs }: {
       prefs={post.inspired && !post.translation ? { ...prefs,automatic:false } : prefs} onShown={setShown} />}
     <div className="post-actions">
       <ReactionControl reaction={reaction} count={post.reactions} disabled={pending || owned} react={react} />
-      <button aria-label={t("Replies")} aria-expanded={open} onClick={() => setOpen(!open)}><Icon name="reply" />{post.comments.length}</button>
+      <button aria-label={t("Replies")} aria-expanded={open} onClick={() => setOpen(!open)}><Icon name="reply" />{post.comments.filter(comment => !comment.house).length}</button>
       <button className="share-trigger" ref={shareButton} aria-label={t("Share")} aria-expanded={share} onClick={toggleShare}><Icon name="share" /></button>
       <button aria-label={t(saved ? "Remove bookmark" : "Bookmark")} aria-pressed={saved} disabled={pending} onClick={() => void change({ action: "bookmark", post: post.id, active: !saved })}><Icon name="bookmark" /></button>
 
@@ -545,6 +547,8 @@ function PostCard({ post, snap, change, tell, pending, initialOpen, prefs }: {
       </details>
       <a className="post-on-x" href={xPost(publicLink())} target="_blank" rel="noopener noreferrer" onPointerDown={() => { if (process.env.NODE_ENV === "production") void prepareLink().catch(() => {}); }}><Logo name="X" />{t("Post on X")}</a></div>
     </div>
+    {/* Our own one-liner, signed with our name and left out of the reply count. */}
+    {!open && house && <button className="plain house-comment" dir="auto" onClick={() => setOpen(true)}><strong>JustKiddingBro</strong> {house.translation?.value ?? house.body}</button>}
     {share && <ShareMenu link={publicLink()} trigger={shareButton} close={() => setShare(false)} copy={() => void copy()} send={() => void nativeShare()} save={format => void card(format)} />}
     {deleting && <div className="inline-actions">
       <button className="plain warning" disabled={pending} onClick={()=>void change({ action:"delete",post:post.id },"Joke deleted.")}>{t("Confirm delete joke")}</button>

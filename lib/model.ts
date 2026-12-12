@@ -2,7 +2,7 @@ import type { Reaction } from "./comedy";
 
 export type CachedTranslation = { value: string; source: string; target: string };
 
-export type Comment = { id: string; parent: string | null; body: string; created: number; depth: number; country: string | null; language?: string | null; removed?: boolean; translation?: CachedTranslation };
+export type Comment = { id: string; parent: string | null; body: string; created: number; depth: number; country: string | null; language?: string | null; removed?: boolean; house?: boolean; translation?: CachedTranslation };
 export type Post = { id: string; body: string; created: number; laughs: number; reactions: number; edited: number | null; comments: Comment[]; challenge: string | null; prompt?: string | null; country: string | null; inspired?: string | null; language: string | null; translation?: CachedTranslation };
 export type Pulse = "Daily" | "Weekly" | "All time";
 export type Activity = { id: string; post: string; body: string; created: number };
