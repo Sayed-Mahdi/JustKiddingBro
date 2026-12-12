@@ -6,13 +6,15 @@ import { interfaceLanguages } from "../lib/interface-locale";
 import messages from "../lib/interface-messages/en.json";
 
 const title = brand.name + " — " + brand.tagline;
-const preview = { url:"/og.png",width:1200,height:630,alt:title };
+const headline = "be the reason a stranger laughs today.";
+// Social sites keep a picture by its address, so a new picture needs a new file name. /og.png stays the stand-in for joke cards.
+const preview = { url:"/og-home.png",width:1200,height:630,alt:brand.name+": "+headline };
 export const metadata: Metadata = {
   metadataBase: new URL("https://justkiddingbro.com"),
   title,
   description: brand.description,
-  openGraph: { type: "website", siteName: brand.name, title, description: brand.description, images: [preview] },
-  twitter: { card: "summary_large_image", title, description: brand.description, images: [preview] },
+  openGraph: { type: "website", siteName: brand.name, title: headline, description: brand.description, images: [preview] },
+  twitter: { card: "summary_large_image", title: headline, description: brand.description, images: [preview] },
 };
 
 // The page is static English. Other readers see it once their language has loaded, or after three seconds at worst.
