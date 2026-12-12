@@ -1,8 +1,8 @@
 // Facts only the operator can supply. The release check refuses to deploy while any is empty.
 export const operator = {
   name: "",
-  contact: "",
-  minimumAge: 0,
+  contact: "shakir.jkb2026@gmail.com",
+  minimumAge: 18,
   governingLaw: "",
   effective: "",
 };

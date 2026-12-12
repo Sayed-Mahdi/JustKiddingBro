@@ -23,7 +23,7 @@ export default function Page() {
     <p>In My Space you can download your data or delete it. Deleting removes your text, reactions, bookmarks, settings and recovery details straight away. An empty placeholder can remain so other people’s replies still make sense, and database backups are overwritten within 7 days. Moderation decisions and their notes may be kept for safety. Cards and links other people already saved are outside our control.</p>
     <p>You can also ask us for access, correction or deletion{operator.contact && " at "+operator.contact}, and you may complain to your local data protection authority.</p>
     <h2>Age</h2>
-    <p>You must be at least {operator.minimumAge || "[age]"} to take part. Tell us if a younger child has posted and we will remove it.</p>
+    <p>You must be at least {operator.minimumAge || "[age]"} to take part. Tell us if someone younger has posted and we will remove it.</p>
     <h2>Changes</h2>
     <p>If this policy changes in a way that matters, we will say so on the site before it applies.</p>
   </LegalPage>;
