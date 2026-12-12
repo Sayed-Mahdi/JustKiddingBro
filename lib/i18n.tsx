@@ -1,0 +1,63 @@
+"use client";
+
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { interfaceDirection, isInterfaceLocale, preferredLocale, type InterfaceLocale } from "./interface-locale";
+import { loadInterfaceMessages, type InterfaceMessages } from "./load-interface-messages";
+
+const LanguageContext=createContext({
+  language:"en" as InterfaceLocale,messages:{} as InterfaceMessages,setLanguage:(_value:InterfaceLocale)=>{void _value;},
+});
+export const useInterface=()=>useContext(LanguageContext);
+export function useText() {
+  const {messages}=useInterface();
+  return (text:string)=>Object.hasOwn(messages,text) ? messages[text] : text;
+}
+
+function rememberLocale(locale: InterfaceLocale) {
+  try { localStorage.setItem("jkb-interface-language",locale); } catch {}
+  document.cookie="jkb_locale="+locale+"; Max-Age=31536000; Path=/; SameSite=Lax"+(location.protocol==="https:"?"; Secure":"");
+}
+
+export function InterfaceLanguage({children,initialLocale,initialMessages}:{
+  children:ReactNode; initialLocale:InterfaceLocale; initialMessages:InterfaceMessages;
+}) {
+  const [current,setCurrent]=useState({language:initialLocale,messages:initialMessages});
+  const revision=useRef(0);
+  useEffect(()=>{
+    let active=true;
+    const frame=requestAnimationFrame(()=>{
+      const version=revision.current;
+      let next:InterfaceLocale=initialLocale;
+      try {
+        const explicit=localStorage.getItem("jkb-interface-language");
+        const legacy=JSON.parse(localStorage.getItem("nobio-world") ?? "null");
+        next=isInterfaceLocale(explicit) ? explicit :
+          legacy?.interfaceVersion===1 && isInterfaceLocale(legacy.language) ? legacy.language :
+          navigator.languages.length ? preferredLocale(navigator.languages) : initialLocale;
+      } catch {}
+      if (next===initialLocale) {
+        rememberLocale(next);
+        return;
+      }
+      void loadInterfaceMessages(next).then(messages=>{
+        if (!active || revision.current!==version) return;
+        setCurrent({language:next,messages});
+        rememberLocale(next);
+      }).catch(()=>{});
+    });
+    return ()=>{active=false;cancelAnimationFrame(frame);};
+  },[initialLocale]);
+  useEffect(()=>{
+    document.documentElement.lang=current.language;
+    document.documentElement.dir=interfaceDirection(current.language);
+  },[current.language]);
+  function setLanguage(next:InterfaceLocale) {
+    const version=++revision.current;
+    void loadInterfaceMessages(next).then(messages=>{
+      if (revision.current!==version) return;
+      rememberLocale(next);
+      setCurrent({language:next,messages});
+    }).catch(()=>{});
+  }
+  return <LanguageContext.Provider value={{...current,setLanguage}}>{children}</LanguageContext.Provider>;
+}

@@ -1,0 +1,569 @@
+import { execFileSync } from "node:child_process";
+import { expect, test } from "@playwright/test";
+
+test("isolated guests can converse, rank, save and report a joke", async ({ page, browser }, info) => {
+  const joke = "My calendar has commitment issues. It keeps seeing other dates.";
+  await page.goto("/");
+  await expect(page).toHaveTitle("JustKiddingBro — No faces. Just funny.");
+  await expect(page.getByRole("heading", { name: "Make a stranger laugh." })).toBeVisible();
+  await expect(page.getByText("Nobody’s cracked a joke yet. Tough crowd.")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Daily Comedy Challenge" })).toBeVisible();
+  await expect(page.getByRole("link",{name:"JustKiddingBro home"})).toBeVisible();
+  await expect(page.locator(".hero")).toHaveCount(0);
+  await expect(page.getByRole("combobox", { name: "Category" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Surprise me", exact: true }).click();
+  await expect(page.getByText("No community jokes to surprise you with yet.")).toBeVisible();
+  await page.getByRole("button", { name: "Latest", exact: true }).click();
+  await page.getByRole("button", { name: "Take the challenge" }).click();
+  await page.getByRole("textbox", { name: "Your take on today’s challenge" }).fill(joke);
+  await page.getByRole("button", { name: "Drop the joke 😂" }).click();
+  await expect(page.getByText(joke, { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Laugh", exact: true })).toBeDisabled();
+  await page.getByRole("button",{name:"Explore submissions"}).click();
+  await expect(page.getByRole("heading",{name:"Challenge submissions"})).toBeVisible();
+  await expect(page.locator("article")).toContainText(joke);
+
+  const guest = await browser.newContext({ baseURL: "http://127.0.0.1:3100", viewport: { width: 390, height: 844 } });
+  const reader = await guest.newPage();
+  await reader.goto("http://127.0.0.1:3100/");
+  await reader.getByRole("button",{name:"Surprise me",exact:true}).click();
+  await expect(reader.getByRole("heading",{name:"Surprise Me"})).toBeVisible();
+  await expect(reader.locator("article")).toContainText(joke);
+  await reader.getByRole("button",{name:"Latest",exact:true}).click();
+  const post = reader.locator("article");
+  await expect(post.getByText(joke)).toBeVisible();
+  await expect(post.getByText("Daily Comedy Challenge")).toBeVisible();
+  await post.getByRole("button", { name: "Laugh", exact: true }).click();
+  await expect(post.getByRole("button", { name: "Remove reaction" }).locator(".reaction-count")).toHaveText("1");
+  await post.getByRole("button", { name: "Choose a reaction" }).click();
+  await post.getByRole("button", { name: "Clown moment" }).click();
+  await expect(post.getByRole("button", { name: "Remove reaction" }).locator(".reaction-count")).toHaveText("1");
+  await reader.getByRole("button", { name: "Trending", exact: true }).click();
+  await expect(reader.getByText("No jokes in this view yet.")).toBeVisible();
+  await reader.getByRole("button", { name: "Latest", exact: true }).click();
+  await post.getByRole("button", { name: "Choose a reaction" }).click();
+  await post.getByRole("button", { name: "Absolutely hilarious" }).click();
+  await expect(post.getByRole("button", { name: "Remove reaction" }).locator(".reaction-count")).toHaveText("1");
+  const permalink = await post.locator(".post-meta a").getAttribute("href");
+  const postId = permalink!.split("/").at(-1)!;
+  const legacy = await reader.request.post("/api/nobio", {
+    headers: { origin: "http://127.0.0.1:3100" },
+    data: { action: "like", post: postId, active: true },
+  });
+  expect(legacy.ok()).toBe(true);
+  const legacyState = await legacy.json();
+  expect(legacyState.posts.find((item: { id: string }) => item.id === postId)).toMatchObject({ laughs: 1, likes: 1 });
+  expect(legacyState.laughed).toEqual(legacyState.liked);
+  const unauthorized = await reader.request.post("/api/nobio", {
+    headers: { origin: "http://127.0.0.1:3100" },
+    data: { action: "edit",post:postId,body:"Nonowner edit attempt" },
+  });
+  expect(unauthorized.status()).toBe(404);
+  await post.getByRole("button", { name: "Bookmark", exact: true }).click();
+  await expect(post.getByRole("button", { name: "Remove bookmark" })).toBeVisible();
+  await post.getByRole("button", { name: "Replies" }).click();
+  await post.getByRole("textbox", { name: "Write a reply" }).fill("First reply from a separate session.");
+  await post.getByRole("button", { name: "Post reply" }).click();
+  await expect(post.getByText("First reply from a separate session.")).toBeVisible();
+  await post.getByRole("button", { name: "Reply", exact: true }).click();
+  await post.getByRole("textbox", { name: "Write a reply" }).fill("A nested reply.");
+  await post.getByRole("button", { name: "Post reply" }).click();
+  await expect(post.locator(".comment .comment")).toContainText("A nested reply.");
+  await post.getByLabel("More joke actions").click();
+  await expect(post.getByRole("button",{name:"Edit joke"})).toHaveCount(0);
+  await post.getByRole("button", { name: "Report" }).click();
+  await post.getByRole("combobox", { name: "Reason" }).selectOption("Off topic");
+  await post.getByRole("button", { name: "Submit report" }).click();
+  await expect(reader.getByRole("status")).toHaveText(/Report sent/);
+  await post.getByRole("button", { name: "Share" }).click();
+  const url = await post.getByRole("link", { name: "Open joke" }).getAttribute("href");
+  const image = await reader.request.get((await post.getByRole("link", { name: "Download joke card" }).getAttribute("href"))!);
+  expect(image.status()).toBe(200);
+  expect(image.headers()["content-type"]).toContain("image/png");
+  expect(image.headers()["content-disposition"]).toContain("nobio-joke.png");
+  const story=await reader.request.get((await post.getByRole("link",{name:"Download Story image"}).getAttribute("href"))!);
+  const png=await story.body();
+  expect(story.status()).toBe(200);
+  expect([png.readUInt32BE(16),png.readUInt32BE(20)]).toEqual([1080,1920]);
+
+  for (const [name, navigate] of [
+    ["Trending",async () => { await reader.getByRole("button", { name:"Trending",exact:true }).click(); }],
+    ["Pulse",async () => { await reader.getByRole("button", { name:"The Pulse" }).click(); }],
+    ["Challenge",async () => { await reader.getByRole("button", { name:"Explore submissions" }).click(); }],
+    ["Surprise",async () => { await reader.getByRole("button", { name:"Surprise me",exact:true }).click(); }],
+  ] as const) {
+    await navigate();
+    const jokeCard = reader.locator("article").filter({ hasText:joke });
+    await expect(jokeCard.getByRole("button", { name:"Remove reaction" })).toBeVisible();
+    await jokeCard.getByRole("button", { name:"Remove bookmark" }).click();
+    await jokeCard.getByRole("button", { name:"Bookmark",exact:true }).click();
+    const replies = jokeCard.getByRole("button", { name:"Replies" });
+    if (await replies.getAttribute("aria-expanded") === "false") await replies.click();
+    await expect(jokeCard.getByText("A nested reply.")).toBeVisible();
+    if (name === "Trending") {
+      await jokeCard.getByRole("textbox", { name:"Write a reply" }).fill("This reply came from Trending.");
+      await jokeCard.getByRole("button", { name:"Post reply" }).click();
+    }
+    await expect(jokeCard.getByText("This reply came from Trending.")).toBeVisible();
+    const sharing=jokeCard.getByRole("button", { name:"Share" });
+    if (await sharing.getAttribute("aria-expanded") === "false") await sharing.click();
+    await expect(jokeCard.getByRole("link", { name:"Open joke" })).toHaveAttribute("href",url!);
+  }
+  await reader.getByRole("button", { name: "The Pulse" }).click();
+  await expect(reader.getByRole("link", { name: joke })).toHaveAttribute("href", url!);
+  await expect(reader.getByText("1 laugh", { exact: true })).toBeVisible();
+  await expect(reader.locator(".pulse-result").getByRole("button",{name:"Replies"})).toBeVisible();
+  await reader.getByRole("button", { name: "My Space" }).click();
+  await reader.getByRole("button", { name: "Laughs" }).click();
+  await expect(reader.locator("article")).toContainText(joke);
+  await reader.getByRole("button", { name: "Bookmarks" }).click();
+  await expect(reader.locator("article")).toContainText(joke);
+  await reader.reload();
+  await reader.getByRole("button", { name: "My Space" }).click();
+  await reader.getByRole("button", { name: "Bookmarks" }).click();
+  await expect(reader.locator("article")).toContainText(joke);
+
+  await page.reload();
+  await page.getByRole("button", { name: "My Space" }).click();
+  await page.getByRole("button", { name: "Bookmarks" }).click();
+  await expect(page.getByText("Nothing saved yet. Your comedy collection awaits.")).toBeVisible();
+  await page.getByRole("button", { name: "Notifications" }).click();
+  await expect(page.getByText("Someone replied to your joke.")).toHaveCount(2);
+  await expect(page.getByText("The internet thinks you’re funny. Your joke just entered The Pulse.")).toBeVisible();
+  await reader.goto(url!);
+  await expect(reader.getByRole("heading", { name: "Joke & replies" })).toBeVisible();
+  await expect(reader.locator("article")).toContainText("A nested reply.");
+  await reader.getByRole("button", { name: "Toggle color mode" }).click();
+  await expect(reader.locator("html")).toHaveAttribute("data-theme", "dark");
+  expect(await reader.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+
+  const id = url!.split("/").at(-1)!;
+  const moderate = (command: string) => execFileSync(process.execPath, ["scripts/moderate.mjs", command, id], {
+    env: { ...process.env, NOBIO_LOCAL_DB: String(info.config.metadata.database) },
+  });
+  moderate("hide");
+  await reader.reload();
+  await expect(reader.getByText("This joke is unavailable.")).toBeVisible();
+  expect((await reader.request.get("/api/card/" + id)).status()).toBe(404);
+  moderate("restore");
+  await reader.reload();
+  await expect(reader.locator("article")).toContainText(joke);
+  await guest.close();
+});
+
+test("cross-origin and unauthenticated mutations are rejected", async ({ request }) => {
+  const crossOrigin = await request.post("/api/nobio", {
+    headers: { origin: "https://elsewhere.example" }, data: { action: "session" },
+  });
+  expect(crossOrigin.status()).toBe(403);
+  const unauthenticated = await request.post("/api/nobio", {
+    headers: { origin: "http://127.0.0.1:3100" }, data: { action: "post", body: "Rejected" },
+  });
+  expect(unauthenticated.status()).toBe(401);
+});
+
+test("language settings and private fallback when country detection is unavailable", async ({ page }) => {
+  await page.addInitScript(() => {
+    if (!localStorage.getItem("nobio-world")) localStorage.setItem("nobio-world",JSON.stringify({language:"en",interfaceVersion:1,automatic:false,fallback:false}));
+    Object.defineProperty(window, "LanguageDetector", { value: {
+      availability: async () => "available",
+      create: async () => ({ detect:async () => [{ detectedLanguage:"fr",confidence:1 }], destroy() {} }),
+    } });
+    Object.defineProperty(window, "Translator", { value: {
+      availability: async () => "available",
+      create: async () => ({ translate: async () => "Isolated translation test output.", destroy() {} }),
+    } });
+  });
+  await page.goto("/");
+  await page.getByRole("button", { name: "World activity" }).click();
+  const world = page.getByRole("dialog", { name: "World activity" });
+  await expect(world.getByText("Local development activity")).toBeVisible();
+  await expect(world.getByText("No country has enough activity to display yet.")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(world).not.toBeVisible();
+
+  await page.getByRole("button", { name: "Language and privacy" }).click();
+  const settings = page.getByRole("dialog", { name: "Language and privacy" });
+  await settings.getByLabel("Application language").selectOption("es");
+  await expect(page.locator("html")).toHaveAttribute("lang","es");
+  await expect(page.getByRole("navigation").getByRole("button",{name:"Inicio"})).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.getByRole("button",{name:"Actividad mundial"}).click();
+  await expect(page.getByRole("dialog",{name:"Actividad mundial"}).getByText("Aún no hay suficiente actividad").first()).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.getByRole("button",{name:"Mi espacio"}).click();
+  await page.getByRole("button",{name:"Ajustes"}).click();
+  await expect(page.getByRole("heading",{name:"Idioma y privacidad"})).toBeVisible();
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("lang","es");
+  await page.getByRole("button",{name:"Idioma y privacidad"}).click();
+  await page.getByLabel("Idioma de la aplicación").selectOption("en");
+  await settings.getByRole("button", { name: "Close Language and privacy" }).click();
+  await page.getByRole("button",{name:"My Space"}).click();
+  await page.getByRole("button",{name:"Settings",exact:true}).click();
+  await expect(page.getByText("Country detection is unavailable.")).toBeVisible();
+  await expect(page.getByLabel("Include my country in aggregate activity")).not.toBeChecked();
+  await expect(page.getByLabel("Show my detected country on jokes and replies")).toBeDisabled();
+  await page.getByRole("button",{name:"Feed",exact:true}).click();
+  await expect(page.locator("#compose select")).toHaveCount(0);
+  const original = "Voici le texte original du test.";
+  await page.getByRole("textbox", { name: "Make a stranger laugh." }).fill(original);
+  await page.getByRole("button", { name: "Drop the joke 😂" }).click();
+  const originalPost = page.locator("article").filter({ hasText: original });
+  const link = await originalPost.locator(".post-meta a").getAttribute("href");
+  const post = page.locator("article").filter({has:page.locator(`.post-meta a[href="${link}"]`)});
+  const card = await page.request.get("/api/card/"+link!.split("/").at(-1));
+  expect(card.ok()).toBeTruthy();
+  expect((await card.body()).subarray(1,4).toString()).toBe("PNG");
+  await post.getByRole("button", { name: "Replies" }).click();
+  await post.getByRole("textbox", { name: "Write a reply" }).fill("My punchline needed a passport.");
+  await post.getByRole("button", { name: "Post reply" }).click();
+  await expect(post.locator(".comment")).toContainText("Someone somewhere");
+  await post.getByRole("button", { name: "Replies" }).click();
+  await expect(post.getByText(original, { exact: true })).toBeVisible();
+  await post.getByRole("button",{name:"Translate to English"}).click();
+  await expect(post.getByText("Translated from French")).toBeVisible();
+  await post.getByRole("button", { name: "View original" }).click();
+  await expect(post.getByText(original, { exact: true })).toBeVisible();
+  await post.getByRole("button", { name: "Translate to English" }).click();
+  await expect(post.getByText("Isolated translation test output.")).toBeVisible();
+  await expect(post.locator(".post-meta")).toContainText("Someone somewhere");
+});
+
+function globePoint(width: number, camera: number[], position: number[], zoom = 1) {
+  const radians = Math.PI/180;
+  const longitude = (position[0]-camera[0])*radians;
+  const latitude = position[1]*radians;
+  const pitch = camera[1]*radians;
+  const radius = width*.424*zoom;
+  return {
+    x: width/2+radius*Math.cos(latitude)*Math.sin(longitude),
+    y: width/2-radius*(Math.sin(latitude)*Math.cos(pitch)-Math.cos(latitude)*Math.cos(longitude)*Math.sin(pitch)),
+  };
+}
+
+test("textured country polygons are selectable with privacy-filtered activity", async ({ request, page }, info) => {
+  expect((await request.get("/api/world")).ok()).toBeTruthy();
+  execFileSync(process.execPath, ["-e", `
+    const { DatabaseSync } = require("node:sqlite");
+    const db = new DatabaseSync(process.argv[1]);
+    const window = Math.floor(Date.now() / 60000) * 60000;
+    const time = window - 1000;
+    db.prepare("DELETE FROM presence_buckets").run();
+    for (let i = 0; i < 18; i++) {
+      const key = "isolated-presence-test-" + i;
+      db.prepare("INSERT INTO sessions VALUES (?,?)").run(key, window + 86400000);
+      db.prepare("INSERT INTO presence VALUES (?,?,?,?)").run(key, time, time, i < 6 ? "DE" : i < 11 ? "BE" : i < 16 ? "AU" : "NZ");
+      db.prepare("INSERT INTO presence_buckets VALUES (?,?)").run(window - 60000, key);
+    }
+    db.close();
+  `, String(info.config.metadata.database)]);
+  const world = await (await request.get("/api/world")).json();
+  expect(world.active).toBe(15);
+  expect(world.activeCountries).toBe(3);
+  expect(world.regions).toEqual([
+    { country: "AU", active: 5, joins: 5, posts: null },
+    { country: "BE", active: 5, joins: 5, posts: null },
+    { country: "DE", active: 5, joins: 5, posts: null },
+  ]);
+  expect(JSON.stringify(world)).not.toContain("isolated-presence-test");
+  await page.setViewportSize({ width: 375, height: 740 });
+  await page.goto("/");
+  await page.getByRole("button", { name: "World activity" }).click();
+  const dialog = page.getByRole("dialog", { name: "World activity" });
+  await dialog.getByRole("button", { name: "Active Countries", exact: true }).click();
+  await expect(dialog.getByRole("button", { name: "New Zealand" })).toHaveCount(0);
+  await dialog.getByRole("button", { name: "Pause motion" }).click();
+  const globe = dialog.locator("canvas");
+  await expect(globe).toBeVisible();
+  await dialog.getByRole("button", { name: "Germany" }).click();
+  await expect(dialog.getByRole("status")).toContainText("Germany · 5+ active");
+  await dialog.getByRole("button", { name: "Zoom in" }).click();
+  await dialog.getByRole("button", { name: "Zoom in" }).click();
+  await globe.scrollIntoViewIfNeeded();
+  const geometry = await (await request.get("/world/geography.json")).json();
+  const boundsBefore = (await globe.boundingBox())!;
+  const belgium = globePoint(boundsBefore.width,geometry.centers.DE,[4.35,50.85],1.65);
+  const hoverX = boundsBefore.x+belgium.x;
+  const hoverY = boundsBefore.y+belgium.y;
+  await page.mouse.move(hoverX,hoverY);
+  await expect(dialog.getByRole("tooltip")).toContainText("Belgium");
+  await expect(dialog.getByRole("tooltip")).toContainText("5+ active");
+
+  const tap = await page.context().newCDPSession(page);
+  await tap.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x:hoverX,y:hoverY }] });
+  await tap.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  await tap.detach();
+  await expect(dialog.getByRole("status")).toContainText("Belgium · 5+ active");
+
+  await globe.scrollIntoViewIfNeeded();
+  const render = () => globe.evaluate(canvas => (canvas as HTMLCanvasElement).toDataURL());
+  const initial = await render();
+  const bounds = (await globe.boundingBox())!;
+  const client = await page.context().newCDPSession(page);
+  const y = Math.round(bounds.y+bounds.height/2);
+  const x = Math.round(bounds.x+bounds.width/2);
+  await client.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x,y }] });
+  await client.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x:x+45,y:y+12 }] });
+  await client.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  await client.detach();
+  await expect.poll(render).not.toBe(initial);
+  const dragged = await render();
+  await globe.press("ArrowLeft");
+  await expect.poll(render).not.toBe(dragged);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+test("on-demand comment and reply translation and cached opt-in fallback", async ({ page, request }) => {
+  await page.addInitScript(() => {
+    if (!localStorage.getItem("nobio-world")) localStorage.setItem("nobio-world",JSON.stringify({language:"en",interfaceVersion:1,automatic:false,fallback:false}));
+    Object.defineProperty(window, "Translator", { value: undefined });
+    Object.defineProperty(window, "LanguageDetector", { value: {
+      availability: async () => "available",
+      create: async () => ({ detect:async () => [{ detectedLanguage:"fr",confidence:1 }], destroy() {} }),
+    } });
+  });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.getByRole("textbox", { name: "Make a stranger laugh." }).fill("Un contexte pour les réponses.");
+  await page.getByRole("button", { name: "Drop the joke 😂" }).click();
+  const post = page.locator("article").filter({ hasText: "Un contexte pour les réponses." });
+  await post.getByRole("button", { name: "Replies" }).click();
+  await post.getByRole("textbox", { name: "Write a reply" }).fill("Un commentaire en français.");
+  await post.getByRole("button", { name: "Post reply" }).click();
+  await post.getByRole("button", { name: "Reply", exact: true }).click();
+  await post.getByRole("textbox", { name: "Write a reply" }).fill("Une réponse en français.");
+  await post.getByRole("button", { name: "Post reply" }).click();
+  await expect(post.getByText("Une réponse en français.")).toBeVisible();
+
+  await page.getByRole("button", { name: "Language and privacy" }).click();
+  const settings = page.getByRole("dialog", { name: "Language and privacy" });
+  await settings.getByLabel("Allow server translation", { exact: false }).check();
+  await settings.getByRole("button", { name: "Close Language and privacy" }).click();
+  const nested = page.locator(".comment .comment");
+  await expect(nested.getByText("Une réponse en français.")).toBeVisible();
+  await nested.getByRole("button",{name:"Translate to English"}).click();
+  await page.locator(".thread > .comment > .translation-actions").getByRole("button",{name:"Translate to English"}).click();
+  await expect(nested.getByText("Translated from French")).toBeVisible();
+  await expect(page.locator(".thread > .comment > .translation-actions")).toContainText("Translated from French");
+  const first = await nested.locator(".reply-text").textContent();
+  await nested.getByRole("button", { name: "View original" }).click();
+  await expect(nested.getByText("Une réponse en français.")).toBeVisible();
+  await nested.getByRole("button", { name: "Translate to English" }).click();
+  await expect(nested.locator(".reply-text")).toHaveText(first!);
+
+  const snapshot = await (await request.get("/api/nobio")).json();
+  const entry = snapshot.posts.find((item: { body: string }) => item.body === "Un contexte pour les réponses.");
+  const id = entry.comments.find((item: { body: string }) => item.body === "Une réponse en français.").id;
+  const url = "/api/translate?" + new URLSearchParams({ id, kind: "comment", source: "fr", target: "en" });
+  expect((await request.post(url)).status()).toBe(403);
+  const cached = await request.post(url, { headers: { origin: "http://127.0.0.1:3100", "X-NoBio-Translate": "1" } });
+  expect((await cached.json()).value).toBe(first);
+});
+
+test("world supplies a geographic fallback when Canvas is unavailable", async ({ page }) => {
+  await page.addInitScript(() => { HTMLCanvasElement.prototype.getContext = () => null; });
+  await page.goto("/");
+  await page.getByRole("button", { name: "World activity" }).click();
+  await expect(page.getByRole("img", { name: "Static simplified view of Earth" })).toBeVisible();
+  await expect(page.getByRole("dialog").getByText("Reported active countries")).toBeVisible();
+});
+
+test("the flag surface covers countries and disconnected island territories", async ({ page }) => {
+  await page.goto("/");
+  const samples = await page.evaluate(async () => {
+    const codes = await (await fetch("/world/surface-codes.json")).json() as string[];
+    const ids = new Image();
+    ids.src = "/world/surface-ids.png";
+    await ids.decode();
+    const mask = document.createElement("canvas");
+    mask.width = ids.width;
+    mask.height = ids.height;
+    const context = mask.getContext("2d", { willReadFrequently: true })!;
+    context.drawImage(ids,0,0);
+    return [[2.7,28],[-31,0],[101,0],[140.35,-4],[-66.4,18.2],[-177.36,28.2]].map(([lon,lat]) =>
+      codes[context.getImageData(Math.floor((lon+180)/360*ids.width),Math.floor((90-lat)/180*ids.height),1,1).data[0]]);
+  });
+  expect(samples).toEqual(["DZ","","ID","ID","PR","UM"]);
+});
+
+test("default globe shows muted flag textures, supports zoom and explains empty activity", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.route("**/api/world", route => route.fulfill({
+    json: { asOf: 0, active: null, activeCountries: 0, regions: [] },
+  }));
+  await page.goto("/");
+  await page.getByRole("button", { name: "World activity" }).click();
+  const dialog = page.getByRole("dialog", { name: "World activity" });
+  await expect(dialog.getByRole("button", { name: "All Countries" })).toHaveAttribute("aria-pressed","true");
+  await dialog.getByRole("button", { name: "Pause motion" }).click();
+  const globe = dialog.locator("canvas");
+  await globe.scrollIntoViewIfNeeded();
+  const bounds = (await globe.boundingBox())!;
+  const algeria = globePoint(bounds.width,[13,14],[2.7,28]);
+  const ocean = globePoint(bounds.width,[13,14],[-31,0]);
+  async function color(point: { x: number; y: number }) {
+    return globe.evaluate((element,position) => {
+      const canvas = element as HTMLCanvasElement;
+      const scale = canvas.width / canvas.clientWidth;
+      return Array.from(canvas.getContext("2d")!.getImageData(Math.floor(position.x*scale),Math.floor(position.y*scale),1,1).data);
+    },point);
+  }
+  const neutralLand = await color(algeria);
+  expect(neutralLand).not.toEqual(await color(ocean));
+  expect(neutralLand[3]).toBe(255);
+  await dialog.getByRole("button", { name: "Active Countries" }).click();
+  await expect.poll(async () => (await color(algeria)).slice(0,3).reduce((a,b)=>a+b,0))
+    .toBeLessThan(neutralLand.slice(0,3).reduce((a,b)=>a+b,0));
+  await dialog.getByRole("button", { name: "All Countries" }).click();
+  await expect.poll(() => color(algeria)).toEqual(neutralLand);
+
+  const frame = () => globe.evaluate(element => (element as HTMLCanvasElement).toDataURL());
+  const beforeZoom = await frame();
+  await dialog.getByRole("button", { name: "Zoom in" }).click();
+  await expect.poll(frame).not.toEqual(beforeZoom);
+  await dialog.getByRole("button", { name: "Zoom out" }).click();
+  await expect.poll(frame).toEqual(beforeZoom);
+
+  await globe.click({ position: algeria });
+  await expect(dialog.getByRole("status")).toContainText("Algeria · Not enough activity yet");
+  await expect(dialog.locator(".country-selection .country-flag-badge")).toBeVisible();
+});
+
+test("authors can revise and remove their joke and recover or export privately", async ({ page, browser }) => {
+  await page.goto("/");
+  await page.getByRole("textbox",{name:"Make a stranger laugh."}).fill("My to-do list applied for an extension.");
+  await page.getByRole("button",{name:"Add emoji"}).click();
+  await page.getByRole("button",{name:"Insert 😂"}).click();
+  await page.getByRole("button",{name:"Drop the joke 😂"}).click();
+  await expect(page.getByText("Your joke is out in the wild.",{exact:false})).toBeVisible();
+  const post=page.locator("article").filter({hasText:"My to-do list applied for an extension."});
+  await post.getByLabel("More joke actions").click();
+  await post.getByRole("button",{name:"Edit joke"}).click();
+  await post.getByRole("textbox",{name:"Edit joke text"}).fill("My to-do list asked for legal representation.");
+  await page.getByRole("button",{name:"Save joke"}).click();
+  const revised=page.locator("article").filter({hasText:"My to-do list asked for legal representation."});
+  await expect(revised).toBeVisible();
+  const href=(await revised.locator(".post-meta a").getAttribute("href"))!;
+  const id=href.split("/").at(-1)!;
+  const meta=await (await page.request.get(href)).text();
+  expect(meta).toContain("/api/card/"+id);
+  await page.getByRole("button",{name:"My Space"}).click();
+  await page.getByRole("button",{name:"Settings",exact:true}).click();
+  await page.getByRole("button",{name:"Generate recovery key"}).click();
+  const code=await page.getByRole("textbox",{name:"Recovery key"}).inputValue();
+  expect(code).toMatch(/^[a-f0-9]{64}$/);
+
+  const restored=await browser.newContext({baseURL:"http://127.0.0.1:3100"});
+  const device=await restored.newPage();
+  await device.goto("/");
+  await device.getByRole("button",{name:"My Space"}).click();
+  await device.getByRole("button",{name:"Settings",exact:true}).click();
+  await device.getByRole("textbox",{name:"Recovery key"}).fill(code);
+  await device.getByRole("button",{name:"Restore guest"}).click();
+  await expect(device.getByText("Guest activity restored.",{exact:false})).toBeVisible();
+  const download=device.waitForEvent("download");
+  await device.getByRole("button",{name:"Download my data"}).click();
+  expect((await download).suggestedFilename()).toBe("nobio-export.json");
+  await device.getByRole("button",{name:"Jokes",exact:true}).click();
+  await device.locator("article").getByLabel("More joke actions").click();
+  await device.getByRole("button",{name:"Delete joke",exact:true}).click();
+  await device.getByRole("button",{name:"Confirm delete joke"}).click();
+  await expect(device.getByText("Joke deleted.")).toBeVisible();
+  expect((await device.request.get("/api/card/"+id)).status()).toBe(404);
+  await device.getByRole("button",{name:"Settings",exact:true}).click();
+  await device.getByRole("textbox",{name:"Type DELETE to delete your guest and its content"}).fill("DELETE");
+  await device.getByRole("button",{name:"Delete guest data"}).click();
+  await expect(device.getByText("Your guest data was deleted from this instance.")).toBeVisible();
+  await restored.close();
+});
+
+test("Pulse orders ties, excludes ineligible reactions and respects its rolling windows", async ({ request }, info) => {
+  const ids = Array.from({length:8},(_,i)=>"00000000-0000-4000-8000-00000000000"+i);
+  execFileSync(process.execPath,["-e",`
+    const { DatabaseSync }=require('node:sqlite');
+    const db=new DatabaseSync(process.argv[1]); const ids=JSON.parse(process.argv[2]);
+    const now=Date.now(), day=86400000;
+    const guest=db.prepare("INSERT INTO sessions VALUES (?,?)");
+    const post=db.prepare("INSERT INTO posts(id,owner,body,created) VALUES (?,?,?,?)");
+    const like=db.prepare("INSERT INTO likes(post,owner,first,active,kind) VALUES (?,?,?,?,?)");
+    guest.run("rank-test-author",now+day);
+    for(let i=0;i<9;i++) guest.run("rank-test-"+i,now+day);
+    ids.forEach((id,i)=>{
+      post.run(id,"rank-test-author","Isolated ranking fixture "+i,now-((i===1)?5:10)*day);
+      const score=[5,5,4,4,3,3,7,8][i];
+      for(let j=0;j<score;j++) like.run(id,"rank-test-"+j,now-(i===6?2*day:i===7?8*day:10000),1,"laugh");
+    });
+    like.run(ids[2],"rank-test-7",now-1000,1,"clown");
+    like.run(ids[2],"rank-test-8",now-1000,0,"laugh");
+    db.close();
+  `,String(info.config.metadata.database),JSON.stringify(ids)]);
+  const result=await (await request.get("/api/nobio")).json();
+  const order=(window:string)=>result.pulse[window].map((item:{id:string})=>item.id);
+  expect(order("Daily")).toEqual([1,0,2,3,4].map(i=>ids[i]));
+  expect(order("Weekly")).toEqual([6,1,0,2,3].map(i=>ids[i]));
+  expect(order("All time")).toEqual([7,6,1,0,2].map(i=>ids[i]));
+});
+
+test("compact yellow masthead keeps the composer in reach on desktop and mobile", async ({ page }) => {
+  for (const width of [320, 390, 1440]) {
+    await page.setViewportSize({width,height:800});
+    await page.goto("/");
+    const masthead = page.locator(".masthead");
+    const composer = page.locator("#compose");
+    await expect(masthead).toHaveCSS("background-color","rgb(255, 223, 89)");
+    await expect(masthead.getByRole("link",{name:"JustKiddingBro home"}).locator("img")).toBeVisible();
+    await expect(page.locator(".hero, .editorial-slip")).toHaveCount(0);
+    expect((await composer.boundingBox())!.y).toBeLessThan(175);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    await page.getByRole("button",{name:"Toggle color mode"}).click();
+    await expect(masthead).toHaveCSS("background-color","rgb(255, 223, 89)");
+    await expect(page.getByRole("button",{name:"World activity"})).toBeVisible();
+  }
+});
+
+test("compact feed paginates beneath its filters and renders circular author flags", async ({ page }, info) => {
+  await page.addInitScript(() => Object.defineProperty(window,"LanguageDetector",{value:{
+    availability:async () => "available",
+    create:async () => ({ detect:async () => [{ detectedLanguage:"en",confidence:1 }],destroy() {} }),
+  }}));
+  expect((await page.request.get("/api/nobio")).ok()).toBe(true);
+  const database = info.config.metadata.database as string;
+  const { DatabaseSync } = await import("node:sqlite");
+  const sql = new DatabaseSync(database);
+  const prefix = "compact-feed-fixture-";
+  try {
+    sql.prepare("insert into sessions(id,expires) values(?,?)").run(prefix,Date.now()+60000);
+    const insert = sql.prepare("insert into posts(id,owner,body,created,country,language) values(?,?,?,?,?,?)");
+    const now = Date.now();
+    for (let index=0; index<15; index++) {
+      insert.run(prefix+index,prefix,"My calendar took a personal day. "+index,now-index,index===0 ? "FR" : null,"en");
+    }
+    await page.setViewportSize({width:1440,height:900});
+    await page.goto("/");
+    const region=page.getByRole("region",{name:"Comedy Feed"});
+    const first=region.locator("article").first();
+    await expect(first.getByText("Someone from France")).toBeVisible();
+    await expect(first.locator(".author-flag")).toHaveCSS("border-radius","50%");
+    await expect(first.locator(".author-flag img")).toHaveAttribute("src","/flags/fr.svg");
+    await expect(first.getByRole("button",{name:"Translate to English"})).toHaveCount(0);
+    expect((await first.boundingBox())!.height).toBeLessThanOrEqual(130);
+    expect(await region.evaluate(element=>element.clientHeight)).toBeGreaterThan(500);
+    const initial = await region.locator("article").count();
+    expect(initial).toBe(12);
+    await region.evaluate(element=>element.scrollTop=element.scrollHeight);
+    await expect.poll(()=>region.locator("article").count()).toBeGreaterThan(initial);
+    await expect(page.getByRole("button",{name:"Latest",exact:true})).toBeVisible();
+    await region.evaluate(element=>element.scrollTop=0);
+    await page.screenshot({path:info.outputPath("compact-desktop.png")});
+    await page.setViewportSize({width:390,height:844});
+    await expect(first.getByRole("button",{name:"Laugh",exact:true})).toHaveCSS("min-height","44px");
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(390);
+    await page.getByRole("button",{name:"Toggle color mode"}).click();
+    await page.screenshot({path:info.outputPath("compact-mobile-dark.png")});
+  } finally {
+    sql.prepare("delete from posts where id like ?").run(prefix+"%");
+    sql.prepare("delete from sessions where id=?").run(prefix);
+    sql.close();
+  }
+});

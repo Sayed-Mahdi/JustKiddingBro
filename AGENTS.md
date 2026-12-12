@@ -1,0 +1,32 @@
+# JustKiddingBro repository instructions
+
+- [Product specification](docs/product.md) defines the current direction. JustKiddingBro is a global anonymous comedy platform with the tagline **No faces. Just funny.** Keep the feed, prompts and replies focused on jokes, wit, relatable comedy, satire and funny stories.
+- Use Laugh for the public reaction, Daily Comedy Challenge for the daily prompt, and joke card for the downloadable share asset. Existing database and API compatibility names remain internal. Use the Sunshine & Midnight palette and the original laughing mascot. Keep the voice sophisticated and playful. The MVP has no categories, tags, categorized feeds or personalized recommendations. Preserve Latest, Trending, The Pulse and Surprise Me.
+- Sayed is the founder. ChatGPT leads product and technical review. Implementation engineers should surface tradeoffs and verify behavior at the normal entry points.
+- Use [Milestone 0](docs/milestone-0.md) for historical architecture context. Keep all work inside this repository and obtain explicit authorization before purchasing services or deploying publicly.
+- Keep public responses free of account identifiers, recovery data and private activity. Blindly forwarding database rows to public pages, cards or metadata can expose identity. Use explicit output fields.
+- Keep schema changes in versioned Supabase migrations once implementation starts. Review grants, row-level security and function execution permissions alongside schema changes. Test public, guest, recovered account, different account and staff access.
+- Keep real user content and secrets out of source control, logs, local fixtures and previews. Any future automated test records belong in isolated databases. Keep feeds and rankings free of fabricated activity.
+- Preserve guest ownership when a recovery identity is added. Route stateful operations through the documented transaction boundaries. Update the relevant design when a product contract changes.
+- Use mobile-first, accessible layouts with the same feature coverage on desktop. Check keyboard navigation, focus, small screens, reduced motion and long user-generated text.
+
+- Automatically translate visible jokes, comments and replies into the reader’s application language by default, including The Pulse and challenge feeds. Preserve the original text, shared engagement and View original. Keep a setting to turn automatic translation off. Cache successful results in Supabase, deduplicate concurrent work and fall back to the original with a retry action. Supersedes earlier manual-first translation notes.
+
+## Current implementation status (2026-12-11)
+
+- The working tree contains the current application source, 20 interface locale dictionaries, the Sunshine & Midnight UI, anonymous comedy feed, local persistent development store and fixture tooling, multilingual UI and automatic user-content translation, plus the existing globe, Supabase migrations, and production integration code. See `README.md`, `docs/LAUNCH_READINESS.md`, `docs/production-review.md`, `docs/architecture.md`, `docs/database.md`, and `docs/world-and-language.md` for detailed status and setup.
+- Local development uses an ignored SQLite database under `.nobio/` and an ignored sample corpus under `.local-fixtures/`. Use `npm run fixtures:seed` and `npm run fixtures:cleanup` only against the guarded local development store. Do not commit fixture content or point fixture commands at Supabase/production.
+- The latest recorded automated checks passed: TypeScript, ESLint, production build, 24 unit tests, 42 Playwright tests, locale dictionary validation, and SQL migration/permission checks against ephemeral PGlite. Docker-backed Supabase integration and real production-provider integration remain unverified. Re-run relevant checks after changes; do not treat the prior results as current CI evidence.
+- Automatic translations have been exercised locally with a self-hosted offline model. No Azure Translator or other production translation credentials are configured. Local timing/model quality results do not establish hosted provider latency or translation quality; production automatic translation is gated on provider configuration and cache verification.
+- Supabase, Cloudflare Turnstile, Vercel, optional Resend and optional Google linking are designed/integrated in code paths, but a real configured production project, end-to-end auth/recovery, Turnstile validation, real database isolation, backups, monitoring and deployment have not been verified. No production launch until the blockers in `docs/LAUNCH_READINESS.md` are cleared.
+- GitHub onboarding is in progress. The initial push must contain only audited source, documentation, migrations and test code. `.env*` (except sanitized `.env.example`), `.nobio/`, `.local-fixtures/`, SQLite/DB files, generated output and local test artifacts are excluded by `.gitignore`. Re-audit the exact staged tree for credentials, real user content, recovery material and fixture payloads before every push.
+
+## Handoff: next engineering tasks
+
+1. Restore authenticated GitHub CLI access for `Sayed-Mahdi` if repository creation/push is still pending. Verify `Sayed-Mahdi/JustKiddingBro` is private, then push the audited initial commit to `main`; never include local databases, `.env.development.local`, or `.local-fixtures/feed.json`.
+2. Configure a real Supabase project and apply all versioned migrations. Verify anonymous auth persistence, account linking/recovery, RLS isolation and multi-user workflows against that project.
+3. Configure and verify the production translation provider and persistent Supabase translation cache. Measure cold and cached latency with real credentials; inspect translated joke quality across supported locales.
+4. Configure Cloudflare Turnstile and trusted deployment geo headers, then verify server-side validation, abuse limits and country disclosure behavior.
+5. Complete moderation/admin operational workflow, legal review of draft terms/privacy/community guidelines, production secrets, backups/recovery drills, error monitoring and privacy-friendly analytics.
+6. Run the full browser, unit, TypeScript, lint, production build, accessibility and security suite after service configuration. Capture new results; prior local fixture and PGlite results are not production verification.
+7. Complete Vercel configuration and launch checklist only after the blockers in `docs/LAUNCH_READINESS.md` are resolved. Public deployment requires separate explicit authorization.
