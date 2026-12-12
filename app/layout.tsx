@@ -9,7 +9,7 @@ const title = brand.name + " — " + brand.tagline;
 const headline = "be the reason a stranger laughs today.";
 // X prints the title over the bottom of the picture, so its lowest 15% stays empty and the title is only the name.
 // Social sites keep a picture by its address, so a new picture needs a new file name. /og.png stays the stand-in for joke cards.
-const preview = { url:"/og-home-3.png",width:1200,height:630,alt:brand.name+": "+headline };
+const preview = { url:"/og-home-4.png",width:1200,height:630,alt:brand.name+": "+headline };
 export const metadata: Metadata = {
   metadataBase: new URL("https://justkiddingbro.com"),
   title,
