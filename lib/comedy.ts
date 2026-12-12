@@ -18,4 +18,4 @@ export const eligibleReactionSql = Object.entries(reactions).filter(([,reaction]
 export const reactionCount = (count: number) => count + (count === 1 ? " reaction" : " reactions");
 
 // For visitors. Our own scheduled stories may be longer. Replies stay at 400 characters.
-export const jokeLimit = 500;
+export const jokeLimit = 250;
