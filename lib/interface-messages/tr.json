@@ -130,7 +130,6 @@
   "Notifications": "Bildirimler",
   "Off topic": "Konu dışarı",
   "On-device translation is unavailable for this language pair.": "On-device çeviri bu dil çift için mevcut değildir.",
-  "Open joke": "Açık Şaka",
   "Open this verification link in the browser that requested it.": "Bu doğrulama bağlantısını istediğiniz tarayıcıda açın.",
   "Open your latest recovery email to continue.": "Devam için en son kurtarma e-postanızı açın.",
   "Other": "Diğerleri",
@@ -320,5 +319,10 @@
   "Your recovery key": "Kurtarma anahtarınız",
   "You’re signed in.": "Oturum açıldı.",
   "That account belongs to another guest. You can move this browser’s jokes, replies, reactions and bookmarks into it.": "Bu hesap başka bir misafire ait. Bu tarayıcıdaki şakaları, yanıtları, tepkileri ve yer imlerini oraya taşıyabilirsiniz.",
-  "This browser already has a guest. Request a new link from My Space here.": "Bu tarayıcıda zaten bir misafir var. Buradaki Alanım’ten yeni bağlantı isteyin."
+  "This browser already has a guest. Request a new link from My Space here.": "Bu tarayıcıda zaten bir misafir var. Buradaki Alanım’ten yeni bağlantı isteyin.",
+  "Share a laugh": "Bir kahkaha paylaş",
+  "Copy": "Kopyala",
+  "Send": "Gönder",
+  "Story": "Hikâye",
+  "Save": "Kaydet"
 }

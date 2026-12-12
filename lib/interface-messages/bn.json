@@ -130,7 +130,6 @@
   "Notifications": "বিজ্ঞপ্তি",
   "Off topic": "বিষয় থেকে বের",
   "On-device translation is unavailable for this language pair.": "এই ভাষা প্যারের জন্য ডিভাইস অনুবাদ পাওয়া যায় না।",
-  "Open joke": "খোলা খোলা",
   "Open this verification link in the browser that requested it.": "এই স verification লিঙ্ক খুলুন যে ব্রাউজারটি এটি অনুরোধ করেছিল।",
   "Open your latest recovery email to continue.": "আপনার সর্বশেষ রেকর্ডিং ইমেল খোলা যাতে চলুন।",
   "Other": "অন্য",
@@ -320,5 +319,10 @@
   "Your recovery key": "আপনার পুনরুদ্ধার কী",
   "You’re signed in.": "আপনি সাইন ইন করেছেন।",
   "That account belongs to another guest. You can move this browser’s jokes, replies, reactions and bookmarks into it.": "অ্যাকাউন্টটি অন্য অতিথির। এই ব্রাউজারের কৌতুক, উত্তর, প্রতিক্রিয়া ও বুকমার্ক সেখানে সরাতে পারেন।",
-  "This browser already has a guest. Request a new link from My Space here.": "এই ব্রাউজারে আগে থেকেই একজন অতিথি আছে। এখানে আমার জায়গা থেকে নতুন লিঙ্ক চান।"
+  "This browser already has a guest. Request a new link from My Space here.": "এই ব্রাউজারে আগে থেকেই একজন অতিথি আছে। এখানে আমার জায়গা থেকে নতুন লিঙ্ক চান।",
+  "Share a laugh": "হাসি ভাগ করুন",
+  "Copy": "কপি",
+  "Send": "পাঠান",
+  "Story": "স্টোরি",
+  "Save": "সেভ"
 }

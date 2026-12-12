@@ -130,7 +130,6 @@
   "Notifications": "Уведомления",
   "Off topic": "От тематики",
   "On-device translation is unavailable for this language pair.": "Перевод на устройстве недоступен для этой языковой пары.",
-  "Open joke": "Открытая шутка",
   "Open this verification link in the browser that requested it.": "Откройте эту ссылку проверки в браузере, который запросил ее.",
   "Open your latest recovery email to continue.": "Откройте свой последний восстановление электронной почты, чтобы продолжить.",
   "Other": "Другие",
@@ -320,5 +319,10 @@
   "Your recovery key": "Ваш ключ восстановления",
   "You’re signed in.": "Вы вошли.",
   "That account belongs to another guest. You can move this browser’s jokes, replies, reactions and bookmarks into it.": "Этот аккаунт принадлежит другому гостю. Вы можете перенести в него шутки, ответы, реакции и закладки из этого браузера.",
-  "This browser already has a guest. Request a new link from My Space here.": "В этом браузере уже есть гость. Запросите новую ссылку здесь, в Мой раздел."
+  "This browser already has a guest. Request a new link from My Space here.": "В этом браузере уже есть гость. Запросите новую ссылку здесь, в Мой раздел.",
+  "Share a laugh": "Поделитесь смехом",
+  "Copy": "Копия",
+  "Send": "Послать",
+  "Story": "Сторис",
+  "Save": "Скачать"
 }

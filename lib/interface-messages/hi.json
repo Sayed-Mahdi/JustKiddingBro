@@ -130,7 +130,6 @@
   "Notifications": "सूचनाएँ",
   "Off topic": "विषय से बाहर",
   "On-device translation is unavailable for this language pair.": "इस भाषा जोड़ी के लिए डिवाइस पर अनुवाद उपलब्ध नहीं है।",
-  "Open joke": "खुले मजाक",
   "Open this verification link in the browser that requested it.": "इस पुष्टिकरण लिंक को उस ब्राउज़र में खोलें जिसने इसे अनुरोध किया है।",
   "Open your latest recovery email to continue.": "अपने नवीनतम पुनर्प्राप्ति ईमेल खोलें आगे बढ़ने के लिए।",
   "Other": "अन्य",
@@ -320,5 +319,10 @@
   "Your recovery key": "आपकी रिकवरी कुंजी",
   "You’re signed in.": "आप साइन इन हैं।",
   "That account belongs to another guest. You can move this browser’s jokes, replies, reactions and bookmarks into it.": "यह खाता किसी दूसरे अतिथि का है। आप इस ब्राउज़र के चुटकुले, जवाब, प्रतिक्रियाएँ और बुकमार्क उसमें ले जा सकते हैं।",
-  "This browser already has a guest. Request a new link from My Space here.": "इस ब्राउज़र में पहले से एक अतिथि है। यहाँ मेरी जगह से नया लिंक माँगें।"
+  "This browser already has a guest. Request a new link from My Space here.": "इस ब्राउज़र में पहले से एक अतिथि है। यहाँ मेरी जगह से नया लिंक माँगें।",
+  "Share a laugh": "हँसी बाँटें",
+  "Copy": "कॉपी",
+  "Send": "भेजें",
+  "Story": "स्टोरी",
+  "Save": "सेव"
 }

@@ -453,3 +453,36 @@ html[data-loading-language] body { visibility: hidden; }
 .recovery-key { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; }
 .recovery-key label { flex: 1 1 240px; min-width: 0; }
 .recovery-key input { width: 100%; }
+
+.post-actions button.share-trigger[aria-expanded="true"] { width: 42px; padding: 0; background: var(--sun); color: var(--midnight); border-radius: 50%; }
+.share-menu { position: relative; margin-top: 12px; padding: 16px 18px 14px; background: var(--paper); border: 1px solid var(--line); border-radius: 18px; }
+.share-menu h3 { margin: 0 34px 14px 0; font: 700 16px/1.3 var(--sans); }
+.share-close { position: absolute; top: 8px; inset-inline-end: 8px; display: grid; place-items: center; width: 36px; height: 36px; color: var(--muted); border-radius: 50%; }
+.share-close svg { width: 17px; height: 17px; }
+.share-close:hover { color: var(--ink); }
+.share-options { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: 12px 4px; }
+.share-option { display: flex; flex-direction: column; align-items: center; gap: 7px; min-width: 0; padding: 0; color: var(--muted); font-size: 12.5px; line-height: 1.3; text-align: center; border-radius: 10px; }
+.share-option:hover { color: var(--ink); text-decoration: none; }
+.share-option > span { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: #ededed; color: #171717; }
+.share-option svg { width: 25px; height: 25px; }
+.share-x > span { background: #000; color: #fff; }
+.share-whatsapp > span { background: #25d366; color: #fff; }
+/* Instagram's published gradient: its warm and blue radial layers. */
+.share-story > span { color: #fff; background: radial-gradient(180% 44% at -17% 7%,#3771c8 13%,#6600ff00),radial-gradient(91% 98% at 26% 106%,#fd5 10%,#ff543e 50%,#c837ab); }
+.share-save > span { background: var(--sun); }
+[data-theme="dark"] .share-x > span { box-shadow: 0 0 0 1px var(--line); }
+@media (max-width: 480px) {
+  .share-menu { padding-inline: 6px; }
+  .share-menu h3 { margin-inline-start: 10px; }
+  .share-options { column-gap: 0; }
+  .share-option { font-size: 11px; }
+  .share-option > span { width: 44px; height: 44px; }
+  .share-option svg { width: 21px; height: 21px; }
+}
+@media (min-width: 375px) and (max-width: 400px) { .share-option { font-size: 10.5px; } }
+@media (max-width: 374px) { .share-options { grid-template-columns: repeat(3,minmax(0,1fr)); } }
+@media (prefers-reduced-motion: no-preference) {
+  .share-option > span { transition: transform .15s ease-out; }
+  .share-option:hover > span { transform: translateY(-2px) scale(1.05); }
+  .share-option:active > span { transform: scale(.96); }
+}

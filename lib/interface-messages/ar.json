@@ -130,7 +130,6 @@
   "Notifications": "الإشعارات",
   "Off topic": "خارج الموضوع",
   "On-device translation is unavailable for this language pair.": "الترجمة على جهازك غير متاحة بين هاتين اللغتين.",
-  "Open joke": "افتح النكتة",
   "Open this verification link in the browser that requested it.": "افتح رابط التحقق في المتصفح الذي طلبه.",
   "Open your latest recovery email to continue.": "افتح أحدث رسالة استرداد للمتابعة.",
   "Other": "أخرى",
@@ -320,5 +319,10 @@
   "Your recovery key": "مفتاح الاسترداد الخاص بك",
   "You’re signed in.": "سُجّل دخولك.",
   "That account belongs to another guest. You can move this browser’s jokes, replies, reactions and bookmarks into it.": "هذا الحساب يخص ضيفًا آخر. يمكنك نقل النكات والردود والتفاعلات والإشارات المرجعية من هذا المتصفح إليه.",
-  "This browser already has a guest. Request a new link from My Space here.": "في هذا المتصفح ضيف بالفعل. اطلب رابطًا جديدًا من مساحتي هنا."
+  "This browser already has a guest. Request a new link from My Space here.": "في هذا المتصفح ضيف بالفعل. اطلب رابطًا جديدًا من مساحتي هنا.",
+  "Share a laugh": "شارك الضحكة",
+  "Copy": "نسخ",
+  "Send": "إرسال",
+  "Story": "قصة",
+  "Save": "حفظ"
 }

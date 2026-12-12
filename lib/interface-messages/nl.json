@@ -130,7 +130,6 @@
   "Notifications": "Meldingen",
   "Off topic": "Uit het thema",
   "On-device translation is unavailable for this language pair.": "On-device vertaling is niet beschikbaar voor dit taalpaar.",
-  "Open joke": "Open grapje",
   "Open this verification link in the browser that requested it.": "Open deze verificatie-link in de browser die het heeft gevraagd.",
   "Open your latest recovery email to continue.": "Open uw nieuwste recovery e-mail om verder te gaan.",
   "Other": "Andere",
@@ -320,5 +319,10 @@
   "Your recovery key": "Je herstelsleutel",
   "You’re signed in.": "Je bent ingelogd.",
   "That account belongs to another guest. You can move this browser’s jokes, replies, reactions and bookmarks into it.": "Dat account is van een andere gast. Je kunt de grappen, antwoorden, reacties en bladwijzers uit deze browser daarheen verplaatsen.",
-  "This browser already has a guest. Request a new link from My Space here.": "Deze browser heeft al een gast. Vraag hier een nieuwe link aan via Mijn ruimte."
+  "This browser already has a guest. Request a new link from My Space here.": "Deze browser heeft al een gast. Vraag hier een nieuwe link aan via Mijn ruimte.",
+  "Share a laugh": "Deel een lach",
+  "Copy": "Kopiëren",
+  "Send": "Sturen",
+  "Story": "Verhaal",
+  "Save": "Opslaan"
 }

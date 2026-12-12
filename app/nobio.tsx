@@ -23,6 +23,7 @@ import { turnstileToken } from "../lib/turnstile";
 import { PrivateSettings } from "./private-settings";
 import { Decisions } from "./decisions";
 import { Account } from "./account";
+import { ShareMenu } from "./share-menu";
 import type { Comment, Post, Pulse, Snapshot } from "../lib/model";
 
 type View = "Feed" | "The Pulse" | "My Space";
@@ -374,6 +375,7 @@ function PostCard({ post, snap, change, tell, pending, initialOpen, prefs }: {
   const { language } = useInterface();
   const [open,setOpen] = useState(initialOpen);
   const [share,setShare] = useState(false);
+  const shareButton = useRef<HTMLButtonElement>(null);
   const [editing,setEditing] = useState(false);
   const [deleting,setDeleting] = useState(false);
   const [editText,setEditText] = useState(post.body);
@@ -395,6 +397,8 @@ function PostCard({ post, snap, change, tell, pending, initialOpen, prefs }: {
     try { await downloadJokeCard(post,format,t,language); } catch { tell("The joke card could not be made. Try again."); }
   }
   async function nativeShare() {
+    // Some desktop browsers have no share sheet. Copying is the closest thing there.
+    if (typeof navigator.share !== "function") return copy();
     try { await navigator.share({ title:brand.name, url:publicLink() }); }
     catch(error) { if (!(error instanceof DOMException && error.name === "AbortError")) tell("Device sharing is unavailable. Try copying the link."); }
   }
@@ -464,7 +468,7 @@ function PostCard({ post, snap, change, tell, pending, initialOpen, prefs }: {
     <div className="post-actions">
       <ReactionControl reaction={reaction} count={post.reactions} disabled={pending || owned} react={react} />
       <button aria-label={t("Replies")} aria-expanded={open} onClick={() => setOpen(!open)}><Icon name="reply" />{post.comments.length}</button>
-      <button aria-label={t("Share")} aria-expanded={share} onClick={() => setShare(!share)}><Icon name="share" /></button>
+      <button className="share-trigger" ref={shareButton} aria-label={t("Share")} aria-expanded={share} onClick={() => setShare(!share)}><Icon name="share" /></button>
       <button aria-label={t(saved ? "Remove bookmark" : "Bookmark")} aria-pressed={saved} disabled={pending} onClick={() => void change({ action: "bookmark", post: post.id, active: !saved })}><Icon name="bookmark" /></button>
 
       <details className="post-menu" ref={menu}>
@@ -482,15 +486,7 @@ function PostCard({ post, snap, change, tell, pending, initialOpen, prefs }: {
       <button className="plain warning" disabled={pending} onClick={()=>void change({ action:"delete",post:post.id },"Joke deleted.")}>{t("Confirm delete joke")}</button>
       <button className="plain" onClick={()=>setDeleting(false)}>{t("Keep joke")}</button>
     </div>}
-    {share && <div className="inline-actions">
-      <button className="plain" onClick={() => void copy()}>{t("Copy joke link")}</button>
-      {typeof navigator.share === "function" && <button className="plain" onClick={()=>void nativeShare()}>{t("Share with device")}</button>}
-      <a href={"/p/"+post.id}>{t("Open joke")}</a>
-      <a href={"https://x.com/intent/post?"+new URLSearchParams({ url:publicLink() })} target="_blank" rel="noopener noreferrer">{t("Share to X")}</a>
-      <a href={"https://wa.me/?"+new URLSearchParams({ text:publicLink() })} target="_blank" rel="noopener noreferrer">{t("Share to WhatsApp")}</a>
-      <button className="plain" onClick={() => void card("wide")}>{t("Download joke card")}</button>
-      <button className="plain" onClick={() => void card("story")}>{t("Download Story image")}</button>
-    </div>}
+    {share && <ShareMenu link={publicLink()} trigger={shareButton} close={() => setShare(false)} copy={() => void copy()} send={() => void nativeShare()} save={format => void card(format)} />}
     {report && reportForm(null,() => setReport(false))}
     {open && <div className="thread">{thread(null)}<form onSubmit={addReply}>
       {parent && <div className="inline-actions">{t("Replying to a comment")} <button className="plain" type="button" onClick={() => setParent(null)}>{t("Cancel")}</button></div>}

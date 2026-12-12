@@ -130,7 +130,6 @@
   "Notifications": "通知",
   "Off topic": "關於主題",
   "On-device translation is unavailable for this language pair.": "在设备上的翻译对这个语言对不起。",
-  "Open joke": "开玩笑",
   "Open this verification link in the browser that requested it.": "在请求的浏览器中打开此验证链接。",
   "Open your latest recovery email to continue.": "打开您的最新恢复电子邮件继续。",
   "Other": "其他",
@@ -320,5 +319,10 @@
   "Your recovery key": "你的恢复密钥",
   "You’re signed in.": "你已登录。",
   "That account belongs to another guest. You can move this browser’s jokes, replies, reactions and bookmarks into it.": "该账户属于另一位访客。你可以把此浏览器中的笑话、回复、回应和书签移到该账户。",
-  "This browser already has a guest. Request a new link from My Space here.": "此浏览器已有访客身份。请在这里的 我的空间 中重新获取链接。"
+  "This browser already has a guest. Request a new link from My Space here.": "此浏览器已有访客身份。请在这里的 我的空间 中重新获取链接。",
+  "Share a laugh": "分享欢笑",
+  "Copy": "复制",
+  "Send": "发送",
+  "Story": "快拍",
+  "Save": "保存"
 }

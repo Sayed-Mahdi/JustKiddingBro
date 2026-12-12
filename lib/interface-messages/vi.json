@@ -130,7 +130,6 @@
   "Notifications": "Thông báo",
   "Off topic": "Từ chủ đề",
   "On-device translation is unavailable for this language pair.": "Bản dịch trên thiết bị không sẵn dùng cho cặp ngôn ngữ này.",
-  "Open joke": "Lời bài hát Open Joke",
   "Open this verification link in the browser that requested it.": "Mở liên kết xác minh này trong trình duyệt đã yêu cầu nó.",
   "Open your latest recovery email to continue.": "Mở email phục hồi mới nhất của bạn để tiếp tục.",
   "Other": "khác",
@@ -320,5 +319,10 @@
   "Your recovery key": "Khóa khôi phục của bạn",
   "You’re signed in.": "Bạn đã đăng nhập.",
   "That account belongs to another guest. You can move this browser’s jokes, replies, reactions and bookmarks into it.": "Tài khoản đó thuộc về một khách khác. Bạn có thể chuyển truyện cười, câu trả lời, cảm xúc và dấu trang của trình duyệt này sang đó.",
-  "This browser already has a guest. Request a new link from My Space here.": "Trình duyệt này đã có một khách. Hãy yêu cầu liên kết mới từ Góc của tôi tại đây."
+  "This browser already has a guest. Request a new link from My Space here.": "Trình duyệt này đã có một khách. Hãy yêu cầu liên kết mới từ Góc của tôi tại đây.",
+  "Share a laugh": "Chia sẻ tiếng cười",
+  "Copy": "Sao chép",
+  "Send": "Gửi",
+  "Story": "Tin",
+  "Save": "Lưu"
 }

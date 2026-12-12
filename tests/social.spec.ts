@@ -83,10 +83,10 @@ test("isolated guests can converse, rank, save and report a joke", async ({ page
   await post.getByRole("button", { name: "Submit report" }).click();
   await expect(reader.getByRole("status")).toHaveText(/Report sent/);
   await post.getByRole("button", { name: "Share" }).click();
-  const url = await post.getByRole("link", { name: "Open joke" }).getAttribute("href");
-  for (const [name,file,size] of [["Download joke card","justkiddingbro-joke.png",[1200,630]],["Download Story image","justkiddingbro-joke-story.png",[1080,1920]]] as const) {
+  const url = await post.locator(".post-meta a").getAttribute("href");
+  for (const [name,file,size] of [["Save","justkiddingbro-joke.png",[1200,630]],["Story","justkiddingbro-joke-story.png",[1080,1920]]] as const) {
     const waiting = reader.waitForEvent("download");
-    await post.getByRole("button", { name }).click();
+    await post.getByRole("region",{name:"Share a laugh"}).getByRole("button", { name,exact:true }).click();
     const download = await waiting;
     expect(download.suggestedFilename()).toBe(file);
     const png = readFileSync(await download.path());
@@ -114,7 +114,7 @@ test("isolated guests can converse, rank, save and report a joke", async ({ page
     await expect(jokeCard.getByText("This reply came from Trending.")).toBeVisible();
     const sharing=jokeCard.getByRole("button", { name:"Share" });
     if (await sharing.getAttribute("aria-expanded") === "false") await sharing.click();
-    await expect(jokeCard.getByRole("link", { name:"Open joke" })).toHaveAttribute("href",url!);
+    await expect(jokeCard.getByRole("link", { name:"X",exact:true })).toHaveAttribute("href","https://x.com/intent/post?"+new URLSearchParams({ url:new URL(url!,reader.url()).href }));
   }
   await reader.getByRole("button", { name: "The Pulse" }).click();
   await expect(reader.locator(".pulse-result").getByText(joke)).toHaveCount(1);

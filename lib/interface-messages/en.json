@@ -130,7 +130,6 @@
   "Notifications": "Notifications",
   "Off topic": "Off topic",
   "On-device translation is unavailable for this language pair.": "On-device translation is unavailable for this language pair.",
-  "Open joke": "Open joke",
   "Open this verification link in the browser that requested it.": "Open this verification link in the browser that requested it.",
   "Open your latest recovery email to continue.": "Open your latest recovery email to continue.",
   "Other": "Other",
@@ -320,5 +319,10 @@
   "Your recovery key": "Your recovery key",
   "You’re signed in.": "You’re signed in.",
   "That account belongs to another guest. You can move this browser’s jokes, replies, reactions and bookmarks into it.": "That account belongs to another guest. You can move this browser’s jokes, replies, reactions and bookmarks into it.",
-  "This browser already has a guest. Request a new link from My Space here.": "This browser already has a guest. Request a new link from My Space here."
+  "This browser already has a guest. Request a new link from My Space here.": "This browser already has a guest. Request a new link from My Space here.",
+  "Share a laugh": "Share a laugh",
+  "Copy": "Copy",
+  "Send": "Send",
+  "Story": "Story",
+  "Save": "Save"
 }

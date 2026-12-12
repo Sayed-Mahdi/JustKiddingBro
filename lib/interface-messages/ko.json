@@ -130,7 +130,6 @@
   "Notifications": "알림",
   "Off topic": "주제 밖으로",
   "On-device translation is unavailable for this language pair.": "장치 번역은 이 언어 커플에 사용할 수 없습니다.",
-  "Open joke": "오픈 농담",
   "Open this verification link in the browser that requested it.": "이 확인 링크를 요청한 브라우저에서 열어보세요.",
   "Open your latest recovery email to continue.": "최신 복구 이메일을 열어 계속하십시오.",
   "Other": "다른 것들",
@@ -320,5 +319,10 @@
   "Your recovery key": "내 복구 키",
   "You’re signed in.": "로그인되었습니다.",
   "That account belongs to another guest. You can move this browser’s jokes, replies, reactions and bookmarks into it.": "그 계정은 다른 게스트의 것입니다. 이 브라우저의 농담, 답글, 반응, 북마크를 그 계정으로 옮길 수 있습니다.",
-  "This browser already has a guest. Request a new link from My Space here.": "이 브라우저에는 이미 게스트가 있습니다. 여기 내 공간에서 새 링크를 요청하세요."
+  "This browser already has a guest. Request a new link from My Space here.": "이 브라우저에는 이미 게스트가 있습니다. 여기 내 공간에서 새 링크를 요청하세요.",
+  "Share a laugh": "웃음 공유하기",
+  "Copy": "복사",
+  "Send": "보내기",
+  "Story": "스토리",
+  "Save": "저장"
 }

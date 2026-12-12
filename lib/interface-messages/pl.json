@@ -130,7 +130,6 @@
   "Notifications": "Powiadomienia",
   "Off topic": "Od tematu",
   "On-device translation is unavailable for this language pair.": "Tłumaczenie na urządzeniu nie jest dostępne dla tej pary językowych.",
-  "Open joke": "Otwarte żarty",
   "Open this verification link in the browser that requested it.": "Otwórz ten link weryfikacyjny w przeglądarce, który go poprosił.",
   "Open your latest recovery email to continue.": "Otwórz swój najnowszy e-mail odzyskiwania, aby kontynuować.",
   "Other": "Inne",
@@ -320,5 +319,10 @@
   "Your recovery key": "Twój klucz odzyskiwania",
   "You’re signed in.": "Zalogowano.",
   "That account belongs to another guest. You can move this browser’s jokes, replies, reactions and bookmarks into it.": "To konto należy do innego gościa. Możesz przenieść do niego żarty, odpowiedzi, reakcje i zakładki z tej przeglądarki.",
-  "This browser already has a guest. Request a new link from My Space here.": "Ta przeglądarka ma już gościa. Poproś o nowy link tutaj, w Moje miejsce."
+  "This browser already has a guest. Request a new link from My Space here.": "Ta przeglądarka ma już gościa. Poproś o nowy link tutaj, w Moje miejsce.",
+  "Share a laugh": "Podziel się śmiechem",
+  "Copy": "Kopiuj",
+  "Send": "Wyślij",
+  "Story": "Relacja",
+  "Save": "Zapisz"
 }
