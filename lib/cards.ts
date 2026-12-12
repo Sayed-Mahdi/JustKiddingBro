@@ -16,7 +16,7 @@ const allowed = (scope: string, limit: number, seconds: number) => consumeQuota(
 // "" is a link without a language: the original joke on an English card.
 export type CardLanguage = InterfaceLocale | "";
 type Wanted = [post: string, lang: CardLanguage];
-export type CardJoke = { post: string; lang: CardLanguage; body: string; country: string | null; version: string };
+export type CardJoke = { post: string; lang: CardLanguage; body: string; country: string | null; inspired: string | null; version: string };
 
 export const cardTitles: Record<InterfaceLocale,string> = {
   en:"A joke from JustKiddingBro",ar:"نكتة من JustKiddingBro",bn:"JustKiddingBro থেকে একটি কৌতুক",de:"Ein Witz von JustKiddingBro",es:"Un chiste de JustKiddingBro",
@@ -27,12 +27,12 @@ export const cardTitles: Record<InterfaceLocale,string> = {
 
 // What a reader of that language sees: the saved translation, or the original when there is none or it is already in that language.
 export async function cardJokes(wanted: Wanted[]): Promise<CardJoke[]> {
-  const { results } = await sql(`SELECT p.id post,json_extract(w.value,'$[1]') lang,p.country,
+  const { results } = await sql(`SELECT p.id post,json_extract(w.value,'$[1]') lang,p.country,p.inspired,
       COALESCE(CASE WHEN p.language IS NOT json_extract(w.value,'$[1]') THEN t.value END,p.body) body
     FROM json_each(?) w JOIN posts p ON p.id=json_extract(w.value,'$[0]') AND p.hidden=0
     LEFT JOIN translations t ON t.kind='post' AND t.item=p.id AND t.target=json_extract(w.value,'$[1]')`,JSON.stringify(wanted)).all<Omit<CardJoke,"version">>();
   // The version changes with the text, so social sites fetch a new card after an edit or a new translation.
-  return results.map(row => ({ ...row,version:digest(JSON.stringify([row.body,row.country,row.lang])).slice(0,10) }));
+  return results.map(row => ({ ...row,version:digest(JSON.stringify([row.body,row.country,row.lang,...(row.inspired ? [row.inspired] : [])])).slice(0,10) }));
 }
 export const cardPath = ({ post,lang,version }: CardJoke) => `/p/${post}${lang && "."+lang}.png?v=${version}`;
 

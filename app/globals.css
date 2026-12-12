@@ -162,8 +162,7 @@ textarea::placeholder { color: var(--muted); }
 .inline-actions select { background: var(--paper); border: 1px solid var(--line); }
 .comment { margin: 8px 0 8px 4px; padding-left: 10px; border-left: 1px solid var(--line); overflow-wrap: anywhere; }
 .comment p { white-space: pre-wrap; }
-.starter-label { font-weight: 650; padding: 1px 7px; border: 1px solid var(--line); border-radius: 999px; background: var(--soft); color: var(--ink); }
-.starters-link { font-size: 12px; min-height: 32px; }
+.original-label small { display: block; font-size: 11px; font-weight: 500; color: var(--muted); }
 .thread form { margin-top: 8px; }
 .thread textarea { min-height: 54px; }
 .notice { background: var(--soft); border: 1px solid var(--line); border-radius: 6px; margin-bottom: 14px; padding: 10px 13px; display: flex; justify-content: space-between; gap: 12px; }

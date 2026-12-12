@@ -16,3 +16,6 @@ export const pulseWindows = { Daily: 86400000, Weekly: 604800000, "All time": In
 export const eligibleReactionSql = Object.entries(reactions).filter(([,reaction]) => reaction.eligible).map(([key]) => "'" + key + "'").join(",");
 
 export const reactionCount = (count: number) => count + (count === 1 ? " reaction" : " reactions");
+
+// Room for a 500-word story. Replies stay at 400 characters.
+export const jokeLimit = 3500;

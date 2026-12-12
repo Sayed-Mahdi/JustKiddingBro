@@ -1,7 +1,7 @@
 import { createHash, createHmac, randomBytes, randomUUID } from "node:crypto";
 import { reportReasons } from "./brand";
 import { challengeId } from "./challenges";
-import { eligibleReactionSql, isReaction, pulseWindows, type Reaction } from "./comedy";
+import { eligibleReactionSql, isReaction, jokeLimit, pulseWindows, type Reaction } from "./comedy";
 import { db, RequestError, sql, type Row, type Statement } from "./database";
 import type { Activity, Comment, CountryPrivacy, Post, Snapshot } from "./model";
 import { appeal, decisions, flagStatement, mayPublish, ownDecisions, type Kind } from "./moderation";
@@ -77,18 +77,18 @@ export async function consumeQuota(scope: string, limit: number, seconds = 60) {
 /* Reading */
 
 type BarePost = Omit<Post,"comments">;
-const postColumns = "p.id,p.body,p.created,p.edited,p.question AS challenge,p.country,p.language,p.laughs,p.reactions";
+const postColumns = "p.id,p.body,p.created,p.edited,p.question AS challenge,p.country,p.inspired,p.language,p.laughs,p.reactions";
 const listed = "IN (SELECT value FROM json_each(?))";
 const list = (ids: Iterable<string>) => JSON.stringify([...ids]);
 
 async function withThreads(posts: BarePost[], language: string | null): Promise<Post[]> {
   if (!posts.length) return [];
-  const { results } = await sql(`SELECT id,post,parent,body,created,depth,country,language,owner='community-starters' starter FROM (
+  const { results } = await sql(`SELECT id,post,parent,body,created,depth,country,language FROM (
       SELECT *,ROW_NUMBER() OVER (PARTITION BY post ORDER BY created,id) place FROM comments WHERE post ${listed}
-    ) WHERE place<=200 ORDER BY post,created,id`,list(posts.map(post => post.id))).all<Omit<Comment,"removed" | "starter"> & { post: string; starter: number }>();
+    ) WHERE place<=200 ORDER BY post,created,id`,list(posts.map(post => post.id))).all<Omit<Comment,"removed"> & { post: string }>();
   const threads = Map.groupBy(results,comment => comment.post);
-  return withTranslations(posts.map(post => ({ ...post,comments:(threads.get(post.id) ?? []).map(({ id,parent,body,created,depth,country,language,starter }): Comment =>
-    body ? { id,parent,body,created,depth,country,language,...(starter ? { starter:true } : {}) } : { id,parent,body:"Reply removed.",created,depth,country:null,language:null,removed:true }) })),language);
+  return withTranslations(posts.map(post => ({ ...post,comments:(threads.get(post.id) ?? []).map(({ id,parent,body,created,depth,country,language }): Comment =>
+    body ? { id,parent,body,created,depth,country,language } : { id,parent,body:"Reply removed.",created,depth,country:null,language:null,removed:true }) })),language);
 }
 
 export async function feedPage(kind: "Latest" | "Trending" | "Challenge", offset: number, asOf: number, language: string | null) {
@@ -148,7 +148,7 @@ export async function snapshot(owner: string | null, focus: string | null, langu
       WHERE p.owner=? AND p.hidden=0 ORDER BY e.created DESC LIMIT 50`,owner),
     replies:sql(`SELECT * FROM (
         SELECT c.id,c.post,'Someone replied to your joke.' body,c.created FROM posts p JOIN comments c ON c.post=p.id
-          WHERE p.owner=? AND p.hidden=0 AND c.parent IS NULL AND c.owner<>? AND c.owner<>'community-starters' AND c.body<>''
+          WHERE p.owner=? AND p.hidden=0 AND c.parent IS NULL AND c.owner<>? AND c.body<>''
         UNION ALL SELECT c.id,c.post,'Someone replied in your thread.',c.created FROM comments mine JOIN comments c ON c.parent=mine.id JOIN posts p ON p.id=c.post
           WHERE mine.owner=? AND p.hidden=0 AND c.owner<>? AND c.body<>''
       ) ORDER BY created DESC LIMIT 50`,owner,owner,owner,owner),
@@ -240,7 +240,7 @@ export async function mutate(owner: string, input: Record<string,unknown>, detec
     const today = challengeId(now);
     const challenge = input.challenge ?? null;
     if (challenge !== null && challenge !== today) throw new RequestError("Today’s comedy challenge has changed.",409);
-    const body = content(input.body,500);
+    const body = content(input.body,jokeLimit);
     const print = fingerprint(body);
     const guard = postGuard(owner,body,print,now);
     await refused([
@@ -287,7 +287,7 @@ export async function mutate(owner: string, input: Record<string,unknown>, detec
     }
     case "edit": {
       own();
-      const body = content(input.body,500);
+      const body = content(input.body,jokeLimit);
       // Editing is no way around a removal.
       await refused([[removedBefore("posts",body,now),new RequestError("This joke is already making the rounds. Try a fresh one.",409)]]);
       await changed(sql("UPDATE posts SET body=?,language=?,edited=?,fingerprint=? WHERE id=? AND owner=? AND hidden=0 RETURNING id",body,language,now,fingerprint(body),id,owner),unavailable(),flagStatement("post",id,body,now));
@@ -369,7 +369,7 @@ const worldLifetime = ({ size }: Sized) => Math.max(60,Math.min(3600,size/15));
 export const worldActivity = async () => (await cached("world-totals",worldLifetime,async (): Promise<Sized> => {
   const [shared,totals,members,size] = (await db().batch<Row>([
     sql("SELECT country,COUNT(*) jokes FROM posts WHERE hidden=0 AND country IS NOT NULL GROUP BY country"),
-    sql("SELECT COUNT(*) jokes,COALESCE(SUM(reactions),0) reactions FROM posts WHERE hidden=0"),
+    sql("SELECT COUNT(*) jokes,COALESCE(SUM(reactions),0) reactions FROM posts WHERE hidden=0 AND inspired IS NULL"),
     // Signing out or restoring ends the first session, but the account is still there. Deleting one leaves none of these.
     sql(`SELECT COUNT(*) n FROM sessions WHERE expires>0 OR id IN (SELECT owner FROM guest_tokens UNION ALL SELECT owner FROM google_accounts
       UNION ALL SELECT owner FROM recovery_email UNION ALL SELECT owner FROM recovery)`),

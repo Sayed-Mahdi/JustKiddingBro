@@ -12,10 +12,10 @@ import type { Preferences } from "./world-controls";
 import { brand, challengePrefix, reportReasons } from "../lib/brand";
 import { AuthorFlag } from "./author-flag";
 import { useFeedPages } from "./feed-pages";
-import { authorIdentity } from "../lib/world";
+import { authorIdentity, countryName } from "../lib/world";
 import { isLanguage } from "../lib/world";
 import type { Language } from "../lib/world";
-import { feedFilters } from "../lib/comedy";
+import { feedFilters, jokeLimit } from "../lib/comedy";
 import { ReactionControl } from "./reactions";
 import type { FeedFilter, Reaction } from "../lib/comedy";
 import { Mascot } from "./mascot";
@@ -318,13 +318,13 @@ export default function NoBio({ focus, hosted = false, fixtures = false }: { foc
               {answer && <div className="answer-prompt"><span>{snap?.challenge.body}</span>
                 <button type="button" className="plain" onClick={() => { setChallengeView(true); requestAnimationFrame(() => document.getElementById("feed-heading")?.scrollIntoView({ block:"nearest" })); }}>{t("Explore submissions")}</button>
                 <button type="button" onClick={leaveChallenge} aria-label={t("Remove Daily Comedy Challenge")}>×</button></div>}
-              <textarea ref={composer} id="joke" dir="auto" placeholder={t("Go on, make us laugh…")} maxLength={500} value={draft} onChange={event => { setDraft(event.target.value); }} required />
+              <textarea ref={composer} id="joke" dir="auto" placeholder={t("Go on, make us laugh…")} maxLength={jokeLimit} value={draft} onChange={event => { setDraft(event.target.value); }} required />
               <div className="composer-tools">
                 <button className="plain" type="button" aria-pressed={answer} disabled={!snap} onClick={() => { if (answer) leaveChallenge(); else { setAnswer(true); composer.current?.focus(); } }}>{t("Challenge")}</button>
                 <label className="check-setting composer-country"><input type="checkbox" checked={showCountry} disabled={!detected || pending} onChange={event => void toggleCountry(event.target.checked)} /> {t("Show my country")}</label>
                 {snap && <AuthorLabel country={showCountry ? detected : null} />}
               </div>
-              <div className="composer-actions"><small><Icon name="lock" /> {t("Public and anonymous")}</small><span>{draft.length}/500</span><button className="primary" disabled={!snap || pending || !draft.trim()}>{t("Drop the joke 😂")}</button></div>
+              <div className="composer-actions"><small><Icon name="lock" /> {t("Public and anonymous")}</small><span>{draft.length}/{jokeLimit}</span><button className="primary" disabled={!snap || pending || !draft.trim()}>{t("Drop the joke 😂")}</button></div>
             </form>
             <div className="section-heading" id="feed-heading"><h2>{t(challengeView ? "Challenge submissions" : filter === "Surprise Me" ? "Surprise Me" : "Comedy Feed")}</h2>{challengeView && <button className="plain" onClick={()=>setChallengeView(false)}>{t("Back to feed")}</button>}</div>
             {<div className="feed-filters" aria-label={t("Comedy filters")}>{feedFilters.map(item => <button key={item} aria-pressed={!challengeView && filter === item} onClick={()=>switchFilter(item)}>{t(item)}</button>)}<button aria-pressed={isSurprise} onClick={()=>void surprise()}>{t("Surprise me")}</button></div>}
@@ -372,6 +372,13 @@ function AuthorLabel({ country }: { country?: string | null }) {
   const identity = authorIdentity(country,language);
   return <span className="author-label"><AuthorFlag country={identity.country} />
     {identity.country ? t("Someone from {country}").replace("{country}",identity.label.slice("Someone from ".length)) : t(identity.label)}</span>;
+}
+
+// The flag shows which culture inspired the story. It never says where an author is.
+function OriginalLabel({ country }: { country: string }) {
+  const t = useText();
+  const { language } = useInterface();
+  return <span className="author-label original-label"><AuthorFlag country={country} /><span>{t("Inspired by {country}").replace("{country}",countryName(country,language))}<small>{t("JustKiddingBro originals")}</small></span></span>;
 }
 
 function PostCard({ post, snap, change, tell, pending, initialOpen, prefs }: {
@@ -474,12 +481,10 @@ function PostCard({ post, snap, change, tell, pending, initialOpen, prefs }: {
   function thread(id: string | null): ReactNode {
     return children.get(id)?.map(comment => <div key={comment.id} className="comment">
       {comment.removed ? <p>{t("Reply removed.")}</p> : <>
-        <small>{comment.starter ? <span className="starter-label">{t("JustKiddingBro community starter")}</span> : <AuthorLabel country={comment.country} />} · {date(comment.created,language)}</small>
+        <small><AuthorLabel country={comment.country} /> · {date(comment.created,language)}</small>
         {comment.country && snap.comments.some(item => item.id === comment.id) && <button className="plain remove-country" disabled={pending}
           onClick={() => void change({ action:"remove-reply-country", post:post.id, comment:comment.id }, "Country removed from this reply.")}>{t("Remove country")}</button>}
-        <ContentText id={comment.id} body={comment.body} kind="comment" language={comment.language} translation={comment.translation}
-          // Long starters spend no translation allowance unless a reader asks.
-          prefs={comment.starter && !comment.translation ? { ...prefs,automatic:false } : prefs} />
+        <ContentText id={comment.id} body={comment.body} kind="comment" language={comment.language} translation={comment.translation} prefs={prefs} />
       </>}
       {comment.depth < 4 && <button className="plain" onClick={() => { setParent(comment.id); commentInput.current?.focus(); }}>{t("Reply")}</button>}
       {!comment.removed && replyAction?.id !== comment.id && <button className="plain reply-tool" onClick={() => setReplyAction({ id:comment.id,kind:ownReplies.has(comment.id) ? "delete" : "report" })}>
@@ -504,7 +509,7 @@ function PostCard({ post, snap, change, tell, pending, initialOpen, prefs }: {
     } catch { tell("Clipboard unavailable. Open the joke link and copy it from the address bar."); }
   }
   return <article className="post">
-    <div className="post-meta">{isSample(post.id) && <small className="challenge-tag">{t("Sample joke")}</small>}<AuthorLabel country={post.country} /><a href={"/p/"+post.id}>{date(post.created,language)}</a>
+    <div className="post-meta">{isSample(post.id) && <small className="challenge-tag">{t("Sample joke")}</small>}{post.inspired ? <OriginalLabel country={post.inspired} /> : <AuthorLabel country={post.country} />}<a href={"/p/"+post.id}>{date(post.created,language)}</a>
       {post.challenge?.startsWith(challengePrefix) && <small className="challenge-tag">{t("Daily Comedy Challenge")}</small>}
       {post.country && owned && <button className="plain" disabled={pending}
         onClick={() => void change({ action:"remove-country", post:post.id }, "Country removed from this joke.")}>{t("Remove country")}</button>}
@@ -515,13 +520,15 @@ function PostCard({ post, snap, change, tell, pending, initialOpen, prefs }: {
       event.preventDefault();
       if (await change({ action:"edit",post:post.id,body:editText,language:editLanguage || null },"Joke updated.")) setEditing(false);
     }}>
-      <textarea aria-label={t("Edit joke text")} maxLength={500} value={editText} onChange={event=>setEditText(event.target.value)} required />
+      <textarea aria-label={t("Edit joke text")} maxLength={jokeLimit} value={editText} onChange={event=>setEditText(event.target.value)} required />
       <label>{t("Joke language")} <select value={editLanguage} onChange={event=>setEditLanguage(event.target.value as Language | "")}><option value="">{t("Unspecified")}</option><LanguageOptions /></select></label>
       <div className="inline-actions"><button className="primary" disabled={pending || !editText.trim()}>{t("Save joke")}</button><button className="plain" type="button" onClick={()=>setEditing(false)}>{t("Cancel")}</button></div>
-    </form> : <ContentText key={post.edited ?? post.id} id={post.id} body={post.body} language={post.language} translation={post.translation} kind="post" prefs={prefs} onShown={setShown} />}
+    </form> : <ContentText key={post.edited ?? post.id} id={post.id} body={post.body} language={post.language} translation={post.translation} kind="post"
+      // Our long stories come with an English version. Other languages spend the shared allowance only when a reader asks.
+      prefs={post.inspired && !post.translation ? { ...prefs,automatic:false } : prefs} onShown={setShown} />}
     <div className="post-actions">
       <ReactionControl reaction={reaction} count={post.reactions} disabled={pending || owned} react={react} />
-      <button aria-label={t("Replies")} aria-expanded={open} onClick={() => setOpen(!open)}><Icon name="reply" />{post.comments.filter(comment => !comment.starter).length}</button>
+      <button aria-label={t("Replies")} aria-expanded={open} onClick={() => setOpen(!open)}><Icon name="reply" />{post.comments.length}</button>
       <button className="share-trigger" ref={shareButton} aria-label={t("Share")} aria-expanded={share} onClick={toggleShare}><Icon name="share" /></button>
       <button aria-label={t(saved ? "Remove bookmark" : "Bookmark")} aria-pressed={saved} disabled={pending} onClick={() => void change({ action: "bookmark", post: post.id, active: !saved })}><Icon name="bookmark" /></button>
 
@@ -538,7 +545,6 @@ function PostCard({ post, snap, change, tell, pending, initialOpen, prefs }: {
       </details>
       <a className="post-on-x" href={xPost(publicLink())} target="_blank" rel="noopener noreferrer" onPointerDown={() => { if (process.env.NODE_ENV === "production") void prepareLink().catch(() => {}); }}><Logo name="X" />{t("Post on X")}</a></div>
     </div>
-    {!open && post.comments.some(comment => comment.starter) && <button className="plain starters-link" onClick={() => setOpen(true)}>{t("Read the community starters")}</button>}
     {share && <ShareMenu link={publicLink()} trigger={shareButton} close={() => setShare(false)} copy={() => void copy()} send={() => void nativeShare()} save={format => void card(format)} />}
     {deleting && <div className="inline-actions">
       <button className="plain warning" disabled={pending} onClick={()=>void change({ action:"delete",post:post.id },"Joke deleted.")}>{t("Confirm delete joke")}</button>

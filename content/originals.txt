@@ -1,0 +1,794 @@
+@@ MX | es
+Mi abuela guardaba los hilos en una lata de galletas danesas. Eso ya lo sabe todo el mundo, es ley. Lo que no sabíamos era la segunda parte del sistema. En el bote de la crema había salsa. En el bote de la salsa había frijoles. En la caja de los frijoles estaban las escrituras de la casa. Un día mi tío Beto, muy confiado él, abrió un bote de helado napolitano en pleno agosto y se sirvió una cucharada grande, grandísima, de manteca de puerco.
+
+Nadie le dijo nada. Todos lo vimos. Mi abuela nomás se persignó y le preguntó: "¿A poco no está rica, mijo?" Y él, con tal de no quedar mal, contestó: "Riquísima, amá."
+
+Desde entonces, cada cumpleaños le guardan su botecito. Ya van once años y el pobre sigue sin decir la verdad.
+--
+My grandmother kept her sewing thread in a Danish biscuit tin. Everybody knows that part, it's the law. What we didn't know was the second half of the system. The cream tub held salsa. The salsa tub held beans. The box for beans held the deeds to the house. One day my uncle Beto, very sure of himself, opened a tub of Neapolitan ice cream in the middle of August and helped himself to a big, enormous spoonful of pork lard.
+
+Nobody said a word. We all saw it. My grandmother just crossed herself and asked, "Isn't it good, dear?" And he, not wanting to look bad, answered, "Delicious, Mum."
+
+Ever since, they've saved him his own little tub every birthday. It's been eleven years and the poor man still hasn't told the truth.
+@@ NG | en
+Visitors came to our house when I was nine, and my mother asked me, in front of everybody, "Do you want meat?" If you grew up in a Nigerian house you already know this is not a question. It is an exam, and the eyes are the marking scheme.
+
+I looked at the meat. I looked at my mother. She was smiling, but only with the bottom half of her face. So I said, "No, ma, I'm okay." Very correct answer. Distinction.
+
+Then the visitor, one Uncle Festus, may his tyres never puncture, said, "Ah ah! Let the boy eat!" and he put two pieces on my plate with his own hand.
+
+Two! I have never chewed anything so slowly in my life. Every bite had consequences. When his car finally left the compound, my mother locked the gate, turned around and said, "So. You and Festus are now age mates?"
+@@ JP | ja
+うちの父は無口な人で、電話に出ても「おう」「うん」「じゃ」の三語しか使わない。先日、私が実家に電話したら、珍しく父が出た。
+
+「おう」
+「あ、お父さん?元気?」
+「うん」
+「お母さんいる?」
+「…いる」
+「代わってくれる?」
+「…今、怒ってる」
+
+五文字も増えた。これは大事件である。何をしたのか聞くと、長い沈黙のあと、父は小さな声で言った。「プリン」。母が風呂上がりの楽しみに取っておいたプリンを、父が食べたらしい。しかもフタに母の名前が書いてあったという。「見えなかったの?」と聞いたら、「見えた」。正直すぎる。
+
+結局、父は夜のコンビニへ走り、プリンを三つ買って帰ってきた。母は黙って三つとも冷蔵庫に入れ、今度は油性ペンで、全部に大きく「父以外」と書いた。
+--
+My father is a man of few words. On the phone he only uses three: "Yeah", "Mm" and "Bye then". The other day I called home and, unusually, he picked up.
+
+"Yeah."
+"Oh, Dad? How are you?"
+"Mm."
+"Is Mum there?"
+"...She is."
+"Can you put her on?"
+"...She's angry right now."
+
+That was several words more than usual. A major incident. I asked what he'd done, and after a long silence he said in a small voice, "Pudding." Apparently he had eaten the pudding Mum was saving for after her bath. Her name was written on the lid, too. "Didn't you see it?" I asked. "I saw it." Far too honest.
+
+In the end Dad ran to the convenience store at night and came back with three puddings. Mum silently put all three in the fridge, and this time, in permanent marker, she wrote on every one of them in big letters: "ANYONE BUT DAD."
+@@ BR | pt
+Minha mãe falou "dez minutinhos e a gente vai embora" numa festa de família em 1998. Eu tinha sete anos, já estava de casaco. Acho que uma parte de mim ainda está lá, em pé, do lado da porta, segurando uma sacola com bolo no guardanapo.
+
+Porque despedida em família brasileira tem fases, gente. Primeiro levanta do sofá. Aí fala mais meia hora em pé. Depois anda até a porta e começa o assunto sério, aquele que ninguém tocou a festa toda: cirurgia, divórcio, terreno. Daí vai pro portão. No portão é que sai a fofoca boa de verdade. Aí entra no carro, abre o vidro e minha tia encosta o cotovelo na janela. Pronto. Mais quarenta minutos com o motor ligado.
+
+Naquele dia meu pai dormiu no volante, com o carro parado. Quando acordou, perguntou se já tinha chegado. Minha mãe respondeu: "Calma, homem, só mais dez minutinhos."
+--
+My mother said "ten little minutes and we're leaving" at a family party in 1998. I was seven and already had my coat on. I think part of me is still there, standing by the door, holding a bag with cake in a napkin.
+
+Because a Brazilian family goodbye has stages, people. First you get up from the sofa. Then you talk for another half hour standing. Then you walk to the door and the serious topic begins, the one nobody touched all party: surgery, divorce, land. Then you move to the gate. The gate is where the really good gossip comes out. Then you get in the car, roll down the window, and my aunt rests her elbow on it. That's it. Forty more minutes with the engine running.
+
+That day my father fell asleep at the wheel, with the car parked. When he woke up he asked if we had arrived. My mother answered, "Easy, man, just ten more little minutes."
+@@ IT | it
+Ho fatto l'errore di dire a mia nonna che ero a dieta. Non ha urlato. Peggio: si è seduta. Ha chiuso il gas, si è tolta il grembiule e ha telefonato a mia madre. "Il ragazzo sta male."
+
+In mezz'ora erano arrivate due zie, una vicina e il farmacista in pensione, che mi ha tastato il polso. Ho provato a spiegare: niente pane, poca pasta, un po' di insalata. Alla parola insalata una delle zie ha detto piano "Madonna santa" e si è appoggiata al frigo.
+
+Poi la nonna ha trovato il compromesso. "Va bene, rispetto la dieta. Ti faccio solo un assaggino." L'assaggino era una teglia di lasagne grande come una portiera di Fiat Panda. "E il pane?" ho chiesto. "Ma quale pane, sei a dieta! Il pane serve solo per il sugo."
+
+Sono ingrassato due chili. Lei lo racconta ancora in giro: "La dieta? Gliel'ho fatta fare io."
+--
+I made the mistake of telling my grandmother I was on a diet. She didn't shout. Worse: she sat down. She turned off the gas, took off her apron and phoned my mother. "The boy is ill."
+
+Within half an hour two aunts had arrived, plus a neighbour and the retired pharmacist, who took my pulse. I tried to explain: no bread, not much pasta, some salad. At the word salad one of the aunts said quietly "Holy Mother" and leaned on the fridge.
+
+Then Grandma found a compromise. "All right, I respect the diet. I'll just make you a little taste." The little taste was a tray of lasagne the size of a Fiat Panda door. "And the bread?" I asked. "What bread, you're on a diet! The bread is only for the sauce."
+
+I gained two kilos. She still tells everyone: "The diet? I was the one who got him through it."
+@@ GB | en
+My grandad had one rule about the heating, and the rule was no.
+
+You could be sat there in February with a visible breath. You could see the dog's breath. He'd look at you over the paper and say, "Put a jumper on." I had a jumper on. "Put another one on, then." By teatime we were spherical. My cousin Kev couldn't bend his arms to eat, so we fed him in shifts.
+
+Then one Sunday Nan's sister came round, the posh one from Harrogate, and we heard a noise nobody under thirty had ever heard in that house. A sort of clank. Then a gurgle. The radiator was on. My little sister touched it and burst into tears.
+
+Grandad stood beside it all afternoon like a man at a graveside, nodding politely. The second her car turned the corner he switched it off and said, "Well. That's Christmas gone."
+@@ TR | tr
+Annem misafirlere "yok canım, hiç zahmet olmadı" derken ben mutfakta yerde yatıyordum. Çünkü sabahın altısında kalkmışız. Perdeler yıkanmış, avize tek tek silinmiş, kimsenin bakmayacağı dolabın üstü bile temizlenmiş. Ben dokuz yaşında çocuk, sarma sarmaktan parmaklarım yaprak gibi olmuş.
+
+Misafir dediğin de alt kattaki Nermin teyze. Kadın her gün geliyor zaten!
+
+Salonda bir koltuğumuz var, yirmi yıldır üstünde örtü durur. Altındaki rengi hiçbirimiz bilmiyoruz. Babam bir keresinde "yeşildi galiba" dedi, evde tartışma çıktı. O gün Nermin teyze tam oraya oturdu. Annem gülümsedi ama gözü seğirdi. Kahveler içildi, fallar bakıldı. Nermin teyze kalkarken örtü de eteğine takılıp geldi.
+
+Sessizlik. Hepimiz baktık. Koltuk çiçekliymiş.
+
+Babam yavaşça yaklaştı, eliyle dokundu ve "memnun oldum" dedi.
+--
+While my mother was telling the guests "no dear, it was no trouble at all", I was lying on the kitchen floor. Because we'd been up since six in the morning. Curtains washed, the chandelier wiped piece by piece, even the top of the cupboard nobody would look at. I was nine years old and my fingers had turned into vine leaves from rolling so many of them.
+
+And the guest was Auntie Nermin from downstairs. The woman comes every day anyway!
+
+There's an armchair in our living room that has been under a cover for twenty years. None of us knew what colour was underneath. My father once said "I think it was green", and an argument broke out. That day Auntie Nermin sat exactly there. My mother smiled but her eye twitched. Coffee was drunk, fortunes were told. When Auntie Nermin stood up, the cover caught on her skirt and came along.
+
+Silence. We all looked. The armchair turned out to be floral.
+
+My father approached slowly, touched it with his hand and said, "Pleased to meet you."
+@@ KR | ko
+엄마가 "밥 먹었어?"라고 물으면 그건 질문이 아니다. 먹었다고 해도 밥이 나오고, 안 먹었다고 하면 더 큰 밥이 나온다.
+
+지난 명절에 나는 머리를 좀 썼다. 집에 들어가자마자 먼저 말했다. "엄마, 나 진짜 배 터지게 먹고 왔어." 엄마가 고개를 끄덕였다. "그래? 그럼 조금만 먹어." 조금이 나왔다. 갈비찜, 잡채, 전 세 종류, 국, 그리고 산처럼 쌓은 밥. 내가 한숨을 쉬니까 아빠가 텔레비전을 보면서 조용히 말했다. "나는 삼십 년째 배부르다."
+
+겨우 다 먹고 숟가락을 내려놓는데 엄마가 벌떡 일어났다. "이제 과일 먹어야지." 배를 세 개나 깎으셨다. 집에 갈 때는 반찬통 열두 개를 들려 주면서 걱정스러운 얼굴로 말씀하셨다. "너 왜 이렇게 말랐어?"
+
+차 바퀴가 조금 내려앉아 있었다. 반찬 때문인지 나 때문인지는 아직도 모른다.
+--
+When my mother asks "Have you eaten?", it isn't a question. If you say yes, food appears, and if you say no, more food appears.
+
+Last holiday I tried to be clever. The moment I walked in I said, "Mum, I've already eaten until I nearly burst." She nodded. "Really? Then just have a little." The little arrived. Braised ribs, glass noodles, three kinds of savoury pancake, soup, and a mountain of rice. When I sighed, my father, still watching television, said quietly, "I've been full for thirty years."
+
+I barely finished and was putting down my spoon when Mum jumped up. "Now you have to have fruit." She peeled three whole pears. When I left she loaded me with twelve containers of side dishes and said with a worried face, "Why have you got so thin?"
+
+The car was sitting a little low on its wheels. I still don't know whether that was the side dishes or me.
+@@ EG | ar
+جدي الله يمسيه بالخير كان عنده راديو قديم ما بيشتغلش غير لما تخبطه. مش أي خبطة، لأ، خبطة واحدة معينة، من الناحية الشمال، بظهر الإيد. وكان مقتنع إن كل حاجة في الدنيا بتتصلح كده.
+
+التلاجة بتزن؟ خبطة. التليفزيون مغبّش؟ خبطة. وفي يوم الكمبيوتر بتاعي علّق قبل تسليم البحث بساعة، وأنا قاعد بعيط. دخل جدي بالجلابية، بص للشاشة، بص لي، وقال: "وسّع يا ابني." قلت له: "يا جدي ده كمبيوتر، ده مش راديو!" قال لي: "كله كهربا."
+
+وطاخ. من الناحية الشمال.
+
+والله العظيم اشتغل! ومن ساعتها بقى العيلة كلها تجيب له أجهزتها. طابور على السلم، موبايلات ومكاوي وخلاطات. لحد ما خالي نام في الفرح وهو قاعد، وجدي قام من مكانه بالراحة وهو بيشمّر كمّه. كلنا صرخنا: "لأ يا جدي، ده خالي!"
+--
+My grandfather, bless him, had an old radio that only worked if you hit it. Not just any hit, no, one specific hit, on the left side, with the back of the hand. And he was convinced that everything in the world can be fixed that way.
+
+Fridge humming? Hit. Television fuzzy? Hit. One day my computer froze an hour before I had to hand in my research paper, and I sat there crying. Grandpa came in wearing his galabeya, looked at the screen, looked at me and said, "Move over, son." I told him, "Grandpa, it's a computer, not a radio!" He said, "It's all electricity."
+
+And whack. On the left side.
+
+I swear to God it worked! From then on the whole family brought him their devices. A queue on the stairs: phones, irons, blenders. Until my uncle fell asleep in his chair at a wedding, and Grandpa slowly got up, rolling up his sleeve. We all screamed, "No, Grandpa, that's our uncle!"
+@@ PL | pl
+U mojej babci nic się nie marnowało. Reklamówki trzymała w reklamówce, która wisiała w większej reklamówce, i ta największa miała imię. Serio. Mówiło się: "Weź z Grażyny."
+
+Kiedyś zabrałem Grażynę na zakupy, bo akurat była pod ręką. Wracam, stawiam ziemniaki na stole, a w kuchni cisza. Babcia patrzy na podłogę. Dziadek zdejmuje czapkę. Ucho było urwane.
+
+"Ona była z Pewexu", powiedziała babcia. "Z osiemdziesiątego czwartego."
+
+Przez tydzień jadłem zupę bez kiełbasy. W sobotę przyniosłem nową, taką materiałową, ekologiczną, z żyrafą. Babcia obejrzała szwy, powąchała, pociągnęła za uszy, jakby konia kupowała. W końcu pokiwała głową i powiesiła ją na haczyku.
+
+Myślałem, że mi wybaczyła. A potem zobaczyłem, że Grażyna, starannie zaklejona taśmą, leży zwinięta w środku. "Na wszelki wypadek", powiedziała babcia. "Tej z żyrafą jeszcze nie znamy."
+--
+At my grandmother's nothing went to waste. She kept carrier bags in a carrier bag, which hung inside a bigger carrier bag, and the biggest one had a name. Seriously. People said, "Take one from Grażyna."
+
+Once I took Grażyna herself shopping, because she happened to be at hand. I come back, put the potatoes on the table, and the kitchen goes silent. Grandma looks at the floor. Grandpa takes off his cap. The handle was torn.
+
+"She was from the dollar shop," said Grandma. "From eighty-four."
+
+For a week I got soup without sausage. On Saturday I brought a new one, cloth, eco-friendly, with a giraffe on it. Grandma inspected the seams, sniffed it and pulled its handles as if she were buying a horse. Finally she nodded and hung it on the hook.
+
+I thought I'd been forgiven. Then I saw that Grażyna, carefully taped up, was lying folded inside. "Just in case," said Grandma. "We don't really know the giraffe yet."
+@@ AU | en
+Dad's idea of a family holiday was driving nine hours to stand next to a big fibreglass thing. Big Banana. Big Prawn. Big Merino. We'd fall out of the Commodore with our legs stuck to the vinyl, he'd go "How good's that," take one photo with his thumb in it, and then it was back in the car.
+
+No air con. The air con was "wind the window down." No stops either, because we were "making good time." Making good time for what, Dad? The prawn's not going anywhere, mate. It's bolted to a servo.
+
+One year Mum finally snapped. Somewhere past Goulburn she said, very calm, "Pull over or I'll give birth to something." She wasn't pregnant. He pulled over but.
+
+Anyway I've got kids of my own now and I swore I'd never do it to them. Last Easter I drove eleven hours to see a Big Potato. It's just a brown lump. Doesn't even look like a potato.
+
+How good's that.
+@@ FR | fr
+Mon père ne sait pas dire "je t'aime". Il dit "t'as vérifié la pression des pneus ?"
+
+J'ai quitté la maison à vingt-deux ans. Ma mère pleurait, ma sœur filmait, et lui, accroupi devant ma Clio, il tapotait un pneu avec l'air grave d'un chirurgien. "Deux virgule deux à l'avant", il a dit. J'ai compris que c'était beaucoup.
+
+Depuis, il appelle le dimanche. Trente secondes, pas plus. "Ça va ? La voiture aussi ? Bon, je te passe ta mère." Un jour je lui ai annoncé que je m'étais fait larguer. Long silence. J'entendais le tic-tac de l'horloge de la cuisine. Et puis : "Viens samedi. On fera la vidange."
+
+J'y suis allé. On n'a pas parlé d'elle une seule fois. On a eu de l'huile jusqu'aux coudes, il m'a tendu un chiffon et il a lâché, sans me regarder : "De toute façon, elle freinait trop tard."
+--
+My father can't say "I love you". He says "have you checked your tyre pressure?"
+
+I left home at twenty-two. My mother was crying, my sister was filming, and he was crouched in front of my Clio, tapping a tyre with the grave look of a surgeon. "Two point two at the front," he said. I understood that this was a lot.
+
+Since then he calls on Sundays. Thirty seconds, no more. "You all right? Car too? Good, here's your mother." One day I told him I'd been dumped. Long silence. I could hear the kitchen clock ticking. And then: "Come on Saturday. We'll change the oil."
+
+I went. We didn't mention her once. We had oil up to our elbows, he handed me a rag and let slip, without looking at me: "She always braked too late anyway."
+@@ VN | vi
+Hồi nhỏ nhà tui có cái quạt máy, mà má tui quý nó hơn quý con. Nó kêu cọt kẹt, quay qua bên trái thì được, quay về bên phải là phải có người đẩy. Người đó là tui.
+
+Trưa nào cũng vậy, cả nhà nằm ngủ, tui ngồi canh cái quạt. Nó tới góc tường, kẹt, tui lấy chân khều một cái, nó quay về. Riết rồi thành phản xạ. Đang ngủ mà nghe tiếng "kẹt" là cái chân tự động đưa ra.
+
+Năm ngoái tui cưới vợ, dọn ra ở riêng, có máy lạnh đàng hoàng nha. Đêm đầu tiên, vợ tui trở mình, cái giường kêu "kẹt" một tiếng. Tui đạp bả một phát rớt xuống đất luôn!
+
+Giải thích tới ba giờ sáng bả mới chịu tin. Hôm sau về nhà má, má nghe xong cười muốn xỉu, rồi má hỏi vợ tui một câu tỉnh bơ: "Vậy chớ con có quay qua bên phải được không?"
+--
+When I was little we had an electric fan, and my mum loved it more than her children. It creaked. It could turn to the left all right, but to turn back to the right somebody had to push it. That somebody was me.
+
+Every noon was the same: the whole family lay down to nap and I sat guarding the fan. It reached the corner of the wall, creak, I nudged it with my foot, and it came back. In time it became a reflex. Even asleep, if I heard that creak, my foot went out by itself.
+
+Last year I got married and moved out, with proper air conditioning, mind you. The first night my wife rolled over and the bed went "creak". I kicked her clean onto the floor!
+
+I was explaining until three in the morning before she believed me. The next day we went to Mum's. She laughed until she nearly fainted, then asked my wife with a perfectly straight face, "So, dear, can you turn to the right by yourself?"
+@@ JM | en
+Granny did have one cure for everything, and is bush tea. Headache? Bush tea. Belly a hurt yuh? Bush tea. Yuh fail yuh maths exam? Drink dis and go siddung.
+
+Now nobody ever know which bush. Dat is di ting. Yuh ask her and she just wave her hand toward di whole hillside. One morning mi wake up wid a likkle cough, one, and before mi could finish di cough she deh over mi wid a enamel cup, steam a rise like a volcano. It green. It thick. Something inna it blink.
+
+Mi seh, "Granny, mi feel better." She seh, "Yuh see? It working already, and yuh don't even drink it yet."
+
+Mi drink it. Mi don't cough again for nineteen years, because mi frighten. Last week mi sneeze pon di phone wid her, long distance, and di line go quiet, and all mi hear is di kettle.
+@@ RU | ru
+Дача. Мне восемь лет. Дед сказал: "Подержи фонарик." Если вы никогда не держали фонарик отцу или деду, вы не знаете, что такое ответственность.
+
+Держишь ты его всегда неправильно. Это закон природы. "Куда светишь?" Туда. "Мне на гайку надо!" Я на гайку. "Ты мне в глаз светишь!" При этом ты вообще не двигался. Рука затекла, комары доедают левое ухо, бабушка зовёт ужинать в четвёртый раз, но уйти нельзя: там гайка.
+
+Потом дед уронил гайку в траву. Мы искали её сорок минут, вдвоём, на коленях, с одним фонариком. Нашли ключ от сарая, который потеряли в позапрошлом году. Нашли чей-то зуб. Гайку не нашли.
+
+Мне сейчас сорок один. Недавно чинил кран, сын держал фонарик. И вдруг слышу собственный голос: "Куда ты светишь?" Сын вздохнул совсем по-взрослому и сказал: "Пап, он выключен. Ты уже десять минут в темноте командуешь."
+--
+The dacha. I'm eight. Grandpa said, "Hold the torch." If you've never held a torch for your father or grandfather, you don't know what responsibility is.
+
+You're always holding it wrong. It's a law of nature. "Where are you shining it?" There. "I need it on the nut!" It's on the nut. "You're shining it in my eye!" And you haven't moved at all. Your arm has gone numb, mosquitoes are finishing off your left ear, Grandma is calling you to supper for the fourth time, but you can't leave: there's the nut.
+
+Then Grandpa dropped the nut in the grass. We searched for forty minutes, the two of us, on our knees, with one torch. We found the shed key that had been lost the year before last. We found somebody's tooth. We didn't find the nut.
+
+I'm forty-one now. Recently I was fixing a tap and my son held the torch. Suddenly I hear my own voice: "Where are you shining it?" My son sighed like a grown man and said, "Dad, it's off. You've been giving orders in the dark for ten minutes."
+@@ ID | id
+Waktu kecil saya pernah hilang di pasar. Sebenarnya bukan hilang, saya cuma berhenti sebentar lihat ikan cupang. Begitu menoleh, ibu-ibu berdaster biru yang saya pegang tangannya ternyata bukan ibu saya.
+
+Ibu itu juga santai sekali. Tangan saya tetap digandeng, belanja jalan terus. Beli tempe, nawar bawang, ketemu temannya, ngobrol. Temannya bilang, "Wah, anaknya sudah besar ya!" Dan ibu itu menjawab, "Iya, makannya banyak." Lho!
+
+Saya mau protes tapi dibelikan es cendol. Ya sudah, saya pikir, mungkin memang begini cara pindah keluarga.
+
+Satu jam kemudian ibu saya yang asli datang sambil lari, sandal tinggal satu. Dia peluk saya, nangis, terus jewer telinga saya, semuanya dalam tiga detik. Lalu dia lihat es cendol di tangan saya, menoleh ke ibu daster biru, dan bukannya marah malah bertanya, "Bu, tempenya beli di mana? Kok murah?"
+--
+When I was little I once got lost at the market. Not really lost, I only stopped for a moment to look at the fighting fish. When I turned around, the lady in the blue house dress whose hand I was holding turned out not to be my mother.
+
+She was very relaxed about it, too. She kept holding my hand and went on shopping. Bought tempeh, haggled over onions, met a friend, had a chat. The friend said, "Wow, your boy's so big now!" And the lady answered, "Yes, he eats a lot." Excuse me?
+
+I wanted to protest, but she bought me iced cendol. Oh well, I thought, maybe this is how you change families.
+
+An hour later my real mother came running, wearing only one sandal. She hugged me, cried and twisted my ear, all within three seconds. Then she saw the cendol in my hand, turned to the lady in blue, and instead of getting angry asked, "Where did you buy that tempeh? How come it's so cheap?"
+@@ ES | es
+Mi madre tiene un superpoder: grita "¡A COMER!" cuando a la comida le faltan todavía veinticinco minutos.
+
+Tú llegas corriendo, te sientas, y allí no hay ni platos. "Pues ya que estás, pon la mesa." Siempre caes. Llevo treinta y seis años cayendo.
+
+El domingo pasado decidí resistir. Gritó. Yo, quieto en el sofá. Gritó otra vez, ya con nombre y apellido. Nada. Mi padre me miraba como se mira a un soldado que sale de la trinchera. "Hijo, no lo hagas", susurró. Y entonces se hizo el silencio. Un silencio raro, tío, de los que dan frío. Cinco minutos, diez. Me asomé a la cocina y estaban todos sentados, comiendo paella, tan panchos.
+
+"¿Pero no me habéis avisado?" Mi madre ni levantó la vista: "Dos veces."
+
+Me comí un yogur. De los de pera, que no los quiere nadie. Y luego puse el lavavajillas.
+--
+My mother has a superpower: she shouts "FOOD'S READY!" when the food still needs twenty-five minutes.
+
+You come running, sit down, and there aren't even plates. "Well, since you're here, lay the table." You fall for it every time. I've been falling for it for thirty-six years.
+
+Last Sunday I decided to resist. She shouted. I stayed put on the sofa. She shouted again, now with my full name. Nothing. My father was looking at me the way you look at a soldier climbing out of the trench. "Son, don't do it," he whispered. Then came the silence. A strange silence, the kind that makes you cold. Five minutes, ten. I peeked into the kitchen and they were all sitting there eating paella, happy as anything.
+
+"You didn't even tell me?" My mother didn't look up: "Twice."
+
+I had a yoghurt. One of the pear ones nobody wants. And then I loaded the dishwasher.
+@@ IE | en
+My mother rang to tell me somebody died. That's how every call starts.
+
+"You'll never guess who's dead." I won't, no. "Go on, guess." It's a terrible game, Mam, I don't want to play it. "Paddy Feeney." I don't know a Paddy Feeney. "You DO. You do know him. He'd the brother with the van." I don't. "His sister taught you swimming." I can't swim, Mam. "Well, whose fault is that?"
+
+Twenty minutes we were at it. She went through his cousins, his hip, a field he sold in 1987 and the fella who bought it, also dead. By the end I knew that man better than I know my own wife. I was actually upset. I said, "God, that's awful, when's the funeral?"
+
+"Oh, it was in March," she says. "I'm only telling you now because I saw his van."
+@@ DE | de
+Mein Vater und die Spülmaschine. Man muss wissen: Es gibt genau eine Person auf dieser Welt, die sie richtig einräumen kann, und diese Person seufzt sehr laut.
+
+Du stellst eine Tasse rein. Er wartet, bis du draußen bist. Dann hörst du es: klirr, klirr, seufz. Er räumt um. Alles. Wegen einer Tasse. "Da kommt doch kein Wasser hin", sagt er zum Geschirr, nicht zu dir, denn mit dir hat er innerlich abgeschlossen.
+
+Letztes Weihnachten hat meine Freundin geholfen. Sie wusste von nichts. Teller kreuz und quer, eine Pfanne oben, OBEN, und ein Holzlöffel. Meine Mutter griff nach meiner Hand. Mein Vater stand in der Küchentür, ganz ruhig, und sagte: "Das ist aber nett von dir."
+
+Nachts um zwei hörte ich ein Geräusch. Ich ging runter. Da saß er im Bademantel vor der offenen Maschine, mit Taschenlampe, und machte Fotos. "Für die Versicherung", flüsterte er.
+--
+My father and the dishwasher. You have to know: there is exactly one person in this world who can load it properly, and that person sighs very loudly.
+
+You put in a cup. He waits until you've left. Then you hear it: clink, clink, sigh. He's rearranging. Everything. Because of one cup. "No water can get there," he says to the dishes, not to you, because inwardly he has finished with you.
+
+Last Christmas my girlfriend helped. Nobody had warned her. Plates every which way, a frying pan on top, ON TOP, and a wooden spoon. My mother reached for my hand. My father stood in the kitchen doorway, perfectly calm, and said, "Well, that's very kind of you."
+
+At two in the morning I heard a noise. I went downstairs. There he sat in his dressing gown in front of the open machine, with a torch, taking photos. "For the insurance," he whispered.
+@@ BD | bn
+আমার নানি মোবাইল ফোন পেলেন পঁচাত্তর বছর বয়সে। প্রথম দিন শেখালাম, সবুজ বোতাম টিপলে কথা, লাল বোতাম টিপলে শেষ। নানি বললেন, "এত সোজা? তোরা তাহলে সারাদিন এইটা নিয়া কী করস?"
+
+সমস্যা হলো, নানি ভাবতেন দূরের মানুষের সাথে জোরে কথা বলতে হয়। মামা থাকেন খুলনায়, তাই মাঝারি চিৎকার। খালা থাকেন লন্ডনে, তাই বারান্দায় গিয়ে, আঁচল কোমরে গুঁজে, আকাশের দিকে মুখ করে চিৎকার। পুরা মহল্লা জানত খালার রান্নাঘরের কল নষ্ট। একদিন দুধওয়ালা এসে জিজ্ঞেস করল, "খালাম্মার কল ঠিক হইছে?"
+
+আমি বুঝিয়ে বললাম, নানি, আস্তে বললেও শোনা যায়। নানি বিশ্বাস করলেন না। পরীক্ষা করার জন্য ফিসফিস করে খালাকে বললেন, "তোর শাশুড়িটা আস্ত একটা প্যাঁচাল।"
+
+ওপাশ থেকে পরিষ্কার উত্তর এলো, "আসসালামু আলাইকুম, আমিই বলতেছি।"
+--
+My grandmother got a mobile phone at seventy-five. On the first day I taught her: green button to talk, red button to finish. She said, "That simple? Then what do you lot do with it all day?"
+
+The trouble was, Grandma thought you had to speak louder to people who were further away. My uncle lives in Khulna, so a medium shout. My aunt lives in London, so she went out to the veranda, tucked her sari at the waist, turned her face to the sky and yelled. The whole neighbourhood knew that my aunt's kitchen tap was broken. One day the milkman came and asked, "Has your aunt's tap been fixed?"
+
+I explained: Grandma, they can hear you even if you speak softly. She didn't believe me. To test it, she whispered to my aunt, "Your mother-in-law is one big nag."
+
+From the other end came a perfectly clear reply: "Peace be upon you. This is she speaking."
+@@ PH | en
+In our house, the good plates are for visitors, the good towels are for visitors, and the good behavior, naku, also for visitors.
+
+When I was ten my Lola had a whole cabinet of beautiful glasses, the kind with gold on the edge. We drank from old peanut butter jars. I asked her, "Lola, when can we use the gold ones?" She said, "When somebody important comes." The mayor came once. She gave him a peanut butter jar! Because he was not important enough, 'di ba?
+
+Years passed. I got a job abroad, I came home after six years, so many balikbayan boxes, everybody crying at the airport. Pagdating sa bahay, Lola opened the cabinet. The gold glasses. My heart, promise, it almost stopped. She took one down, wiped it slowly with her apron, held it up to the light...
+
+...and put it back. Then she handed me the peanut butter jar with my name still on it, in pentel pen. "Visitors only," she said. "You, you live here."
+@@ AR | es
+Mi viejo no te enseña a manejar, te declara en emergencia.
+
+Primera clase: dieciséis años, un Renault 12 color mostaza, calle vacía, domingo a la siesta. No había nadie, ni un perro. Yo pongo primera y mi viejo ya está agarrado de la manija de arriba con las dos manos. "Despacio." Papá, estamos parados. "Igual, despacio."
+
+Arranco. A los tres metros frena él. No hay pedal de su lado, eh, pero el tipo frenaba, con un pie, contra el piso, con una fe tremenda. Todavía hay un agujero en esa alfombra.
+
+"¡El árbol!" ¿Qué árbol? "¡Ese!" Estaba a dos cuadras, pobre árbol, creciendo tranquilo.
+
+A la media hora se bajó, pálido, se apoyó en el capot y prendió un cigarrillo al revés. Yo pensé: ahora me dice que soy un desastre. Me miró y dijo, despacito: "Bien, che. Tu hermana era peor." Después volvimos a casa. Caminando. Él empujaba.
+--
+My old man doesn't teach you to drive, he declares a state of emergency.
+
+First lesson: sixteen years old, a mustard-coloured Renault 12, an empty street, Sunday at siesta time. There was nobody, not even a dog. I put it in first and my dad is already gripping the overhead handle with both hands. "Slowly." Dad, we're parked. "Still, slowly."
+
+I set off. Three metres later, he brakes. There's no pedal on his side, mind you, but the man was braking, with one foot, against the floor, with tremendous faith. There's still a hole in that carpet.
+
+"The tree!" What tree? "That one!" It was two blocks away, poor tree, growing in peace.
+
+After half an hour he got out, pale, leaned on the bonnet and lit a cigarette the wrong way round. I thought: now he'll tell me I'm a disaster. He looked at me and said softly, "Not bad. Your sister was worse." Then we went home. On foot. He was pushing.
+@@ CN | zh
+过年回家,最怕的不是堵车,是三姨。
+
+三姨一进门,外套都没脱,先问:“有对象了吗?”我早有准备,提前一个月背好了标准答案:“三姨,先立业,再成家。”三姨点点头:“那业立了吗?”我:“……”这题超纲了。
+
+我妈在厨房里切菜,刀声明显慢了,她在听。我爸假装看春晚,其实电视根本没开。
+
+于是我使出绝招,转移火力:“三姨,表弟这次期末考了多少分?”表弟正在啃鸡腿,听见这话整个人都凉了,看我的眼神我到今天都记得。三姨果然转过去了,连着问了二十分钟。我赢了。
+
+没想到第二年表弟长大了,也学会了。我刚进门,鞋还没换,就听见他在客厅里清清嗓子,大声说:“三姨,您知道我哥现在一个月挣多少钱吗?”
+
+那一刻我才明白,什么叫一代更比一代强。鸡腿我给他留了两个,算是拜师费。
+--
+Going home for New Year, what I fear most isn't the traffic, it's Third Aunt.
+
+She comes through the door, coat still on, and asks first thing: "Found a partner yet?" I was ready. I'd spent a month memorizing the model answer: "Aunt, career first, then family." She nodded. "So have you got the career?" Me: "..." That wasn't on the syllabus.
+
+My mum was chopping in the kitchen, and the knife clearly slowed down. She was listening. My dad pretended to watch the New Year gala, though the TV wasn't even on.
+
+So I used my secret move and redirected the fire: "Aunt, how did my cousin do in his finals?" My cousin was gnawing a chicken leg. He went cold all over, and I remember the look he gave me to this day. Sure enough, she turned on him and questioned him for twenty minutes. I'd won.
+
+I didn't expect that a year later my cousin would grow up and learn. I'd just come in, shoes still on, when I heard him clear his throat in the living room and say loudly, "Aunt, do you know how much my cousin earns a month now?"
+
+That's when I understood what it means for each generation to surpass the last. I saved him two chicken legs. Call it a tuition fee.
+@@ GH | en
+My mother sent me to buy tomatoes with one instruction: "Don't let them cheat you." I was eleven. I took it as a military assignment.
+
+I reached the market. The woman said ten. I laughed, the way I had seen my mother laugh, with the head back. The woman said, "Small boy, what is funny?" I had not planned for that part. I said three. She said ten. I said I'm going. In the script, when you say you're going, they call you back. So I walked. I walked slowly, so she could call me. I walked past the yam people. I walked past the cloth people. I reached the lorry station. Nobody called me, oh.
+
+I had to go back. She was waiting, with her arms folded. "Twelve," she said.
+
+I paid twelve. At home my mother counted the change, looked at the tomatoes, looked at me, and laughed exactly the way I had practised. With the head back.
+@@ PK | ur
+ہمارے گھر میں ریموٹ کا مالک وہی ہوتا ہے جو سو رہا ہو۔ ابا جی صوفے پر لیٹے ہیں، آنکھیں بند، منہ کھلا، خراٹے ایسے جیسے ٹریکٹر چڑھائی چڑھ رہا ہو۔ ٹی وی پر خبریں چل رہی ہیں، وہی خبر جو صبح سے آٹھ بار آ چکی ہے۔ ریموٹ ابا جی کے پیٹ پر رکھا ہے، اوپر نیچے، اوپر نیچے۔
+
+میچ کا آخری اوور تھا۔ چھوٹے بھائی نے کہا، "آج ہمت کرو۔" میں نے سانس روکی، ہاتھ بڑھایا، بالکل آہستہ آہستہ، ریموٹ اٹھایا، چینل بدلا۔ خراٹے فوراً بند!
+
+"میں دیکھ رہا تھا۔"
+
+ابا جی، آپ تو سو رہے تھے! "سو نہیں رہا تھا، آنکھوں کو آرام دے رہا تھا۔" اچھا بتائیں پھر خبروں میں کیا تھا؟ ابا جی نے بڑے اطمینان سے کروٹ بدلی اور بولے، "حالات خراب ہیں۔"
+
+اور کمال دیکھیں، بات بالکل ٹھیک تھی۔
+--
+In our house the remote belongs to whoever is asleep. Father is lying on the sofa, eyes shut, mouth open, snoring like a tractor going uphill. The news is on, the same news that's been on eight times since morning. The remote is resting on Father's stomach, up and down, up and down.
+
+It was the last over of the match. My little brother said, "Be brave today." I held my breath, reached out very, very slowly, picked up the remote and changed the channel. The snoring stopped at once!
+
+"I was watching that."
+
+Father, you were asleep! "I wasn't asleep, I was resting my eyes." All right, then what was on the news? Father turned over with great calm and said, "The situation is bad."
+
+And the amazing thing is, he was absolutely right.
+@@ NL | nl
+Mijn oma had een koektrommel en één regel: je krijgt één koekje. Eén. Dan ging het deksel dicht, en dat deksel maakte een geluid dat ik nog steeds hoor als ik verdrietig ben.
+
+Op een dag kwam ik met mijn vriendje Bram, en Bram kwam uit een gezin waar je gewoon kon pakken. Bram wist niks. Hij nam zijn koekje, at het op, keek mijn oma recht aan en vroeg: "Mag ik er nog een?"
+
+De klok stopte, ik zweer het. Opa legde zijn krant neer. Buiten hield een eend zijn mond.
+
+Oma keek heel lang naar Bram. Toen deed ze iets wat ik in twaalf jaar nooit had meegemaakt: ze schoof de trommel naar hem toe. "Lekker, hè jongen?" Hij nam er twee!
+
+Op de fiets naar huis heb ik geen woord gezegd. Thuis vroeg mijn moeder wat er was. Ik zei: "Je mag er dus gewoon om vrágen." Mijn moeder ging zitten. Veertig jaar, en zij wist het ook niet.
+--
+My grandma had a biscuit tin and one rule: you get one biscuit. One. Then the lid went on, and that lid made a sound I still hear when I'm sad.
+
+One day I came with my friend Bram, and Bram was from a family where you could just help yourself. Bram knew nothing. He took his biscuit, ate it, looked my grandma straight in the eye and asked, "Can I have another one?"
+
+The clock stopped, I swear. Grandpa put down his newspaper. Outside, a duck shut up.
+
+Grandma looked at Bram for a very long time. Then she did something I'd never seen in twelve years: she slid the tin towards him. "Nice, aren't they, lad?" He took two!
+
+I didn't say a word on the bike home. My mother asked what was wrong. I said, "It turns out you can just ASK." My mother sat down. Forty years, and she hadn't known either.
+@@ TH | th
+ยายเลี้ยงไก่ตัวหนึ่งชื่อสมชาย สมชายขันตอนตีสาม ไม่ใช่ตีห้าเหมือนไก่บ้านอื่นเขา ตีสามตรง ดังมาก หมาทั้งซอยตื่นแล้วเห่าตอบ กลายเป็นวงดนตรี
+
+เพื่อนบ้านมาฟ้อง ยายก็ยิ้ม บอกว่า "มันยังเด็ก เดี๋ยวก็หาย" สมชายอายุหกปีแล้วนะ
+
+วันหนึ่งพ่อทนไม่ไหว ซื้อผ้าคลุมมาคลุมกรงให้มืดๆ มันจะได้นึกว่ายังไม่เช้า คืนนั้นเงียบมาก เงียบจนน่ากลัว ตีสามทุกคนในบ้านตื่นขึ้นมาเอง นั่งมองหน้ากันในครัว ไม่มีใครหลับลงสักคน พ่อเดินวนไปวนมา แล้วพูดเบาๆ ว่า "หรือว่ามันไม่สบาย"
+
+สรุปตีสามครึ่ง พ่อเป็นคนไปเปิดผ้าคลุมเอง สมชายมองหน้าพ่อ พ่อมองหน้าสมชาย แล้วมันก็ขันเต็มเสียง เพื่อนบ้านตะโกนมาจากฝั่งโน้นว่า "โอ๊ย ค่อยยังชั่ว นึกว่าเป็นอะไรไปแล้ว!" จากนั้นทุกคนก็หลับสบายถึงเช้า
+--
+Grandma had a rooster called Somchai. Somchai crowed at three in the morning. Not at five like other people's roosters. Three sharp, very loud. Every dog in the lane woke up and barked back, and it turned into a band.
+
+The neighbours complained. Grandma smiled and said, "He's still young, he'll grow out of it." Somchai was six years old.
+
+One day Dad couldn't take it any more. He bought a cloth and covered the cage so it would be dark and the bird would think it wasn't morning. That night was very quiet. So quiet it was frightening. At three o'clock everyone in the house woke up on their own and sat looking at each other in the kitchen. Nobody could sleep. Dad paced up and down, then said softly, "What if he's ill?"
+
+In the end, at half past three, it was Dad who went out and lifted the cloth. Somchai looked at Dad. Dad looked at Somchai. Then he crowed with all his might. A neighbour shouted from across the way, "Oh, thank goodness, we thought something had happened to him!" After that everybody slept soundly until morning.
+@@ US | en
+My dad has been on hold with the cable company since roughly 2009.
+
+I grew up with that hold music. It's a saxophone. I took my first steps to it. My sister walked down the aisle to something suspiciously similar and Dad, I swear to you, reached for his account number.
+
+He has a system. He's got a folder. He's got a pen that only comes out for this. He puts the phone on speaker in the middle of the kitchen table and the whole family has to live around it, quietly, like there's a baby asleep. "Your call is important to us," it says, and he says, "Don't believe you, Linda," because after nine or ten years he gave her a name.
+
+So last Thanksgiving, we're halfway through the turkey, and the music stops. Just stops. And a real human voice goes, "Thank you for holding, how can I help you today?"
+
+Nobody moved. My grandmother put down her fork. Dad stood up. He straightened his shirt. This man had been preparing for this moment for over a decade. He had dates. He had names. He had a receipt for a modem they stopped making.
+
+And he opened his mouth, and you could see it happen on his face, you could actually watch it leave him.
+
+He'd forgotten what it was about.
+
+He looked at Mom. Mom shook her head. He looked at the folder. And finally, very politely, he said, "I just wanted to say... you folks have a great day."
+
+She transferred him. He's back on hold. Honestly, he seems happier.
+@@ PT | pt
+A minha avó não confia no tempo, nem no da televisão nem no da janela. Estão trinta e quatro graus, não corre uma aragem, e ela à porta: "Leva um casaquinho."
+
+Ó avó, é agosto. "Pois é, e depois arrefece." Quando? "Depois."
+
+Já tentei tudo. Uma vez mostrei-lhe o telemóvel: sol, sol, sol, sol, uma semana inteira de bolinhas amarelas. Ela pôs os óculos, estudou aquilo com calma e disse: "Isso é em Lisboa. Aqui é diferente." Avó, nós estamos em Lisboa.
+
+No sábado fui à praia de casaquinho na mão, feito parvo, com toda a gente a olhar. Passei o dia inteiro a suar por causa dele. Às seis e meia levantou-se uma ventania daquelas do Guincho, areia nos dentes, chapéus a voar, crianças a chorar enroladas em toalhas molhadas. E eu ali, quentinho, abotoado até cima.
+
+O telefone tocou. Era ela. Não disse bom dia nem boa tarde. Disse só: "Então?"
+--
+My grandmother doesn't trust the weather, neither the one on TV nor the one in the window. It's thirty-four degrees, not a breath of wind, and there she is at the door: "Take a little jacket."
+
+Gran, it's August. "Exactly, and later it cools down." When? "Later."
+
+I've tried everything. Once I showed her my phone: sun, sun, sun, sun, a whole week of little yellow circles. She put on her glasses, studied it calmly and said, "That's in Lisbon. Here it's different." Gran, we are in Lisbon.
+
+On Saturday I went to the beach carrying the little jacket like a fool, with everyone staring. I sweated all day because of it. At half past six one of those Guincho gales blew up: sand in your teeth, parasols flying, children crying in wet towels. And there I was, nice and warm, buttoned to the top.
+
+The phone rang. It was her. No good morning, no good afternoon. She just said: "Well?"
+@@ SN | fr
+Chez nous, quand ma tante dit "viens manger", il y a déjà douze personnes autour du grand bol, et elle trouve encore de la place. Je ne sais pas comment. C'est de la géométrie secrète.
+
+Moi j'étais petit, donc j'avais mon coin. Mon coin, c'était du riz. Devant mon cousin Modou, il y avait le poisson. Toujours. Et la règle est claire : tu manges devant toi, tu ne traverses pas.
+
+Alors un jour j'ai développé une technique. Je creusais. Doucement, un petit tunnel sous le riz, direction Modou. Trois centimètres par repas. Un vrai chantier, dèh ! Au bout d'une semaine, j'y étais presque, je sentais déjà le thiof au bout des doigts.
+
+Et là, sous le riz, j'ai touché quelque chose. C'était une main. C'était la main de mon oncle Ibou, qui venait de l'autre côté.
+
+On s'est regardés. Personne n'a rien dit. Ma tante, sans lever la tête, a déposé un morceau de poisson devant chacun de nous : "Les mineurs aussi, il faut les nourrir."
+--
+At our place, when my aunt says "come and eat", there are already twelve people around the big bowl, and she still finds room. I don't know how. It's secret geometry.
+
+I was small, so I had my corner. My corner was rice. In front of my cousin Modou was the fish. Always. And the rule is clear: you eat what's in front of you, you don't cross over.
+
+So one day I developed a technique. I dug. Gently, a little tunnel under the rice, heading for Modou. Three centimetres per meal. A real construction site! After a week I was nearly there, I could already feel the fish at my fingertips.
+
+And then, under the rice, I touched something. It was a hand. It was my uncle Ibou's hand, coming from the other side.
+
+We looked at each other. Nobody said anything. My aunt, without looking up, put a piece of fish in front of each of us: "Miners have to be fed too."
+@@ LB | ar
+بدك تعرف شو يعني حرب؟ حط اتنين لبنانيي قدام فاتورة مطعم.
+
+أبي وعمي جورج. إخوة، بيحبوا بعض، وبينهم فاتورة. بيبلش الموضوع بالهدوء: "حبيبي أنا." "لا والله أنا." بعدين بيوقفوا. بعدين الكراسي بترجع لورا. أمي بتشيل الكاسات عن الطاولة، خبرة سنين. أبي بيرمي المصاري عالغارسون، عمي بيلقطها بالهوا وبيحشيها بجيب أبي، أبي بيركض حوالين الطاولة، والناس عم تتفرج وتشجع.
+
+آخر مرة عمي جورج كان أذكى. راح قال "رايح عالحمام" ودفع من ورا ضهر أبي. بس رجع لقى الغارسون عم يضحك، لأنو أبي كان دافع قبل ما نقعد أصلا، من باب المطعم! يعني الفاتورة اندفعت مرتين.
+
+المطعم صار يحجزلنا الطاولة الكبيرة كل أحد، وبيبعتلنا فواكه ببلاش. وعمي جورج، لهلق، مخبى بجيب جاكيته خمسين ألف ليرة بحلف ما بيعرف مين حطهن.
+--
+You want to know what war is? Put two Lebanese in front of a restaurant bill.
+
+My father and Uncle George. Brothers, they love each other, and between them lies a bill. It starts calmly: "It's on me, my dear." "No, by God, it's on me." Then they stand up. Then the chairs slide back. My mother takes the glasses off the table, years of experience. My father throws the money at the waiter, my uncle catches it in mid-air and stuffs it into my father's pocket, my father runs around the table, and people watch and cheer.
+
+Last time Uncle George was smarter. He said "I'm going to the toilet" and paid behind my father's back. But he came back to find the waiter laughing, because my father had paid before we even sat down, at the restaurant door! So the bill was paid twice.
+
+The restaurant now reserves the big table for us every Sunday and sends us free fruit. And to this day Uncle George has fifty thousand lira in his jacket pocket and swears he doesn't know who put it there.
+@@ CO | es
+Mi mamá escondía el dinero "en un lugar seguro". Tan seguro, parce, que ni ella lo volvió a ver.
+
+Cada diciembre era la misma búsqueda del tesoro. "Yo lo metí en algo redondo", decía con los ojos cerrados, como médium. Y toda la familia patas arriba: las ollas, el tarro del arroz, la Virgen, que es hueca por debajo. Mi hermano abrió la aspiradora. Mi papá sospechaba del perro.
+
+Una vez apareció la plata del 2011 dentro de una bota de caucho, envuelta en tres medias y una carta que decía: "No tocar, es para el 2010." ¿Cómo así, mamá?
+
+El año pasado le regalamos una caja fuerte, de las buenas, con clave. Lloró de la emoción. Guardó la plata, cerró, muy elegante ella. En enero fuimos a abrirla y nos dijo tranquila: "La clave la anoté en un papelito."
+
+¿Y el papelito, mamá?
+
+"En un lugar seguro."
+--
+My mother used to hide money "in a safe place". So safe that even she never saw it again.
+
+Every December it was the same treasure hunt. "I put it in something round," she'd say with her eyes closed, like a medium. And the whole family turned the house upside down: the pots, the rice jar, the Virgin Mary, who is hollow underneath. My brother opened up the vacuum cleaner. My father suspected the dog.
+
+Once the 2011 money turned up inside a rubber boot, wrapped in three socks and a note that said: "Do not touch, this is for 2010." How does that work, Mum?
+
+Last year we gave her a safe, a good one, with a code. She cried with emotion. She put the money in and locked it, very elegantly. In January we went to open it and she told us calmly, "I wrote the code down on a little piece of paper."
+
+And where's the piece of paper, Mum?
+
+"In a safe place."
+@@ ZA | en
+My uncle Sipho said the braai would start at one. We arrived at one. There was no fire. There was no meat. There was no Sipho.
+
+At two he pulled up, hooting, with a single bag of charcoal and a lekker big smile. "Yoh, you guys are early!" At three the fire was lit, and then it was discussed. Six men stood around it with their hands on their hips, saying things like "she's nearly there" and "leave it, leave it, don't touch it." Nobody had touched it. It was basically a prayer meeting with tongs.
+
+At half past five my gogo, who is eighty-one and had not eaten since breakfast, stood up from her plastic chair, walked into the kitchen, and came out with a full pot of pap, stew, chakalaka and rice. She'd cooked it the day before. "I know my children," she said.
+
+We all ate. It was incredible. And at nine that night, in the dark, Sipho tapped my shoulder with one burnt wors on a fork. "See?" he said. "Told you. Worth the wait."
+@@ AT | de
+Meine Oma hat dem Arzt gesagt, sie trinkt nie. "Nur zu besonderen Anlässen." Der Herr Doktor hat genickt, brav mitgeschrieben, und ich bin danebengesessen und hab überlegt, ob ich was sagen soll.
+
+Weil, was ist bei der Oma ein besonderer Anlass? Sonntag, eh klar. Wenn Besuch kommt. Wenn der Besuch wieder geht, da ganz besonders. Wenn's schneit, zum Aufwärmen. Wenn's nicht schneit, aus Dankbarkeit. Wenn im Radio ein Walzer läuft. Wenn die Katze heimkommt. Die Katze kommt viermal am Tag heim.
+
+"Und wie viel trinken S' dann, Frau Huber?" "Ein Stamperl, Herr Doktor. Ein kleines." Das Stamperl hab ich daheim nachgemessen. Da haben früher Tulpen drin gewohnt.
+
+Er hört sie ab, Blutdruck, Herz, alles. Dann nimmt er die Brille runter und sagt: "Frau Huber, ich versteh's nicht, Sie haben die Werte von einer Vierzigjährigen."
+
+Die Oma hat mich angeschaut. Ich hab gewusst, was jetzt kommt. "Na bitte", sagt sie, "das ist ein Anlass!"
+--
+My gran told the doctor she never drinks. "Only on special occasions." The doctor nodded and dutifully wrote it down, and I sat there wondering whether I should say something.
+
+Because what counts as a special occasion for Gran? Sunday, obviously. When visitors come. When the visitors leave again, especially then. When it snows, to warm up. When it doesn't snow, out of gratitude. When there's a waltz on the radio. When the cat comes home. The cat comes home four times a day.
+
+"And how much do you drink then, Mrs Huber?" "A thimble, Doctor. A little one." I measured the thimble at home. Tulips used to live in it.
+
+He listens to her chest, blood pressure, heart, everything. Then he takes off his glasses and says, "Mrs Huber, I don't understand it, you have the results of a forty-year-old."
+
+Gran looked at me. I knew what was coming. "There you are," she said, "that's an occasion!"
+@@ TW | zh
+我阿嬤去銀行,行員小姐很親切地問:「阿嬤,妳密碼要設幾號?」阿嬤很大聲地回答:「生日啦!」全銀行都聽到了。
+
+行員臉都白了,小小聲說:「阿嬤,密碼不可以講出來喔。」阿嬤點點頭,說她懂,於是改用台語,又更大聲講了一次。保全大哥默默把頭轉過去看盆栽。
+
+後來我帶她設新的,我說要選一個沒有人猜得到的號碼。阿嬤想了很久,突然眼睛一亮,湊到我耳朵旁邊說:「用你阿公欠我的錢。」我問是多少,她說:「這個我記得很清楚,一九六八年,三千二百塊。」
+
+阿公在旁邊的椅子上本來在打瞌睡,這時候眼睛忽然張開:「哪有,明明是兩千八!」
+
+兩個人就在櫃台前面吵起來了,吵了二十分鐘,後面排隊的人也加入討論,還有人幫忙算利息。最後那個密碼設好了沒有?設好了。但是現在整間分行都知道,阿公還沒還。
+--
+My grandma went to the bank, and the clerk kindly asked, "Grandma, what number would you like for your PIN?" She answered very loudly, "My birthday!" The whole bank heard.
+
+The clerk went pale and said quietly, "Grandma, you mustn't say your PIN out loud." Grandma nodded, said she understood, switched to Taiwanese, and said it again even louder. The security guard silently turned his head to look at a potted plant.
+
+Later I took her to set a new one, and told her to pick a number nobody could guess. She thought for a long time, then her eyes lit up and she whispered in my ear, "The money your grandpa owes me." I asked how much. "That I remember very clearly. 1968. Three thousand two hundred."
+
+Grandpa, who'd been dozing on a chair nearby, suddenly opened his eyes: "Rubbish, it was two thousand eight hundred!"
+
+They argued at the counter for twenty minutes. The people queuing behind joined the discussion, and somebody even helped work out the interest. Did the PIN get set in the end? It did. But now the whole branch knows Grandpa still hasn't paid.
+@@ KE | en
+When I was in class five, my father bought me school shoes. Not my size. My future size.
+
+"You will grow into them," he said. Bwana, those were not shoes, those were two canoes. I stuffed them with newspaper, the whole sports section. When I turned a corner, I turned first and the shoes followed after some minutes. At assembly I would stop walking but the shoes had not received the message.
+
+Sports day came. I was in the hundred metres. The whistle blew, I ran, and somewhere near the middle I noticed I was running very lightly, very freely, like a gazelle. Because I was barefoot. The shoes had stayed at the starting line, side by side, very disciplined.
+
+I came second! My father was shouting with joy. He ran down to the field, he lifted me up, he looked at my feet, and his face changed completely.
+
+"Where," he said, putting me down, "are your brother's shoes?" Ati my brother's? He was two years old. My father was planning far.
+@@ BE | nl
+Bij ons thuis was vrijdag frietdag, en de bestelling opnemen was een job voor iemand met een diploma. Die iemand was ik, ik was tien.
+
+Papa: een grote met stoofvleessaus. Simpel. Mama: "Voor mij niks, ik pik wel een frietje mee." Let op, dat is de gevaarlijkste zin van heel België. Mijn zus: een kleine, saus apart, maar niet te apart. Mijn bompa: "Zoals altijd." Niemand wist wat dat was. Hij ook niet.
+
+Ik stond daar in die frituur, amai, voor een volle rij mensen, en ik las mijn briefke voor, en bij "niet te apart" begon die mens te zweten.
+
+Thuis alles op tafel, zakken open, iedereen content. En daar kwam mama. Eén frietje. Nog één. Dan die van papa, met saus. Na vijf minuten was de grote een kleine. Papa zei niks, hij keek gewoon naar buiten, naar de regen.
+
+De week daarna bestelde ik stiekem een extra portie voor haar. Ze was beledigd. "Ik had toch gezegd dat ik niks moest hebben?" En ze pakte er een van mij.
+--
+At our house Friday was chip day, and taking the order was a job for somebody with a degree. That somebody was me. I was ten.
+
+Dad: a large with stew sauce. Simple. Mum: "Nothing for me, I'll just pinch a chip or two." Careful, that's the most dangerous sentence in all of Belgium. My sister: a small one, sauce on the side, but not too much on the side. My grandpa: "The usual." Nobody knew what that was. Neither did he.
+
+There I stood in the chip shop, good grief, in front of a full queue, reading from my little note, and at "not too much on the side" the man began to sweat.
+
+At home everything on the table, bags open, everyone happy. And along came Mum. One chip. Another. Then Dad's, with sauce. After five minutes the large was a small. Dad said nothing. He just looked outside, at the rain.
+
+The next week I secretly ordered an extra portion for her. She was offended. "Didn't I say I didn't want anything?" And she took one of mine.
+@@ PE | es
+Mi tía Charo no cocina con recetas, cocina con amenazas. "¿Cuánto de ají, tía?" "Lo que pida." ¿Lo que pida quién? "La olla, pues, hijito, ¿quién va a ser?"
+
+Quise aprender su ají de gallina y fui con cuaderno, lapicero, hasta balanza llevé. Ella miró la balanza como si hubiera metido un chancho a la sala. "Échale un poquito de leche." Medí: cien mililitros. "Un poquito más." Ciento cincuenta. "No, eso ya es un montón." ¡Pero si fueron tres cucharadas, tía!
+
+A las dos horas mi cuaderno decía: sal, al ojo. Pan, hasta que dé pena. Fuego, ni tanto ni tampoco. Mover con cariño, pero sin confianza.
+
+La hice solito en mi casa, seguí todo al pie de la letra. Me salió cemento. La llamé y le conté paso por paso, y ella calladita, escuchando. Al final suspiró, hondo, y me dio el diagnóstico: "Ay, hijito. Es que seguro estabas de mal humor. La gallina se da cuenta."
+--
+My aunt Charo doesn't cook with recipes, she cooks with threats. "How much chilli, Auntie?" "As much as it asks for." As much as who asks for? "The pot, of course, dear, who else?"
+
+I wanted to learn her creamy chilli chicken, so I went with a notebook and a pen, I even took scales. She looked at the scales as if I'd brought a pig into the living room. "Add a little milk." I measured: a hundred millilitres. "A little more." A hundred and fifty. "No, now that's loads." But it was only three spoonfuls, Auntie!
+
+After two hours my notebook said: salt, by eye. Bread, until you feel sorry for it. Heat, not so much, but not so little. Stir with affection, but without trust.
+
+I made it by myself at home and followed everything to the letter. It came out as cement. I called her and told her step by step while she listened in silence. In the end she sighed deeply and gave me the diagnosis: "Oh, dear. You must have been in a bad mood. The chicken can tell."
+@@ CA | fr
+Mon père pis la souffleuse du voisin, c'est une histoire d'amour impossible.
+
+Chaque tempête, c'est pareil. Cinq heures du matin, y fait noir comme dans l'fond d'un sac, moins vingt-huit, pis là t'entends : vrrrrr. C'est Réjean. Réjean a acheté une souffleuse neuve, douze forces, phares au DEL, poignées chauffantes. Mon père, lui, a une pelle. Une bonne pelle, qu'y dit. La pelle à son père.
+
+Fait qu'y sort en même temps, par orgueil. Réjean fait son entrée en quatre minutes. Mon père, à la quatrième minute, a trouvé son char. Pas déneigé, là. Trouvé.
+
+L'hiver passé, Réjean s'est fait mal au dos. Mon père a traversé la rue sans dire un mot, y a pelleté toute l'entrée à Réjean, à bras, deux heures de temps. On était fiers, ma mère avait les yeux pleins d'eau.
+
+Y est rentré, y a enlevé sa tuque, la moustache gelée raide. "C't'un bon voisin, Réjean", qu'y dit. Pis là y a sorti de sa poche, tout doucement, les clés de la souffleuse.
+--
+My father and the neighbour's snowblower: an impossible love story.
+
+Every storm it's the same. Five in the morning, dark as the bottom of a bag, minus twenty-eight, and then you hear it: vrrrrr. It's Réjean. Réjean bought a brand-new snowblower, twelve horsepower, LED headlights, heated handles. My father has a shovel. A good shovel, he says. His father's shovel.
+
+So he goes out at the same time, out of pride. Réjean does his driveway in four minutes. By the fourth minute my father has found his car. Not cleared it, mind you. Found it.
+
+Last winter Réjean hurt his back. My father crossed the street without a word and shovelled Réjean's whole driveway by hand, two solid hours. We were proud. My mother had tears in her eyes.
+
+He came back in and took off his tuque, his moustache frozen stiff. "He's a good neighbour, Réjean," he said. And then, very gently, he pulled from his pocket the keys to the snowblower.
+@@ MY | en
+Every Malaysian "on the way" is a lie, and we all accept it lah.
+
+I text my friend Faizal: where are you? "On the way." I can hear the shower, bro. I can hear the shower in a text message, that's how strong the feeling is. Ten minutes later: "Otw already, jam teruk." The jam is between his bed and his towel.
+
+So I also become smart. Meeting at eight, I tell him seven. He found out, so now he adds one hour to whatever I say. I found out he found out, so I tell him six. Last week we wanted to have teh tarik at nine and by the time we finished calculating, I had to invite him for breakfast the day before.
+
+Then one day, for once in his life, Faizal arrived on time. On time, you know! He sat there alone at the mamak for two hours, finished three roti canai, very hurt. He called me, so angry. "Where ARE you?"
+
+I looked at the ceiling. I was in bed. I said, "On the way."
+@@ CH | de
+In unserem Mehrfamilienhaus gibt es einen Waschplan. Ich sage Ihnen, die Verfassung kann man ändern, den Waschplan nicht.
+
+Ich bin dienstags dran, sieben bis zwölf. Einmal, ein einziges Mal, war ich um zwölf Uhr zwei noch im Keller. Ein Socken fehlte. Ich höre Schritte auf der Treppe, ganz langsam, Finken auf Stein. Frau Aebischer. Sie sagt: "Grüezi." Nur das. Aber es war ein Grüezi mit Ausrufezeichen, Unterschrift und Kopie an die Verwaltung.
+
+Am Abend hing ein Zettel. "Liebe Mitbewohner, es ist uns allen wichtig, dass ..." Keine Namen natürlich. Aber unten war ein Socken angeklammert. Meiner.
+
+Ich habe ihr Schoggi gebracht, zur Versöhnung. Sie hat sich bedankt, sehr freundlich, wirklich. Am nächsten Tag lag vor meiner Tür ein Teller mit Guetzli, für das Gleichgewicht. Dann brachte ich den Teller zurück, aber einen leeren Teller bringt man ja nicht zurück.
+
+Das geht jetzt seit vier Jahren so. Wir haben beide acht Kilo zugenommen. Den Socken hat sie nie mehr erwähnt. Sie trägt ihn.
+--
+In our apartment building there's a laundry schedule. Let me tell you, the constitution can be changed, the laundry schedule cannot.
+
+My slot is Tuesday, seven to twelve. Once, one single time, I was still in the basement at two minutes past twelve. A sock was missing. I hear steps on the stairs, very slow, slippers on stone. Mrs Aebischer. She says, "Good day." Just that. But it was a good day with an exclamation mark, a signature and a copy to the management.
+
+That evening a note went up. "Dear fellow residents, it is important to us all that ..." No names, of course. But clipped to the bottom was a sock. Mine.
+
+I brought her chocolate to make peace. She thanked me, very kindly, really. The next day there was a plate of biscuits outside my door, for balance. Then I took the plate back, but of course one doesn't return an empty plate.
+
+This has been going on for four years now. We've both gained eight kilos. She has never mentioned the sock again. She's wearing it.
+@@ CL | es
+Estábamos almorzando el domingo y empezó a temblar. Los vasos, la lámpara, el perro debajo de la mesa, todo el show. Mi pololo, que es de afuera y llevaba tres semanas en Chile, se puso blanco y se levantó de un salto.
+
+Mi abuelo ni soltó la cuchara. "Siéntese, mijo, si este es chiquitito." Mi mamá afirmó la botella de vino, porque uno tiene prioridades, po. Mi tío ladeó la cabeza, como catador: "Cinco coma dos." "Nooo, cinco coma cuatro", dijo mi abuela. "Se sintió larguito."
+
+Y se pusieron a apostar, cachai, mientras el cuadro de la Última Cena bailaba cueca en la pared. El pobre cabro estaba abrazado al marco de la puerta, rezando en inglés.
+
+Paró. Prendieron la radio: cinco coma cuatro. Mi abuela estiró la mano y mi tío le pasó las dos lucas, calladito.
+
+Entonces pasó un camión por la calle, las ventanas sonaron un poco, y mi pololo dijo, muy serio: "Dos coma uno. Camión." Mi abuelo, por primera vez, dejó la cuchara. "Este cabro se puede quedar."
+--
+We were having Sunday lunch when the ground began to shake. The glasses, the lamp, the dog under the table, the whole show. My boyfriend, who's from abroad and had been in Chile for three weeks, went white and jumped up.
+
+My grandfather didn't even put down his spoon. "Sit down, son, this is a tiny one." My mother held on to the wine bottle, because one has priorities. My uncle tilted his head like a wine taster: "Five point two." "Nooo, five point four," said my grandmother. "It felt a bit long."
+
+And they started betting, while the picture of the Last Supper danced on the wall. The poor lad was hugging the door frame, praying in English.
+
+It stopped. They turned on the radio: five point four. My grandmother held out her hand, and my uncle quietly handed over the two thousand pesos.
+
+Then a truck went down the street, the windows rattled a little, and my boyfriend said, very seriously, "Two point one. Truck." For the first time, my grandfather put down his spoon. "This lad can stay."
+@@ TT | en
+My auntie Merle say she only passing through for five minutes. She come with she curlers, she knitting and a whole pot of callaloo. That is not five minutes. That is a lease.
+
+She sit down in the gallery and start with the neighbours one by one, like a roll call. "That one get a new fridge, you know. Where he get money for fridge?" Auntie, he does work. "Hmm." You ever hear a "hmm" that could stand up in court?
+
+Ten o'clock, she still there. Daddy start to wind the clock. He wind it loud. He yawn. He put on pyjamas and come back out in front she, eh, striped pyjamas, and say, "Well! Is a nice night!" She say, "True, true, make some tea nah."
+
+Midnight, Daddy lose all hope and just turn off the light. The whole gallery gone black. Quiet. Only crickets. And from the dark, sweet sweet, we hear she voice: "Good, now we could really talk. Allyuh know WHO making baby?"
+
+And Daddy turn back on the light.
+@@ MA | ar
+جدتي كتقول ديما: "أتاي واحد وسير." كذبة العمر! عمر شي واحد ما شرب أتاي واحد عند جدتي وخرج.
+
+أول كاس، كتسولك على الواليدة. تاني كاس، كتسولك على الخدمة. تالت كاس، كتشوف فيك مزيان وكتقول: "ضعافيتي." وهنا سالات الهدرة، راه الكسكس جاي. وإلا قلتي "أنا شبعان ألالة"، كتحط يدها على قلبها وكتشوف للسقف، بحال إلا طاح عليها شي خبر خايب.
+
+المرة اللي فاتت جا عندنا مول الضو، باش يقرا الكونتور. دقيقة وحدة، هاد الشي اللي قال. دخل مع العشرة ديال الصباح. مع الوحدة لقيتو كالس وسط الدار، الكاسكيطة ديالو معلقة، وكياكل الرفيسة وكيبكي، حيت جدتي سولاتو على خطيبتو.
+
+خرج مع المغرب، هاز معاه كيلو ديال الزيتون، وقنينة ديال الزيت، ورقم التلفون ديال بنت خالتي. ونسى ما قراش الكونتور! من داك النهار وهو كيرجع كل جمعة "باش يقراه". وراه العرس ف الصيف.
+--
+My grandmother always says, "One tea and off you go." The lie of a lifetime! Nobody has ever had one tea at my grandmother's and left.
+
+First glass, she asks about your mother. Second glass, she asks about work. Third glass, she takes a good look at you and says, "You've got thin." And that's the end of the discussion, the couscous is coming. If you say "I'm full, ma'am", she puts a hand on her heart and looks at the ceiling as if terrible news had reached her.
+
+Last time the electricity man came to read the meter. One minute, that's what he said. He came in at ten in the morning. At one I found him sitting in the middle of the house, his cap hung up, eating rfissa and crying, because my grandmother had asked him about his fiancée.
+
+He left at sunset carrying a kilo of olives, a bottle of oil and my cousin's phone number. And he forgot to read the meter! Since that day he comes back every Friday "to read it". The wedding is in the summer.
+@@ KZ | ru
+Если вы думаете, что пришли к нам в гости на час, то вы не знаете мою апашку.
+
+Мой друг Лёша зашёл отдать зарядку. Просто зарядку! Стоит на пороге, говорит: "Я на секунду, даже разуваться не буду." Апашка молча посмотрела на его ботинки, и он разулся. Сам не понял как.
+
+Дальше всё по закону. Чай с молоком. Баурсаки. Лёша говорит: "Спасибо, я поел." Апашка кивает и ставит казы. Он говорит: "Мне правда пора." Она говорит: "Конечно, балам, иди", и ставит бешбармак. У неё слово "иди" означает новое блюдо. Чай ему наливали по чуть-чуть, полпиалы, это уважение, но Лёша не знал и думал, что чай кончается, и пил быстрее, чтобы не обидеть. Двадцать три пиалы!
+
+В одиннадцать вечера он встал, бледный, торжественный. Апашка надела на него чапан, дала пакет с мясом и погладила по голове.
+
+Утром звонит мне: "Слушай, я зарядку-то отдал?" Нет, Лёша. Он так тяжело вздохнул. "Передай апашке, что я приду. Но сначала дня три не поем."
+--
+If you think you've come to our place for an hour, you don't know my grandma.
+
+My friend Lyosha dropped by to return a charger. Just a charger! He stands in the doorway and says, "I'm here for a second, I won't even take my shoes off." Grandma silently looked at his shoes, and they came off. He doesn't know how.
+
+After that everything went by the law. Tea with milk. Fried dough. Lyosha says, "Thank you, I've eaten." Grandma nods and serves horse sausage. He says, "I really have to go." She says, "Of course, my child, go," and serves beshbarmak. With her the word "go" means another dish. They poured his tea a little at a time, half a bowl, which is a sign of respect, but Lyosha didn't know that. He thought the tea was running out and drank faster so as not to offend anyone. Twenty-three bowls!
+
+At eleven at night he stood up, pale and solemn. Grandma put an embroidered robe on him, gave him a bag of meat and stroked his head.
+
+In the morning he calls me: "Listen, did I actually give you the charger?" No, Lyosha. He sighed so heavily. "Tell your grandma I'm coming. But first I won't eat for three days."
+@@ NZ | en
+Nana never once asked anybody to leave. What she'd do is slap both her knees and go, "Well. This won't get the cows milked."
+
+Nana did not have cows. Nana had a unit in Tauranga.
+
+Everybody knew what it meant, but. You'd hear the slap and the whole room would stand up, cups in the sink, ta-ta, thanks for having us. Magic. Then my cousin brought home his new girlfriend, lovely as, from the city. And Nana slaps her knees, "Well, this won't get the cows milked," and this poor girl's eyes go huge and she says, "Oh my gosh, can I help?"
+
+Dead silence. You could hear the fridge.
+
+Nana looked at her. Looked at her shoes. And then, I will never forget it, Nana went and got two pairs of gumboots out of the garage, and the pair of them walked off down the road into the dark. Gone an hour and a half. Came back pink-cheeked with two litres of blue top from the dairy.
+
+"Good milker, that one," said Nana. They've been married nine years.
+@@ CU | es
+En mi casa el ventilador tenía nombre, carácter y más años de servicio que mi papá. Se llamaba Orlando.
+
+Orlando era ruso por dentro, americano por fuera, y el aspa era de otra cosa, creo que de una lancha. Para prenderlo había que hablarle bonito. "Dale, Orlando, mi vida, que hay tremendo calor." Y el bicho arrancaba, asere, con un ruido de helicóptero, y empezaba a caminar solo por la sala. Nosotros cenábamos y él pasaba. Uno levantaba los pies y seguía conversando.
+
+Una noche caminó demasiado y se fue por la puerta. Cuando lo encontramos estaba en la acera, echándole fresco a la vecina Caridad, que jugaba dominó con tres señores. Nadie se asombró. Caridad ni levantó la vista de las fichas: "Déjenlo un ratico más, que vamos ganando."
+
+Mi abuela lo esperó despierta, en bata, con los brazos cruzados. Cuando entramos con él cargado no nos dijo nada a nosotros. Se lo dijo a él: "¿Estas son horas, Orlando?"
+--
+In my house the electric fan had a name, a temper and more years of service than my dad. He was called Orlando.
+
+Orlando was Russian on the inside, American on the outside, and the blade was from something else, a motorboat, I think. To start him you had to speak nicely. "Come on, Orlando, darling, it's boiling." And off he went, with a noise like a helicopter, and began to walk around the living room by himself. We'd be having dinner and he'd pass by. You lifted your feet and carried on talking.
+
+One night he walked too far and went out of the door. When we found him he was on the pavement, cooling our neighbour Caridad, who was playing dominoes with three gentlemen. Nobody was surprised. Caridad didn't even look up from her tiles: "Leave him a bit longer, we're winning."
+
+My grandmother waited up for him in her dressing gown, arms folded. When we came in carrying him she said nothing to us. She said it to him: "What time do you call this, Orlando?"
+@@ CI | fr
+Quand j'étais petit, si tu faisais une bêtise dans le quartier, tu étais frappé avant même d'arriver à la maison. C'était déjà réglé en route, par abonnement.
+
+Un jour j'ai cassé la vitre du vieux Koffi avec un ballon. Koffi m'a tiré l'oreille. La tantie qui vend l'alloco a vu Koffi, elle a dit "ah bon, il a fait quoi ?", et elle a tiré l'autre, pour équilibrer. Le tailleur a grondé. Le mécanicien a grondé. Un monsieur qui attendait son gbaka, que personne ne connaissait, il a grondé aussi, vraiment avec le cœur, et puis son gbaka est venu et il est parti. Jusqu'à aujourd'hui je me demande qui c'était.
+
+Donc moi je rentre à la maison, les deux oreilles en feu. J'ai dit : "Maman, ne t'inquiète pas, c'est déjà payé."
+
+Elle m'a regardé calmement, elle a posé sa louche. "Mon fils, eux c'était les frais de dossier."
+--
+When I was little, if you misbehaved in the neighbourhood, you were punished before you even got home. It was settled on the way, by subscription.
+
+One day I broke old Koffi's window with a football. Koffi pulled my ear. The lady who sells fried plantain saw Koffi, said "Oh really, what did he do?", and pulled the other one, for balance. The tailor scolded me. The mechanic scolded me. A gentleman waiting for his minibus, whom nobody knew, scolded me too, really from the heart, and then his minibus came and he left. To this day I wonder who he was.
+
+So I get home, both ears on fire. I said, "Mum, don't worry, it's already been paid."
+
+She looked at me calmly and put down her ladle. "My son, that was only the admin fee."
+@@ SG | en
+My father chope a table with one packet of tissue in 1996 and I think spiritually he is still sitting there.
+
+You must understand, in Singapore the tissue packet is a legal document. You put it on the table, the table is yours, nobody dare touch. Ministers also must respect. So one Saturday lunchtime, damn crowded, my father put down his tissue and go and queue for laksa. Come back, got one ang moh uncle sitting there. Blowing his nose. With our tissue.
+
+Wah. My father stand there holding the tray, cannot speak. His whole belief system, gone. The uncle smile at him and say, "Somebody left these here, how lucky!"
+
+My mother, very steady, sit down opposite. She open her handbag, take out another packet, put it exactly in front of the uncle, and wait.
+
+Ten seconds. Twenty seconds. The uncle look at the tissue. He look at my mother. Slowly, slowly, he stand up, pick up his chicken rice and walk away.
+
+He never say a word. Until today he don't know what happened to him.
+@@ AO | pt
+O meu tio Zeca diz que sabe arranjar tudo. Repara: ele não diz que arranja, diz que SABE arranjar. São coisas diferentes, e nós aprendemos isso com o frigorífico.
+
+O frigorífico fazia um barulhinho. Só isso, um barulhinho. O tio chegou no sábado com uma chave de fendas e muita confiança. "Isso é coisa de cinco minutos, sobrinho, vai buscar uma gasosa." Quando voltei, o frigorífico já estava em cento e tal peças no quintal, estendidas num pano, bem bonitas, parecia praça do Roque Santeiro. As vizinhas até perguntavam preços!
+
+À noite ele montou tudo outra vez. Suava, cantava, falava com os parafusos. E no fim, yá, funcionou mesmo! O barulho desapareceu. Toda a gente bateu palmas, a minha avó até dançou um bocadinho.
+
+Só que sobrou uma peça. Grande. Assim do tamanho de um pão. O tio olhou para ela, olhou para nós, meteu-a no bolso com muita calma e disse: "Essa aqui é que fazia o barulho."
+--
+My uncle Zeca says he knows how to fix everything. Notice: he doesn't say he fixes it, he says he KNOWS HOW to fix it. Those are different things, and we learned that from the fridge.
+
+The fridge was making a little noise. That's all, a little noise. My uncle turned up on Saturday with a screwdriver and a lot of confidence. "That's a five-minute job, nephew, go and get me a soft drink." When I came back the fridge was already in a hundred-odd pieces in the yard, laid out on a cloth, very pretty, like a market stall. The neighbours were even asking for prices!
+
+In the evening he put it all back together. He sweated, he sang, he talked to the screws. And in the end, yes, it actually worked! The noise was gone. Everybody clapped, and my grandmother even danced a little.
+
+Except there was one part left over. A big one. About the size of a loaf of bread. My uncle looked at it, looked at us, put it calmly in his pocket and said, "This is the one that was making the noise."

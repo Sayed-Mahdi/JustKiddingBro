@@ -36,7 +36,7 @@ function wrap(context: CanvasRenderingContext2D, text: string, width: number) {
   });
 }
 
-export async function drawJokeCard(canvas: HTMLCanvasElement, joke: { body: string; country?: string | null }, format: CardFormat, text: (value: string) => string, language: string) {
+export async function drawJokeCard(canvas: HTMLCanvasElement, joke: { body: string; country?: string | null; inspired?: string | null }, format: CardFormat, text: (value: string) => string, language: string) {
   const story = format === "story";
   const [width,height] = story ? [1080,1920] : [1200,630];
   canvas.width = width;
@@ -45,9 +45,13 @@ export async function drawJokeCard(canvas: HTMLCanvasElement, joke: { body: stri
   const rtl = getComputedStyle(document.documentElement).direction === "rtl";
   const edge = story ? 88 : 48;
   const unit = story ? 1.6 : 1;
-  const author = authorIdentity(joke.country,language);
+  const author = authorIdentity(joke.inspired ?? joke.country,language);
+  const origin = author.label.slice("Someone from ".length);
+  // A story of our own names the culture it plays with, never a person from there.
+  const name = joke.inspired ? text("JustKiddingBro originals")+" · "+text("Inspired by {country}").replace("{country}",origin)
+    : author.country ? text("Someone from {country}").replace("{country}",origin) : text(author.label);
   // The app's bundled fonts load on first use, and a canvas does not wait for them.
-  const words = [joke.body,...["Think you’re funnier? Prove it.","Someone somewhere","Someone from {country}"].map(text),author.label].join(" ");
+  const words = [joke.body,...["Think you’re funnier? Prove it.","Someone somewhere","Someone from {country}"].map(text),author.label,name].join(" ");
   await Promise.race([Promise.allSettled([400,600,700].map(weight => document.fonts.load(font(weight,40),words))),new Promise(resolve => setTimeout(resolve,4000))]);
   const [mascot,flag] = await Promise.all([picture("/mascot/laughing.svg"),
     author.country ? picture("/flags/"+author.country.toLowerCase()+".svg").catch(() => null) : null]);
@@ -125,8 +129,7 @@ export async function drawJokeCard(canvas: HTMLCanvasElement, joke: { body: stri
   context.beginPath();
   context.arc(badgeLeft+badge/2,middle,badge/2,0,Math.PI*2);
   context.stroke();
-  const name = author.country ? text("Someone from {country}").replace("{country}",author.label.slice("Someone from ".length)) : text(author.label);
-  fit(name,600,Math.round(26*unit),width/2);
+  fit(name,600,Math.round(26*unit),width*(joke.inspired ? .8 : .5));
   label(name,rtl ? badgeLeft-14*unit : badgeLeft+badge+14*unit,middle,rtl ? "right" : "left");
 
   const invitation = text("Think you’re funnier? Prove it.");
@@ -137,7 +140,7 @@ export async function drawJokeCard(canvas: HTMLCanvasElement, joke: { body: stri
   label("justkiddingbro.com",start,bottom+34*unit,rtl ? "right" : "left","ltr");
 }
 
-export async function jokeCardFile(joke: { body: string; country?: string | null }, format: CardFormat, text: (value: string) => string, language: string) {
+export async function jokeCardFile(joke: { body: string; country?: string | null; inspired?: string | null }, format: CardFormat, text: (value: string) => string, language: string) {
   const canvas = document.createElement("canvas");
   await drawJokeCard(canvas,joke,format,text,language);
   const blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve,"image/png"));

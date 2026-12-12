@@ -48,7 +48,7 @@ export class WrongLanguage extends Error {
 
 function checked(value: unknown, language: unknown, known: string | null, original: string, target: string): Translated {
   const source = known ?? (typeof language === "string" ? language.toLowerCase().split("-")[0] : "");
-  if (!/^[a-z]{2,3}$/.test(source) || typeof value !== "string" || !value.trim() || value.length>4000) {
+  if (!/^[a-z]{2,3}$/.test(source) || typeof value !== "string" || !value.trim() || value.length>9000) {
     throw new Error("Invalid translation response");
   }
   if (!plausibleTranslation(value,original,source,target)) throw new WrongLanguage();
