@@ -269,10 +269,10 @@ export default function NoBio({ focus, hosted = false, fixtures = false }: { foc
     <div className="segmented" aria-label={t("Ranking window")}>{ranges.map(item => <button key={item} aria-pressed={item === range} onClick={() => setRange(item)}>{t(labels[item])}</button>)}</div>
     {full ? <div>{trending.map((post,index) => <div className="pulse-result" key={post.id}>
       <div className="rank-heading"><span className="rank-number">{String(index+1).padStart(2,"0")}</span>
-        <div className="rank-copy"><ContentText id={post.id} body={post.body} kind="post" language={post.language} translation={post.translation} prefs={prefs} href={"/p/"+post.id} /></div><span>{ranked[index].score.toLocaleString(language)} {t(ranked[index].score === 1 ? "laugh" : "laughs")}</span></div>
+        <div className="rank-copy"><small><AuthorLabel country={post.country} /></small><ContentText id={post.id} body={post.body} kind="post" language={post.language} translation={post.translation} prefs={prefs} href={"/p/"+post.id} /></div><span className="rank-score">{ranked[index].score.toLocaleString(language)} {t(ranked[index].score === 1 ? "laugh" : "laughs")}</span></div>
       {cards([post])}
     </div>)}</div> :
-    <ol className="ranking">{ranked.map((item,index) => { const post=postById(item.id); return <li key={item.id}><span className="rank-number">{String(index+1).padStart(2,"0")}</span><div className="ranking-joke">{post && <ContentText id={post.id} body={post.body} kind="post" language={post.language} translation={post.translation} prefs={prefs} href={"/p/"+post.id} />}<small><AuthorLabel country={post?.country} /></small></div><span className="rank-score">{item.score.toLocaleString(language)} {t(item.score === 1 ? "laugh" : "laughs")}</span></li>;})}</ol>}
+    <ol className="ranking">{ranked.map((item,index) => { const post=postById(item.id); return <li key={item.id}><span className="rank-number">{String(index+1).padStart(2,"0")}</span><div className="ranking-joke"><small><AuthorLabel country={post?.country} /></small>{post && <ContentText id={post.id} body={post.body} kind="post" language={post.language} translation={post.translation} prefs={prefs} href={"/p/"+post.id} />}</div><span className="rank-score">{item.score.toLocaleString(language)} {t(item.score === 1 ? "laugh" : "laughs")}</span></li>;})}</ol>}
     {!ranked.length && <p className="rail-empty">{t(snap ? "No laughs in this window yet." : "Loading rankings…")}</p>}
   </section>;
   const challengePanel = <section id="challenge" className="rail-card challenge">

@@ -359,7 +359,7 @@ body { background-image: radial-gradient(#4537000c .7px, transparent .7px); back
 
 .author-label { font-weight: 650; }
 .ranking-joke { min-width: 0; }
-.ranking-joke small { display: block; margin-top: 3px; }
+.ranking-joke small { display: block; }
 .reply-country { display: flex; align-items: center; gap: 6px; font-size: 12px; margin: 6px 0; }
 .remove-country { margin-inline-start: 8px; }
 .author-label { display: inline-flex; align-items: center; gap: 5px; }
@@ -427,7 +427,8 @@ body { background-image: radial-gradient(#4537000c .7px, transparent .7px); back
 .panel-fields input[type="search"] { width: 100%; min-height: 36px; border: 1px solid var(--line); border-radius: 5px; padding: 6px; color: var(--ink); background: var(--paper); }
 .panel-fields select[size] option { padding: 4px 2px; }
 
-.rank-heading .rank-copy { min-width: 0; }
+.rank-heading .rank-copy { flex: 1; min-width: 0; }
+.rank-copy small { display: block; font-size: inherit; }
 .reply-tool { margin-inline-start: 10px; }
 .comment .warning { color: var(--error); }
 
