@@ -306,7 +306,11 @@ export default function Globe({ regions, inspired = none, selected, onSelect }: 
         const story = storyCountries.has(pin.code) && !activeCountries.has(pin.code);
         const [w,h,stem,round] = story ? [17*size,17*size,6*size,8.5*size] : [24*size,16*size,9*size,2];
         const left = pin.x-w/2, top = pin.y-stem-h;
-        context.globalAlpha = Math.min(1,(pin.depth-.12)*5);
+        // Near the rim a flag fades out while it is still over the Earth, so none is left floating beside it.
+        const inside = (radius-Math.hypot(pin.x-center,top+h/2-center)-h/2)/(10*size);
+        const opacity = Math.min(1,(pin.depth-.12)*5,inside);
+        if (opacity<=0) continue;
+        context.globalAlpha = opacity;
         context.strokeStyle = "#fffdf4"; context.lineWidth = 1.4;
         context.beginPath(); context.moveTo(pin.x,pin.y); context.lineTo(pin.x,pin.y-stem); context.stroke();
         context.save();
