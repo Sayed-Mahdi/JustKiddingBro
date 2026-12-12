@@ -4,6 +4,7 @@ import { cardJokes, cardPath, cardTitles, jokeCard, setBrowser, type Browser, ty
 import { setDatabase, type Database } from "../lib/database";
 import { isInterfaceLocale } from "../lib/interface-locale";
 import { simulatedCountry } from "../lib/local-config";
+import { publishStarters } from "../lib/starters";
 import { cleanUp } from "../lib/store";
 import { setWorkersAI, type WorkersAI } from "../lib/translation-provider";
 
@@ -77,6 +78,7 @@ const worker = {
   },
   async scheduled(_event: unknown, env: Env) {
     connect(env);
+    await publishStarters();
     await cleanUp();
   },
 };

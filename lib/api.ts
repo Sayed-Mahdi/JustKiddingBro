@@ -12,6 +12,7 @@ import { staffDecision, staffQueue, staffSignIn, staffVerified } from "./staff";
 import { createEmailLink, finishGoogle, googleAvailable, issueRecovery, normalizeRecoveryEmail, recoveryStatus, redeemEmailLink, removeRecoveryEmail, restoreGuest,
   revokeEmailLink, revokeRecovery, signOut, startGoogle, unlinkGoogle } from "./accounts";
 import { consumeQuota, deleteGuest, exportGuest, feedPage, guest, guestLifetime, heartbeat, keyedDigest, mutate, randomJoke, renewGuest, snapshot, viewer, worldActivity } from "./store";
+import { publishDue } from "./starters";
 import { providers } from "./translation-provider";
 import { slowDownBots, turnstileSiteKey, verifyHuman } from "./turnstile-server";
 import { isCountry } from "./world";
@@ -78,6 +79,7 @@ async function state(owner: string | null, focus: string | null, params: URLSear
 
 async function read(request: Request, edge: Edge) {
   const params = new URL(request.url).searchParams;
+  await publishDue().catch(() => console.error("[starters] failed"));
   const feed = params.get("feed");
   if (feed !== null) {
     const offset = Number(params.get("offset") ?? 0);

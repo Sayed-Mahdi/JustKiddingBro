@@ -83,12 +83,12 @@ const list = (ids: Iterable<string>) => JSON.stringify([...ids]);
 
 async function withThreads(posts: BarePost[], language: string | null): Promise<Post[]> {
   if (!posts.length) return [];
-  const { results } = await sql(`SELECT id,post,parent,body,created,depth,country,language FROM (
+  const { results } = await sql(`SELECT id,post,parent,body,created,depth,country,language,owner='community-starters' starter FROM (
       SELECT *,ROW_NUMBER() OVER (PARTITION BY post ORDER BY created,id) place FROM comments WHERE post ${listed}
-    ) WHERE place<=200 ORDER BY post,created,id`,list(posts.map(post => post.id))).all<Omit<Comment,"removed"> & { post: string }>();
+    ) WHERE place<=200 ORDER BY post,created,id`,list(posts.map(post => post.id))).all<Omit<Comment,"removed" | "starter"> & { post: string; starter: number }>();
   const threads = Map.groupBy(results,comment => comment.post);
-  return withTranslations(posts.map(post => ({ ...post,comments:(threads.get(post.id) ?? []).map(({ id,parent,body,created,depth,country,language }): Comment =>
-    body ? { id,parent,body,created,depth,country,language } : { id,parent,body:"Reply removed.",created,depth,country:null,language:null,removed:true }) })),language);
+  return withTranslations(posts.map(post => ({ ...post,comments:(threads.get(post.id) ?? []).map(({ id,parent,body,created,depth,country,language,starter }): Comment =>
+    body ? { id,parent,body,created,depth,country,language,...(starter ? { starter:true } : {}) } : { id,parent,body:"Reply removed.",created,depth,country:null,language:null,removed:true }) })),language);
 }
 
 export async function feedPage(kind: "Latest" | "Trending" | "Challenge", offset: number, asOf: number, language: string | null) {
@@ -148,7 +148,7 @@ export async function snapshot(owner: string | null, focus: string | null, langu
       WHERE p.owner=? AND p.hidden=0 ORDER BY e.created DESC LIMIT 50`,owner),
     replies:sql(`SELECT * FROM (
         SELECT c.id,c.post,'Someone replied to your joke.' body,c.created FROM posts p JOIN comments c ON c.post=p.id
-          WHERE p.owner=? AND p.hidden=0 AND c.parent IS NULL AND c.owner<>? AND c.body<>''
+          WHERE p.owner=? AND p.hidden=0 AND c.parent IS NULL AND c.owner<>? AND c.owner<>'community-starters' AND c.body<>''
         UNION ALL SELECT c.id,c.post,'Someone replied in your thread.',c.created FROM comments mine JOIN comments c ON c.parent=mine.id JOIN posts p ON p.id=c.post
           WHERE mine.owner=? AND p.hidden=0 AND c.owner<>? AND c.body<>''
       ) ORDER BY created DESC LIMIT 50`,owner,owner,owner,owner),
