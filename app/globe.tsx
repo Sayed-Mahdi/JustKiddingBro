@@ -243,7 +243,7 @@ export default function Globe({ regions, links, selected, onSelect }: {
       const size = Math.max(.85,Math.min(1.25,width/340));
       const yellow = "#ffd94a", outline = "rgba(23,23,23,.5)";
       context.lineCap = context.lineJoin = "round";
-      drawIsland(context,project,{ size,zoom:level,clock:media.matches ? 0 : clock,mascot:flagImage(islandCode) });
+      drawIsland(context,project,{ width,size,zoom:level,clock:media.matches ? 0 : clock,mascot:flagImage(islandCode) });
       for (const connection of connections) {
         const name = connection.from+connection.to;
         if (!arcs.has(name)) arcs.set(name,(connection.to === islandCode ? spiral : arc)(spot(connection.from),spot(connection.to)));

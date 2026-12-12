@@ -21,7 +21,7 @@ const layers = ([[1.42,"rgba(64,150,158,.42)"],[1.17,"rgba(92,178,172,.6)"],[1,"
   .map(([scale,color]) => ({ color,outline:shore.map(({ angle,reach }) => place(angle,reach*scale)) }));
 const trees = [[2.7,1.7],[3.6,2],[.35,2]].map(([angle,reach]) => place(angle,reach));
 
-export function drawIsland(context: CanvasRenderingContext2D, project: (point: Vector) => Point, options: { size: number; zoom: number; clock: number; mascot: HTMLImageElement | null }) {
+export function drawIsland(context: CanvasRenderingContext2D, project: (point: Vector) => Point, options: { width: number; size: number; zoom: number; clock: number; mascot: HTMLImageElement | null }) {
   const middle = project(place(0,0));
   if (middle.depth<.1) return;
   const { zoom,clock,mascot } = options, size = options.size*Math.min(1.5,zoom);
@@ -61,8 +61,11 @@ export function drawIsland(context: CanvasRenderingContext2D, project: (point: V
     context.font = "600 "+Math.round(10.5*Math.min(1.25,size))+"px system-ui, sans-serif";
     context.textAlign = "center"; context.textBaseline = "top"; context.direction = "ltr";
     const below = middle.y+Math.max(...layers[0].outline.map(point => project(point).y-middle.y))+3;
-    context.strokeStyle = "rgba(10,20,40,.75)"; context.lineWidth = 3; context.strokeText(islandName,middle.x,below);
-    context.fillStyle = "#fffdf4"; context.fillText(islandName,middle.x,below);
+    // Keep the whole name inside the round canvas when the island nears the edge.
+    const half = options.width/2, room = Math.sqrt(Math.max(0,half**2-(below+6-half)**2))-context.measureText(islandName).width/2-5;
+    const x = room>0 ? Math.max(half-room,Math.min(half+room,middle.x)) : middle.x;
+    context.strokeStyle = "rgba(10,20,40,.75)"; context.lineWidth = 3; context.strokeText(islandName,x,below);
+    context.fillStyle = "#fffdf4"; context.fillText(islandName,x,below);
   }
   context.restore();
 }
