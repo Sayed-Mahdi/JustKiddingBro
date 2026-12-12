@@ -5,7 +5,7 @@ import { useInterface, useText } from "../lib/i18n";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import Globe, { CountryFlag, countryStats } from "./globe";
+import Globe, { CountryFlag, countrySummary } from "./globe";
 import { countryName, isLanguage, languages } from "../lib/world";
 import type { Language, WorldActivity } from "../lib/world";
 import { finishedTranslation, getTranslation, rememberTranslation, TranslationDelay } from "../lib/translation";
@@ -105,22 +105,25 @@ function WorldView() {
     document.addEventListener("visibilitychange",refresh);
     return () => { controller.abort(); clearInterval(timer); document.removeEventListener("visibilitychange",refresh); };
   },[]);
-  const highlight = data?.regions.find(row => row.country === selected);
+  const inspired = data?.inspired ?? [];
+  const highlight = selected && countrySummary(selected,data?.regions ?? [],inspired,t,language);
+  const places = [...new Set([...(data?.regions ?? []),...inspired].map(row => row.country))];
   const totals = [[data?.countries,"Countries & regions joined"],[data?.members,"Total members"],[data?.jokes,"Jokes shared"],[data?.reactions,"Reactions worldwide"]] as const;
   return <>
     <div className="world-hero">
       <strong className="world-lede">{t("The world is laughing.")}</strong>
-      <Globe regions={data?.regions ?? []} selected={selected} onSelect={setSelected} />
-      {selected ? <p className="globe-caption" role="status">
-        <CountryFlag code={selected} /><span><strong>{countryName(selected,language)}</strong> · {countryStats(highlight,t,language)}</span>
+      <Globe regions={data?.regions ?? []} inspired={data?.inspired} selected={selected} onSelect={setSelected} />
+      {selected && highlight ? <p className="globe-caption" role="status">
+        <CountryFlag code={selected} /><span><strong>{highlight.name}</strong> · {highlight.stats}</span>
       </p> : <p className="globe-caption">{t("JustKiddingBro Island is fictional.")}</p>}
       {/* The keyboard's way to choose a country. Each button shows once focused. */}
-      <div className="globe-countries">{data?.regions.map(row => <button key={row.country} type="button" aria-pressed={selected === row.country} onClick={() => setSelected(row.country)}>{countryName(row.country,language)}</button>)}</div>
+      <div className="globe-countries">{places.map(code => <button key={code} type="button" aria-pressed={selected === code} onClick={() => setSelected(code)}>{countryName(code,language)}</button>)}</div>
     </div>
     {failed && !data ? <p className="world-note" role="status">{t("Activity is temporarily unavailable.")}</p> : <dl className="world-metrics" aria-busy={!data}>
       {totals.map(([count,label]) => <div key={label}><dt>{t(label)}</dt><dd>{count?.toLocaleString(language) ?? "–"}</dd></div>)}
     </dl>}
-    {!!data?.originals && <p className="world-note">{t("Jokes shared includes {count} JustKiddingBro originals.").replace("{count}",data.originals.toLocaleString(language))}</p>}
+    {!!data?.originals && <p className="world-note">{t("Jokes shared includes {count} JustKiddingBro originals.").replace("{count}",data.originals.toLocaleString(language))}{" "}
+      {t("Round flags show the countries that inspired them: {count}.").replace("{count}",inspired.length.toLocaleString(language))}</p>}
   </>;
 }
 

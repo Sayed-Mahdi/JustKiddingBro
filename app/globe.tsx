@@ -63,8 +63,13 @@ export function CountryFlag({ code }: { code: string }) {
   }} />;
 }
 
-export function countryStats(region: RegionActivity | undefined, t: (message:string)=>string, language: string) {
-  return t("Jokes")+": "+(region?.jokes ?? 0).toLocaleString(language);
+// A country that only inspired a story of ours says so, and never reads as somebody being there.
+export function countrySummary(code: string, regions: RegionActivity[], inspired: RegionActivity[], t: (message:string)=>string, language: string) {
+  const region = regions.find(row => row.country === code), story = inspired.find(row => row.country === code);
+  const name = countryName(code,language);
+  return { name:region || !story ? name : t("Inspired by {country}").replace("{country}",name),
+    stats:[...(region || !story ? [t("Jokes")+": "+(region?.jokes ?? 0).toLocaleString(language)] : []),
+      ...(story ? [t("JustKiddingBro originals")+": "+story.jokes.toLocaleString(language)] : [])].join(" · ") };
 }
 
 const flagImages = new Map<string,HTMLImageElement>();
@@ -78,8 +83,9 @@ function flagImage(code: string) {
   return image.complete && image.naturalWidth ? image : null;
 }
 
-export default function Globe({ regions, selected, onSelect }: {
-  regions: RegionActivity[]; selected?: string; onSelect: (country: string) => void;
+const none: RegionActivity[] = [];
+export default function Globe({ regions, inspired = none, selected, onSelect }: {
+  regions: RegionActivity[]; inspired?: RegionActivity[]; selected?: string; onSelect: (country: string) => void;
 }) {
   const t = useText();
   const { language } = useInterface();
@@ -88,10 +94,10 @@ export default function Globe({ regions, selected, onSelect }: {
   const [paused,setPaused] = useState(false);
   const [zoom,setZoom] = useState(0);
   const [hover,setHover] = useState<string>();
-  const country = regions.find(region => region.country === hover);
-  const controls = useRef({ regions, selected, onSelect, paused, zoom });
+  const hovered = hover && countrySummary(hover,regions,inspired,t,language);
+  const controls = useRef({ regions, inspired, selected, onSelect, paused, zoom });
   const motion = useRef({ lon: 13, lat: 14, holdUntil: 0 });
-  useEffect(() => { controls.current = { regions,selected,onSelect,paused,zoom }; },[regions,selected,onSelect,paused,zoom]);
+  useEffect(() => { controls.current = { regions,inspired,selected,onSelect,paused,zoom }; },[regions,inspired,selected,onSelect,paused,zoom]);
 
   useEffect(() => {
     const element = canvas.current;
@@ -114,6 +120,7 @@ export default function Globe({ regions, selected, onSelect }: {
     let previousView = "";
     let selectedCode: string | undefined;
     let activeCountries = new Set<string>();
+    let storyCountries = new Set<string>();
     let connections: Connection[] = [];
     const arcs = new Map<string,Vector[]>();
     // Only runs while the globe moves, so pausing holds every arrow where it is.
@@ -130,7 +137,7 @@ export default function Globe({ regions, selected, onSelect }: {
       return [event.clientX-bounds.left,event.clientY-bounds.top];
     }
     function countryAt(point: Coordinate) {
-      return surface?.countryAt(...point,target.clientWidth,activeCountries);
+      return surface?.countryAt(...point,target.clientWidth,new Set([...activeCountries,...storyCountries]));
     }
     function updateHover() {
       const next = hoverPoint && countryAt(hoverPoint);
@@ -204,9 +211,11 @@ export default function Globe({ regions, selected, onSelect }: {
         activeKey = key;
         activeCountries = new Set(key ? key.split(",") : []);
       }
+      const stories = settings.inspired.map(region => region.country).join(",");
+      if (stories !== [...storyCountries].join(",")) storyCountries = new Set(stories ? stories.split(",") : []);
       const width = target.clientWidth;
       if (!width) return;
-      const view = [camera.lon,camera.lat,activeKey,selectedCode,width,still,level,flagImages.size,[...flagImages.values()].filter(image => image.complete).length,document.documentElement.dataset.theme].join("|");
+      const view = [camera.lon,camera.lat,activeKey,stories,selectedCode,width,still,level,flagImages.size,[...flagImages.values()].filter(image => image.complete).length,document.documentElement.dataset.theme].join("|");
       if (still && view === previousView) return;
       previousView = view;
       // Devices that cannot keep up get fewer pixels rather than a stutter.
@@ -284,26 +293,28 @@ export default function Globe({ regions, selected, onSelect }: {
       }
 
       const ends = new Set(connections.flatMap(item => [item.from,item.to]));
-      const pins = [...new Set([...shown,...(selectedCode && data.centers[selectedCode] ? [selectedCode] : [])])]
+      const pins = [...new Set([...shown,...[...storyCountries].filter(code => data.centers[code]),...(selectedCode && data.centers[selectedCode] ? [selectedCode] : [])])]
         .map(code => ({ code,...at(code) })).filter(pin => pin.depth>.12).sort((one,two) => one.y-two.y);
       const placed: typeof pins = [];
-      for (const pin of [...pins].sort((one,two) => Number(two.code === selectedCode)-Number(one.code === selectedCode) || Number(ends.has(two.code))-Number(ends.has(one.code)))) {
+      for (const pin of [...pins].sort((one,two) => Number(two.code === selectedCode)-Number(one.code === selectedCode) || Number(activeCountries.has(two.code))-Number(activeCountries.has(one.code)) || Number(ends.has(two.code))-Number(ends.has(one.code)))) {
         if (placed.every(other => Math.abs(other.x-pin.x)>27*size || Math.abs(other.y-pin.y)>19*size)) placed.push(pin);
       }
       for (const pin of placed.sort((one,two) => one.y-two.y)) {
         const image = flagImage(pin.code);
         if (!image) continue;
-        const [w,h,stem] = [24*size,16*size,9*size];
+        // Visitors get a flag. A story of ours gets a round badge, so the two never look the same.
+        const story = storyCountries.has(pin.code) && !activeCountries.has(pin.code);
+        const [w,h,stem,round] = story ? [17*size,17*size,6*size,8.5*size] : [24*size,16*size,9*size,2];
         const left = pin.x-w/2, top = pin.y-stem-h;
         context.globalAlpha = Math.min(1,(pin.depth-.12)*5);
         context.strokeStyle = "#fffdf4"; context.lineWidth = 1.4;
         context.beginPath(); context.moveTo(pin.x,pin.y); context.lineTo(pin.x,pin.y-stem); context.stroke();
         context.save();
-        context.beginPath(); context.roundRect(left,top,w,h,2); context.clip();
+        context.beginPath(); context.roundRect(left,top,w,h,round); context.clip();
         const fill = Math.max(w/image.naturalWidth,h/image.naturalHeight);
         context.drawImage(image,left+(w-image.naturalWidth*fill)/2,top+(h-image.naturalHeight*fill)/2,image.naturalWidth*fill,image.naturalHeight*fill);
         context.restore();
-        context.beginPath(); context.roundRect(left,top,w,h,2); context.lineWidth = 1.2; context.strokeStyle = pin.code === selectedCode ? yellow : "#fffdf4"; context.stroke();
+        context.beginPath(); context.roundRect(left,top,w,h,round); context.lineWidth = 1.2; context.strokeStyle = pin.code === selectedCode ? yellow : "#fffdf4"; context.stroke();
         context.globalAlpha = 1;
       }
       updateHover();
@@ -342,9 +353,9 @@ export default function Globe({ regions, selected, onSelect }: {
       <button type="button" onClick={() => setZoom(level => level-1)} disabled={zoom === 0} aria-label={t("Zoom out")}>−</button>
       <button type="button" onClick={() => setZoom(level => level+1)} disabled={zoom === zoomLevels.length-1} aria-label={t("Zoom in")}>+</button>
     </div>}
-    {hover && <div className="flag-preview" role="tooltip">
-      <strong>{countryName(hover,language)}</strong>
-      <span>{countryStats(country,t,language)}</span>
+    {hovered && <div className="flag-preview" role="tooltip">
+      <strong>{hovered.name}</strong>
+      <span>{hovered.stats}</span>
     </div>}
   </div>;
 }

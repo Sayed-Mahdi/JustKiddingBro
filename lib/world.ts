@@ -19,7 +19,8 @@ export function countryName(code: string, locale = "en") {
 
 // `jokes` counts visible jokes that publicly say "Someone from" the country.
 export type RegionActivity = { country: string; jokes: number };
-export type WorldActivity = { countries: number; members: number; jokes: number; originals?: number; reactions: number; regions: RegionActivity[] };
+export type WorldActivity = { countries: number; members: number; jokes: number; originals?: number; reactions: number; regions: RegionActivity[]; inspired?: RegionActivity[] };
+// `regions` are visitors who shared a country. `inspired` are cultures our own stories play with, and the two are never added together.
 export const presenceBucket = 60 * 1000;
 export const day = 24 * 60 * 60 * 1000;
 export function authorIdentity(value: unknown, locale = "en") {

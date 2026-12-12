@@ -52,8 +52,9 @@ test("each is published once, on time, labeled and without a location, and then 
   const translated = posts.find(post => post.language !== "en");
   assert.equal(translated.translation.value,list.find(item => item.id === translated.id).english);
   assert.ok(!JSON.stringify(posts).includes("community-starters"));
-  const { jokes,originals:ours,countries,members,regions } = await store.worldActivity();
+  const { jokes,originals:ours,inspired,countries,members,regions } = await store.worldActivity();
   assert.equal(jokes,list.length); assert.equal(ours,list.length);
+  assert.equal(inspired.length,new Set(list.map(item => item.inspired)).size);
   assert.equal(countries,0); assert.equal(members,0); assert.deepEqual(regions,[]);
   assert.equal(await store.viewer("community-starters"),null);
 });

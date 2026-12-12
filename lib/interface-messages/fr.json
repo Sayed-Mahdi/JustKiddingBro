@@ -323,5 +323,6 @@
   "JustKiddingBro originals": "Créations JustKiddingBro",
   "Inspired by {country}": "Inspiration : {country}",
   "Enter 1–3500 characters.": "Enter 1–3500 characters.",
-  "Jokes shared includes {count} JustKiddingBro originals.": "Les blagues partagées comprennent {count} créations JustKiddingBro."
+  "Jokes shared includes {count} JustKiddingBro originals.": "Les blagues partagées comprennent {count} créations JustKiddingBro.",
+  "Round flags show the countries that inspired them: {count}.": "Les drapeaux ronds indiquent les pays qui les ont inspirées : {count}."
 }

@@ -323,5 +323,6 @@
   "JustKiddingBro originals": "JustKiddingBro की अपनी कहानियाँ",
   "Inspired by {country}": "प्रेरणा: {country}",
   "Enter 1–3500 characters.": "Enter 1–3500 characters.",
-  "Jokes shared includes {count} JustKiddingBro originals.": "साझा किए गए चुटकुलों में JustKiddingBro के अपने {count} शामिल हैं।"
+  "Jokes shared includes {count} JustKiddingBro originals.": "साझा किए गए चुटकुलों में JustKiddingBro के अपने {count} शामिल हैं।",
+  "Round flags show the countries that inspired them: {count}.": "गोल झंडे उन देशों को दिखाते हैं जिनसे इनकी प्रेरणा मिली: {count}।"
 }
