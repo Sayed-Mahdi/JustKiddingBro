@@ -14,7 +14,7 @@
     "fixtures:cleanup": "node --experimental-transform-types scripts/feed-fixtures.mjs cleanup",
     "fixtures:dev": "node --experimental-transform-types scripts/feed-fixtures.mjs dev",
     "verify:translation": "node --env-file-if-exists=.env.development.local --env-file-if-exists=.env.local --experimental-transform-types scripts/verify-translation.mjs",
-    "test:worker": "next build && NOBIO_TEST_TARGET=worker playwright test",
+    "test:worker": "NEXT_PUBLIC_COMMENTS=on next build && NOBIO_TEST_TARGET=worker playwright test",
     "preview": "next build && wrangler dev",
     "deploy": "npm run release:check && next build && node scripts/wrangler.mjs deploy --strict --secrets-file=\"$HOME/.config/justkiddingbro/production-secrets.json\"",
     "db:local": "wrangler d1 migrations apply justkiddingbro --local",

@@ -29,6 +29,8 @@ import { Logo, ShareMenu, xPost } from "./share-menu";
 import type { Comment, Post, Pulse, Snapshot } from "../lib/model";
 
 type View = "Feed" | "The Pulse" | "My Space";
+// Comments are hidden for now, and nothing is deleted. Build with NEXT_PUBLIC_COMMENTS=on to bring them back. The browser tests do.
+const commentsOn = process.env.NEXT_PUBLIC_COMMENTS === "on";
 type Tab = "Jokes" | "Laughs" | "Replies" | "Bookmarks" | "Notifications" | "Received" | "Pulse" | "Settings";
 type IconName = "feed" | "pulse" | "space" | "moon" | "laugh" | "reply" | "share" | "bookmark" | "flag" | "arrow" | "lock";
 const icons: Record<IconName,string> = {
@@ -310,7 +312,7 @@ export default function NoBio({ focus, hosted = false, fixtures = false }: { foc
         <section className="main-column">
           {view === "Feed" && (focus ? <>
             <Link className="back" href="/">{t("← Back to the comedy feed")}</Link>
-            <h1 className="page-title">{t("Joke & replies")}</h1>
+            <h1 className="page-title">{t(commentsOn ? "Joke & replies" : "Jokes")}</h1>
             {postById(focus) ? cards([postById(focus)!]) : <p className="empty">{t(snap ? "This joke is unavailable." : "Loading joke…")}</p>}
           </> : <>
             <form id="compose" className="composer" onSubmit={publish}>
@@ -343,7 +345,7 @@ export default function NoBio({ focus, hosted = false, fixtures = false }: { foc
           {view === "My Space" && <>
             <h1 className="page-title">{t("My Space")}</h1><p className="muted">{t("Your private history of jokes, laughs, replies and bookmarks in this browser.")}</p>
             {!snap?.session && account}
-            <div className="space-tabs" aria-label={t("Activity type")}>{tabs.map(item => <button key={item} aria-pressed={item === tab} onClick={() => setTab(item)}>{t(item)}</button>)}</div>
+            <div className="space-tabs" aria-label={t("Activity type")}>{tabs.filter(item => commentsOn || item !== "Replies").map(item => <button key={item} aria-pressed={item === tab} onClick={() => setTab(item)}>{t(item)}</button>)}</div>
             {(() => {
               if (!snap) return <p className="empty">{t("Loading activity…")}</p>;
               if (tab === "Settings") return <>{snap.session && account}<PrivateSettings session={snap.session} detectedCountry={snap.detectedCountry ?? null}
@@ -529,7 +531,7 @@ function PostCard({ post, snap, change, tell, pending, initialOpen, prefs }: {
       prefs={prefs} whole={initialOpen} onShown={setShown} />}
     <div className="post-actions">
       <ReactionControl reaction={reaction} count={post.reactions} disabled={pending || owned} react={react} />
-      <button aria-label={t("Replies")} aria-expanded={open} onClick={() => setOpen(!open)}><Icon name="reply" />{post.comments.filter(comment => !comment.house).length}</button>
+      {commentsOn && <button aria-label={t("Replies")} aria-expanded={open} onClick={() => setOpen(!open)}><Icon name="reply" />{post.comments.filter(comment => !comment.house).length}</button>}
       <button className="share-trigger" ref={shareButton} aria-label={t("Share")} aria-expanded={share} onClick={toggleShare}><Icon name="share" /></button>
       <button aria-label={t(saved ? "Remove bookmark" : "Bookmark")} aria-pressed={saved} disabled={pending} onClick={() => void change({ action: "bookmark", post: post.id, active: !saved })}><Icon name="bookmark" /></button>
 
@@ -547,14 +549,14 @@ function PostCard({ post, snap, change, tell, pending, initialOpen, prefs }: {
       <a className="post-on-x" href={xPost(publicLink())} target="_blank" rel="noopener noreferrer" onPointerDown={() => { if (process.env.NODE_ENV === "production") void prepareLink().catch(() => {}); }}><Logo name="X" />{t("Post on X")}</a></div>
     </div>
     {/* Our own one-liner, signed with our name and left out of the reply count. */}
-    {!open && house && <button className="plain house-comment" dir="auto" onClick={() => setOpen(true)}><strong>JustKiddingBro</strong> {house.translation?.value ?? house.body}</button>}
+    {commentsOn && !open && house && <button className="plain house-comment" dir="auto" onClick={() => setOpen(true)}><strong>JustKiddingBro</strong> {house.translation?.value ?? house.body}</button>}
     {share && <ShareMenu link={publicLink()} trigger={shareButton} close={() => setShare(false)} copy={() => void copy()} send={() => void nativeShare()} save={format => void card(format)} />}
     {deleting && <div className="inline-actions">
       <button className="plain warning" disabled={pending} onClick={()=>void change({ action:"delete",post:post.id },"Joke deleted.")}>{t("Confirm delete joke")}</button>
       <button className="plain" onClick={()=>setDeleting(false)}>{t("Keep joke")}</button>
     </div>}
     {report && reportForm(null,() => setReport(false))}
-    {open && <div className="thread">{thread(null)}<form onSubmit={addReply}>
+    {commentsOn && open && <div className="thread">{thread(null)}<form onSubmit={addReply}>
       {parent && <div className="inline-actions">{t("Replying to a comment")} <button className="plain" type="button" onClick={() => setParent(null)}>{t("Cancel")}</button></div>}
       <textarea dir="auto" aria-label={t("Write a reply")} ref={commentInput} value={reply} maxLength={400} onChange={event => setReply(event.target.value)} placeholder={t("A comeback, a callback or a good riff…")} required />
       <button className="primary" disabled={pending || !reply.trim()}>{t("Post reply")}</button>

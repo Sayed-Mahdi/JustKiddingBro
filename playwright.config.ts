@@ -18,7 +18,7 @@ export default defineConfig({
   }, {
     command: worker ? "node tests/worker-server.mjs" : "npm run dev -- --port 3100",
     url: "http://127.0.0.1:3100",
-    env: { NOBIO_DIST_DIR: ".next-test", CLOUDFLARE_ACCOUNT_ID:"", CLOUDFLARE_API_TOKEN:"", NOBIO_AZURE_TRANSLATOR_KEY:"", NOBIO_DEEPL_API_KEY:"", NOBIO_LOCAL_DB: database, NOBIO_TRANSLATION_URL: "http://127.0.0.1:3101/translate",
+    env: { NEXT_PUBLIC_COMMENTS:"on", NOBIO_DIST_DIR: ".next-test", CLOUDFLARE_ACCOUNT_ID:"", CLOUDFLARE_API_TOKEN:"", NOBIO_AZURE_TRANSLATOR_KEY:"", NOBIO_DEEPL_API_KEY:"", NOBIO_LOCAL_DB: database, NOBIO_TRANSLATION_URL: "http://127.0.0.1:3101/translate",
       NOBIO_PUBLIC_URL:"http://127.0.0.1:3100",NOBIO_PAGE_CACHE:"off",NOBIO_DEV_COUNTRY:"header",
       NOBIO_RECOVERY_TEST_MAIL_URL:"http://127.0.0.1:3101/mail",
       GOOGLE_CLIENT_ID:"fixture-client",GOOGLE_CLIENT_SECRET:"fixture-secret",NOBIO_GOOGLE_TEST_TOKEN_URL:"http://127.0.0.1:3101/google",
