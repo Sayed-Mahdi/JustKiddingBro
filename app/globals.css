@@ -336,8 +336,8 @@ body { background-image: radial-gradient(#4537000c .7px, transparent .7px); back
 /* Compact product masthead in both themes. */
 .masthead { background: #ffdf59; color: #171717; border-bottom: 2px solid #171717; }
 .mast-inner { min-height: 60px; }
-.wordmark { display: inline-flex; align-items: center; gap: 7px; font: 750 clamp(19px,3vw,30px)/1 var(--serif); letter-spacing: -.065em; white-space: nowrap; }
-.wordmark img { width: clamp(25px,4vw,36px); height: auto; flex: none; }
+.wordmark { display: inline-flex; align-items: center; }
+.wordmark img { width: clamp(181px,28vw,278px); height: auto; flex: none; margin-block: -3px; }
 .mast-inner nav button, .mast-inner .theme { color: #171717; }
 .mast-inner nav button[aria-current], .mast-inner nav button:hover, .mast-controls > .theme:hover { background: #171717; color: #fff8dd; }
 .mast-inner button:focus-visible, .wordmark:focus-visible { outline: 2px solid #171717; outline-offset: 2px; }
