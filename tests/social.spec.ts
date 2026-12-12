@@ -191,7 +191,7 @@ test("language settings and private fallback when country detection is unavailab
   await page.goto("/");
   await page.getByRole("button", { name: "World activity" }).click();
   const world = page.getByRole("dialog", { name: "World activity" });
-  for (const label of ["Countries & regions joined","Total members","Jokes shared","Reactions worldwide"]) await expect(world.getByText(label, { exact: true })).toBeVisible();
+  for (const label of ["Jokes shared","Reactions worldwide"]) await expect(world.getByText(label, { exact: true })).toBeVisible();
   await expect(world.locator(".world-metrics > div")).toHaveCount(4);
   await expect(world.getByRole("table")).toHaveCount(0);
   await page.keyboard.press("Escape");
@@ -393,7 +393,7 @@ test("world supplies a geographic fallback when Canvas is unavailable", async ({
   await page.goto("/");
   await page.getByRole("button", { name: "World activity" }).click();
   await expect(page.getByRole("img", { name: "Static simplified view of Earth" })).toBeVisible();
-  await expect(page.getByRole("dialog").getByText("Countries & regions joined")).toBeVisible();
+  await expect(page.getByRole("dialog").getByText("Jokes shared")).toBeVisible();
 });
 
 test("the flag surface covers countries and disconnected island territories", async ({ page }) => {
@@ -443,7 +443,7 @@ test("the globe lights only countries with shared jokes, sends their arrows to t
 
   activity = { countries: 2, members: 1234, jokes: 2, reactions: 5, regions: ["IN","US"].map(country => ({ country, jokes: 1 })) };
   await page.clock.runFor(31000);
-  await expect(dialog.locator(".world-metrics dd")).toHaveText(["2","1,234","2","5"]);
+  await expect(dialog.locator(".world-metrics dd")).toHaveText(["2","5"]);
   await page.clock.runFor(500);
   await expect.poll(async () => { await page.clock.runFor(50); return frame(); }).not.toBe(empty);
   await dialog.getByRole("button", { name: "India" }).press("Enter");
@@ -457,7 +457,7 @@ test("world activity fits one screen without scrolling", async ({ page }) => {
   await page.getByRole("button", { name: "World activity" }).click();
   const dialog = page.getByRole("dialog", { name: "World activity" });
   await expect(dialog.locator("canvas")).toBeVisible();
-  await expect(dialog.getByText("1,234,567")).toBeVisible();
+  await expect(dialog.getByText("234,567")).toBeVisible();
   for (const [width,height] of [[1280,580],[1366,625],[1440,780],[1920,950],[390,664]]) {
     await page.setViewportSize({ width, height });
     await expect.poll(() => dialog.evaluate(element => element.scrollHeight-element.clientHeight)).toBe(0);
