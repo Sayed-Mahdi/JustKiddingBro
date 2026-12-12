@@ -28,3 +28,9 @@ supabase/.temp/
 *.p12
 *.pfx
 *.log
+
+# Cloudflare build output and local state
+out/
+.wrangler/
+.dev.vars*
+.wrangler-test.json

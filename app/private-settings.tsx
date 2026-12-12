@@ -12,7 +12,7 @@ import { countryName } from "../lib/world";
 
 export function PrivateSettings({ session, recovery, detectedCountry, countryPrivacy, changeCountry, prefs, save, refresh, send }: {
   session: boolean;
-  recovery: { key:boolean; email:boolean; available:boolean; google?:boolean; hosted?:boolean; captchaSiteKey?:string };
+  recovery: { key:boolean; email:boolean; available:boolean; captchaSiteKey?:string };
   detectedCountry: string | null;
   countryPrivacy: CountryPrivacy;
   changeCountry: (field: keyof CountryPrivacy,enabled: boolean) => Promise<boolean>;
@@ -72,16 +72,9 @@ export function PrivateSettings({ session, recovery, detectedCountry, countryPri
           {t(session ? "Send verification link" : "Send magic link")}
         </button>
       </form>}
-    {session && recovery.email && !recovery.hosted && <button className="plain" disabled={busy} onClick={()=>void perform(async()=>{
+    {session && recovery.email && <button className="plain" disabled={busy} onClick={()=>void perform(async()=>{
       await send({action:"remove-recovery-email"}); await refresh(); setMessage("Recovery email removed.");
     })}>{t("Remove recovery email")}</button>}
-    {session && recovery.hosted && <div>
-      <h3>{t("Google")}</h3>
-      {recovery.google ? <p>{t("Google account linked.")}</p> : <button className="primary" disabled={busy} onClick={()=>void perform(async()=>{
-        const result=await send({action:"link-google"}) as { url:string };
-        window.location.assign(result.url);
-      })}>{t("Link Google account")}</button>}
-    </div>}
     <h3>{t("Recovery key")}</h3>
     <p className="muted">{t("A recovery key works without email. It expires after one year and can be used once. Anyone with the key can restore your activity, so keep it somewhere private.")}</p>
     {session ? <>
@@ -91,7 +84,7 @@ export function PrivateSettings({ session, recovery, detectedCountry, countryPri
         await refresh();
         setMessage("Save this key now. Generating another key replaces it.");
       })}>{t("Generate recovery key")}</button>
-      {recovery.hosted && recovery.key && <button className="plain" disabled={busy} onClick={()=>void perform(async()=>{
+      {recovery.key && <button className="plain" disabled={busy} onClick={()=>void perform(async()=>{
         await send({action:"revoke-recovery"}); setCode(""); await refresh(); setMessage("Recovery key revoked.");
       })}>{t("Revoke recovery key")}</button>}
       {code && <label>{t("Recovery key")} <input value={code} readOnly onFocus={event => event.target.select()} /></label>}

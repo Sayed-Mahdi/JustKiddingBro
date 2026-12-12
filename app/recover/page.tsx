@@ -16,7 +16,7 @@ export default function RecoverPage() {
     const params=new URLSearchParams(window.location.hash.slice(1));
     const token=params.get("token");
     const purpose=params.get("purpose");
-    if (!token || !["verify","restore","supabase-verify","supabase-restore"].includes(purpose ?? "")) return;
+    if (!token || !["verify","restore"].includes(purpose ?? "")) return;
     const frame=requestAnimationFrame(()=>{
       window.history.replaceState(null,"",window.location.pathname);
       setLink({token,purpose:purpose!});
@@ -34,8 +34,7 @@ export default function RecoverPage() {
       });
       const result=await response.json();
       if (!response.ok) throw new Error(result.error);
-      setMessage(result.anotherConfirmation ? "One address confirmed. Open the link sent to your other address to finish." :
-        link.purpose.endsWith("verify") ? "Recovery email verified." : "Guest activity restored.");
+      setMessage(link.purpose.endsWith("verify") ? "Recovery email verified." : "Guest activity restored.");
       setLink(null);
       setComplete(true);
     } catch (error) {

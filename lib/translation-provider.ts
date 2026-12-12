@@ -2,6 +2,15 @@ import { localTranslationEndpoint } from "./local-config";
 import { confidentLanguage, detectLanguage, likelyLanguage, plausibleTranslation } from "./detect-language";
 
 export type Provider = { engine: "cloudflare" | "ollama" | "loopback" | "azure" | "deepl"; endpoint: string; secret?: string; model?: string };
+// Cloudflare's own binding. In production it replaces the REST call, so the Worker holds no API token.
+export type WorkersAI = { run(model: string, input: Record<string,unknown>): Promise<unknown> };
+let workersAI: WorkersAI | undefined;
+export const setWorkersAI = (binding: WorkersAI | undefined) => { workersAI = binding; };
+const model = "@cf/meta/m2m100-1.2b";
+// What a batch really sent, so the unused part of its reservation can be returned.
+export type Meter = { chars: number; spares: number };
+export const newMeter = (): Meter => ({ chars:0,spares:6 });
+
 export type Translated = { value: string; source: string };
 
 // In order of preference. Later ones are used only while an earlier one is down.
@@ -12,8 +21,9 @@ export function providers(hosted: boolean): Provider[] {
   const deepL = process.env.NOBIO_DEEPL_API_KEY;
   const local = hosted ? null : localTranslationEndpoint(process.env.NOBIO_TRANSLATION_URL);
   return [
-    ...(account && /^[a-f0-9]{32}$/.test(account) && token ? [{ engine:"cloudflare" as const,secret:token,
-      endpoint:`https://api.cloudflare.com/client/v4/accounts/${account}/ai/run/@cf/meta/m2m100-1.2b` }] : []),
+    ...(workersAI ? [{ engine:"cloudflare" as const,endpoint:"https://workers-ai.internal/" }] : []),
+    ...(!workersAI && account && /^[a-f0-9]{32}$/.test(account) && token ? [{ engine:"cloudflare" as const,secret:token,
+      endpoint:`https://api.cloudflare.com/client/v4/accounts/${account}/ai/run/${model}` }] : []),
     ...(local?.pathname === "/api/chat" ? [{ engine:"ollama" as const,endpoint:local.href,model:process.env.NOBIO_TRANSLATION_MODEL || "qwen3.5:9b" }]
       : local ? [{ engine:"loopback" as const,endpoint:local.href,secret:process.env.NOBIO_TRANSLATION_API_KEY }] : []),
     ...(azure ? [{ engine:"azure" as const,endpoint:"https://api.cognitive.microsofttranslator.com/translate",secret:azure }] : []),
@@ -25,7 +35,7 @@ export function providers(hosted: boolean): Provider[] {
 export class ProviderRejection extends Error {}
 
 async function post(url: URL, headers: Record<string,string>, body: unknown, timeout = 5000) {
-  const response = await fetch(url,{ method:"POST",redirect:"error",signal:AbortSignal.timeout(timeout),
+  const response = await fetch(url,{ method:"POST",redirect:"manual",signal:AbortSignal.timeout(timeout),
     headers:{ "Content-Type":"application/json",...headers },body:JSON.stringify(body) });
   if (!response.ok) throw new ProviderRejection("Translation provider HTTP "+response.status);
   return response.json();
@@ -82,8 +92,29 @@ export function sentences(text: string) {
     .filter(piece => piece).map(value => ({ value,translate:/\p{L}/u.test(value) }));
 }
 
-// Most calls answer within a second, but a few stall. A stalled or failed one gets company, and the first answer wins.
-async function hedged<T>(call: () => Promise<T>) {
+async function runModel(config: Provider, input: { text: string; source_lang: string; target_lang: string }): Promise<string> {
+  let translated: unknown;
+  if (config.secret || !workersAI) {
+    translated = (await post(new URL(config.endpoint),{ Authorization:"Bearer "+config.secret },input,8000))?.result?.translated_text;
+  } else {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    try {
+      const answer = await Promise.race([workersAI.run(model,input),
+        new Promise<never>((_,reject) => { timer = setTimeout(() => reject(new Error("Workers AI timed out")),8000); })]) as { translated_text?: unknown };
+      translated = answer?.translated_text;
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "";
+      // 3036 is the daily allowance and 3040 is capacity. Neither call was billed.
+      if (/\b(3036|3040|429)\b|allocation/.test(message)) throw new ProviderRejection("Translation provider HTTP 429");
+      throw new Error(message.includes("timed out") ? message : "Workers AI request failed");
+    } finally { clearTimeout(timer); }
+  }
+  if (typeof translated !== "string" || !translated.trim()) throw new Error("Invalid translation response");
+  return translated.trim();
+}
+
+// Most calls answer within a second, but a few stall. A stalled or failed one gets a single spare, and the first answer wins.
+async function hedged<T>(call: () => Promise<T>, mayRepeat: () => boolean) {
   const first = call();
   let timer: ReturnType<typeof setTimeout> | undefined;
   const settled = await Promise.race([
@@ -93,21 +124,37 @@ async function hedged<T>(call: () => Promise<T>) {
     }),
     new Promise<false>(resolve => { timer = setTimeout(() => resolve(false),2500); }),
   ]).finally(() => clearTimeout(timer));
-  if (settled) return first;
+  if (settled || !mayRepeat()) return first;
   return Promise.any([first,call()]).catch((error: AggregateError) => { throw error.errors[0]; });
 }
 
-async function askCloudflare(config: Provider, text: string, known: string | null, target: string, slot: <T>(run: () => Promise<T>) => Promise<T>) {
+// A Worker request may make 50 outgoing calls, so very choppy jokes are sent in fewer, longer pieces.
+function pieces(text: string) {
+  const all = sentences(text);
+  const count = all.filter(piece => piece.translate).length;
+  if (count<=6) return all;
+  const size = Math.ceil(all.length/6);
+  return Array.from({ length:6 },(_,index) => all.slice(index*size,(index+1)*size).map(piece => piece.value).join(""))
+    .filter(value => value).map(value => ({ value,translate:/\p{L}/u.test(value) }));
+}
+
+async function askCloudflare(config: Provider, text: string, known: string | null, target: string, meter: Meter, slot: <T>(run: () => Promise<T>) => Promise<T>) {
   const source = known ?? detectLanguage(text);
   if (!source) throw new UnknownLanguage();
   if (source === target) return checked(text,source,source,text,target);
-  const parts = await Promise.all(sentences(text).map(async ({ value,translate }) => {
+  const parts = await Promise.all(pieces(text).map(async ({ value,translate }) => {
     if (!translate) return value;
     const core = value.trim();
-    const data = await slot(() => hedged(() => post(new URL(config.endpoint),{ Authorization:"Bearer "+config.secret },{ text:core,source_lang:source,target_lang:target },8000)));
-    const translated = data?.result?.translated_text;
-    if (typeof translated !== "string" || !translated.trim()) throw new Error("Invalid translation response");
-    return value.replace(core,() => translated.trim());
+    const size = [...core].length;
+    const translated = await slot(() => hedged(async () => {
+      meter.chars += size;
+      try { return await runModel(config,{ text:core,source_lang:source,target_lang:target }); }
+      catch (error) {
+        if (error instanceof ProviderRejection) meter.chars -= size;
+        throw error;
+      }
+    },() => meter.spares-->0));
+    return value.replace(core,() => translated.replace(/\s*⁇/g,""));
   }));
   // Languages written without spaces between sentences need one when translated into a language that uses them.
   const spaced = !["ja","zh"].includes(target);
@@ -116,9 +163,10 @@ async function askCloudflare(config: Provider, text: string, known: string | nul
 }
 
 // Each joke is sent whole so the provider sees the setup together with the punchline.
-export async function translateTexts(config: Provider, texts: string[], source: string | null, target: string): Promise<PromiseSettledResult<Translated>[]> {
+export async function translateTexts(config: Provider, texts: string[], source: string | null, target: string, meter = newMeter()): Promise<PromiseSettledResult<Translated>[]> {
   const url = new URL(config.endpoint);
   if (config.engine === "loopback" || config.engine === "ollama") {
+    meter.chars += texts.reduce((total,text) => total+[...text].length,0);
     const queue = texts.map((text,index) => ({ text,index }));
     const results: PromiseSettledResult<Translated>[] = [];
     const worker = async () => {
@@ -144,8 +192,9 @@ export async function translateTexts(config: Provider, texts: string[], source: 
       running++;
       try { return await run(); } finally { running--; waiting.shift()?.(); }
     };
-    return Promise.allSettled(texts.map(text => askCloudflare(config,text,source,target,slot)));
+    return Promise.allSettled(texts.map(text => askCloudflare(config,text,source,target,meter,slot)));
   }
+  meter.chars += texts.reduce((total,text) => total+[...text].length,0);
   if (config.engine === "azure") {
     const name = (code: string) => code === "zh" ? "zh-Hans" : code;
     url.search = new URLSearchParams({ "api-version":"3.0",to:name(target),...(source ? { from:name(source) } : {}) }).toString();

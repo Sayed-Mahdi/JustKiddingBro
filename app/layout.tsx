@@ -1,26 +1,30 @@
-import { cookies, headers } from "next/headers";
-import { interfaceDirection, isInterfaceLocale, localeFromHeader } from "../lib/interface-locale";
-import { loadInterfaceMessages } from "../lib/load-interface-messages";
 import type { Metadata } from "next";
 import "./globals.css";
-import { InterfaceLanguage } from "../lib/i18n";
 import { brand } from "../lib/brand";
+import { InterfaceLanguage } from "../lib/i18n";
+import { interfaceLanguages } from "../lib/interface-locale";
+import messages from "../lib/interface-messages/en.json";
 
+const title = brand.name + " — " + brand.tagline;
+const preview = { url:"/og.png",width:1200,height:630,alt:title };
 export const metadata: Metadata = {
-  title: brand.name + " — " + brand.tagline,
+  metadataBase: new URL("https://justkiddingbro.com"),
+  title,
   description: brand.description,
-  openGraph: {
-    type: "website",
-    siteName: brand.name,
-    title: brand.name + " — " + brand.tagline,
-    description: brand.description,
-  },
-  robots: { index: false, follow: false },
+  openGraph: { type: "website", siteName: brand.name, title, description: brand.description, images: [preview] },
+  twitter: { card: "summary_large_image", title, description: brand.description, images: [preview] },
 };
 
-export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  const preference=(await cookies()).get("jkb_locale")?.value;
-  const initialLocale=isInterfaceLocale(preference) ? preference : localeFromHeader((await headers()).get("accept-language"));
-  const messages=await loadInterfaceMessages(initialLocale);
-  return <html lang={initialLocale} dir={interfaceDirection(initialLocale)}><body><InterfaceLanguage initialLocale={initialLocale} initialMessages={messages}>{children}</InterfaceLanguage></body></html>;
+// The page is static English. Other readers see it once their language has loaded, or after three seconds at worst.
+// Static files are served without the Worker, so the page itself sends www visitors to the main address.
+const chooseLanguage = `(function(d,s){if(location.hostname==="www.justkiddingbro.com")location.replace("https://justkiddingbro.com"+location.pathname+location.search+location.hash);try{var known=${JSON.stringify(Object.keys(interfaceLanguages))},saved=localStorage.getItem("jkb-interface-language"),
+old=JSON.parse(localStorage.getItem("nobio-world")||"null"),list=[saved,old&&old.interfaceVersion===1&&old.language].concat(navigator.languages||[]),pick="en";
+for(var i=0;i<list.length;i++){var code=String(list[i]||"").toLowerCase().split("-")[0];if(known.indexOf(code)>=0){pick=code;break}}
+if(localStorage.getItem("nobio-theme")==="dark")d.dataset.theme="dark";
+if(pick!=="en"){d.lang=pick;d.dir=pick==="ar"||pick==="ur"?"rtl":"ltr";d.dataset.loadingLanguage="";s(function(){delete d.dataset.loadingLanguage},3000)}}catch(e){}})(document.documentElement,setTimeout)`;
+
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  return <html lang="en" dir="ltr" suppressHydrationWarning>
+    <head><script dangerouslySetInnerHTML={{ __html:chooseLanguage }} /></head>
+    <body><InterfaceLanguage initialLocale="en" initialMessages={messages}>{children}</InterfaceLanguage></body></html>;
 }

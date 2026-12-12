@@ -17,6 +17,7 @@ import type { Language } from "../lib/world";
 import { feedFilters, reactions } from "../lib/comedy";
 import type { FeedFilter, Reaction } from "../lib/comedy";
 import { Mascot } from "./mascot";
+import { downloadJokeCard, type CardFormat } from "../lib/joke-card";
 import { turnstileToken } from "../lib/turnstile";
 import { PrivateSettings } from "./private-settings";
 import type { Comment, Post, Pulse, Snapshot } from "../lib/model";
@@ -34,6 +35,7 @@ const icons: Record<IconName,string> = {
 function Icon({ name }: { name: IconName }) {
   return <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d={icons[name]} /></svg>;
 }
+const isSample = (id: string) => process.env.NODE_ENV === "development" && id.startsWith("fc80b200-2cd0-4ae9-b2f6-");
 const ranges: Pulse[] = ["Daily","Weekly","All time"];
 const tabs: Tab[] = ["Jokes","Laughs","Replies","Bookmarks","Notifications","Received","Pulse","Settings"];
 const emptyActivity: Record<Tab,string> = {
@@ -84,9 +86,12 @@ export default function NoBio({ focus, hosted = false, fixtures = false }: { foc
   const { current:feedPage,scroller:feedScroller,end:feedEnd,refresh:refreshFeed,remove:removeFeedPost,more:loadMore } = useFeedPages(!preferencesReady || view !== "Feed" || focus || filter === "Surprise Me" && !challengeView
     ? null : challengeView ? "Challenge" : filter as FeedFilter,readerLanguage);
   const [reminderDismissed,setReminderDismissed] = useState(false);
+  const [countryChoice,setCountryChoice] = useState(false);
+  const [switching,setSwitching] = useState<boolean | null>(null);
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
       setPrefs(readPreferences());
+      try { setCountryChoice(localStorage.getItem("jkb-show-country") === "yes"); } catch {}
       try { setReminderDismissed(localStorage.getItem("nobio-recovery-reminder") === "dismissed"); } catch {}
       setPreferencesReady(true);
     });
@@ -108,6 +113,19 @@ export default function NoBio({ focus, hosted = false, fixtures = false }: { foc
     setReminderDismissed(true);
     try { localStorage.setItem("nobio-recovery-reminder","dismissed"); } catch {}
   }
+  // Off until the visitor turns it on. Before there is a guest session, the choice waits in this browser.
+  const detected = snap?.detectedCountry ?? null;
+  const showCountry = !!detected && (switching ?? (session ? !!snap?.countryPrivacy?.disclose : countryChoice));
+  async function toggleCountry(enabled: boolean) {
+    if (session) {
+      setSwitching(enabled);
+      const saved = await change({ action:"country-privacy",field:"disclose",enabled,keepPrevious:true });
+      setSwitching(null);
+      if (!saved) return;
+    }
+    setCountryChoice(enabled);
+    try { localStorage.setItem("jkb-show-country",enabled ? "yes" : "no"); } catch {}
+  }
   const aggregateCountry = snap?.countryPrivacy?.aggregate;
   useEffect(() => {
     if (!session || !preferencesReady) return;
@@ -119,7 +137,7 @@ export default function NoBio({ focus, hosted = false, fixtures = false }: { foc
       }).catch(() => {});
     }
     update();
-    const timer = setInterval(update,20000);
+    const timer = setInterval(update,300000);
     document.addEventListener("visibilitychange",update);
     return () => {
       controller.abort();
@@ -146,12 +164,6 @@ export default function NoBio({ focus, hosted = false, fixtures = false }: { foc
     if (!focus && location.hash === "#recovery-settings") {
       requestAnimationFrame(()=>{
         setView("My Space"); setTab("Settings");
-        const status=new URLSearchParams(location.search).get("auth");
-        if (status) {
-          setErrorState(status!=="google-linked");
-          setMessage(status==="google-linked" ? "Google account linked." : "Google linking could not be completed.");
-          history.replaceState(null,"","/#recovery-settings");
-        }
       });
     }
     if (!focus && location.hash === "#answer") {
@@ -177,6 +189,7 @@ export default function NoBio({ focus, hosted = false, fixtures = false }: { foc
           if (current.session) return;
           const siteKey=current.recovery.captchaSiteKey;
           await send({ action:"session", ...(siteKey ? { captchaToken:await turnstileToken(siteKey,t,language) } : {}) });
+          if (countryChoice && current.detectedCountry && action.action !== "country-privacy") await send({ action:"country-privacy",field:"disclose",enabled:true,keepPrevious:true });
         }
         if (navigator.locks) await navigator.locks.request("nobio-guest",startGuest);
         else await startGuest();
@@ -276,7 +289,7 @@ export default function NoBio({ focus, hosted = false, fixtures = false }: { foc
       </div>
     </header>
     <main id="main" className="shell">
-      {!hosted && <p className="local-mode"><span /> {t((fixtures || snap?.localFixtures) ? "Local development · Includes labeled sample data" : "Local development · Shared on this machine only")}</p>}
+      {!hosted && <p className="local-mode"><span /> {t(fixtures || snap?.posts.some(post => isSample(post.id)) ? "Local development · Includes labeled sample data" : "Local development · Shared on this machine only")}</p>}
       {message && <div className={errorState ? "notice error" : "notice"} role={errorState ? "alert" : "status"}>
         <Mascot mood={errorState ? "confused" : posted ? "celebrate" : "waiting"} size={42} />{t(message)}
         <button onClick={() => setMessage("")} aria-label={t("Dismiss message")}>×</button></div>}
@@ -295,10 +308,11 @@ export default function NoBio({ focus, hosted = false, fixtures = false }: { foc
             <form id="compose" className="composer" onSubmit={publish}>
               <h1 className="composer-title"><label htmlFor="joke">{t(answer ? "Your take on today’s challenge" : "Make a stranger laugh.")}</label></h1>
               {answer && <div className="answer-prompt">{t(snap?.challenge.body ?? "")}<button type="button" onClick={() => setAnswer(false)} aria-label={t("Remove Daily Comedy Challenge")}>×</button></div>}
-              <textarea ref={composer} id="joke" dir="auto" placeholder={t("Go on, make us laugh…")} maxLength={500} value={draft} onChange={event => setDraft(event.target.value)} required />
+              <textarea ref={composer} id="joke" dir="auto" placeholder={t("Go on, make us laugh…")} maxLength={500} value={draft} onChange={event => { setDraft(event.target.value); }} required />
               <div className="composer-tools">
                 <button className="plain" type="button" aria-expanded={showEmoji} onClick={() => setShowEmoji(!showEmoji)}>{t("Add emoji")}</button>
-
+                <label className="check-setting composer-country"><input type="checkbox" checked={showCountry} disabled={!detected || pending} onChange={event => void toggleCountry(event.target.checked)} /> {t("Show my country")}</label>
+                {snap && <AuthorLabel country={showCountry ? detected : null} />}
               </div>
               {showEmoji && <div className="emoji-picker" aria-label={t("Composer emojis")}>{emoji.map(item => <button key={item} type="button" aria-label={t("Insert")+" "+item} onClick={() => {
                 const field=composer.current; const start=field?.selectionStart ?? draft.length;
@@ -332,7 +346,7 @@ export default function NoBio({ focus, hosted = false, fixtures = false }: { foc
                 countryPrivacy={snap.countryPrivacy ?? {disclose:false,aggregate:false}}
                 changeCountry={(field,enabled)=>change({ action:"country-privacy",field,enabled })} prefs={prefs} save={savePreferences}
                 refresh={async()=>setSnap(await request(undefined,undefined,readerLanguage))} send={send} />;
-              if (tab === "Received") return snap.received.length ? snap.received.map(item => <Link className="activity" key={item.id} href={"/p/"+item.id}>{postById(item.id)?.body}<small>{item.count.toLocaleString(language)} {t(item.count === 1 ? "reaction" : "reactions")}</small></Link>) : <p className="empty">{t(emptyActivity.Received)}</p>;
+              if (tab === "Received") return snap.received.length ? snap.received.map(item => <a className="activity" key={item.id} href={"/p/"+item.id}>{postById(item.id)?.body}<small>{item.count.toLocaleString(language)} {t(item.count === 1 ? "reaction" : "reactions")}</small></a>) : <p className="empty">{t(emptyActivity.Received)}</p>;
               const activity = tab === "Replies" ? snap.comments : tab === "Notifications" ? snap.notifications : tab === "Pulse" ? snap.appearances : null;
               if (activity) return activity.length ? activity.map(item => <a className="activity" key={item.id} href={"/p/"+item.post}>{tab === "Notifications" && <Mascot mood={item.id.startsWith("pulse-") ? "celebrate" : "crying"} size={30} />}{tab === "Replies" ? item.body : t(item.body)}<small>{date(item.created,language)}</small></a>) : <p className="empty">{t(emptyActivity[tab])}</p>;
               const list = tab === "Jokes" ? snap.mine : tab === "Laughs" ? snap.laughed : snap.saved;
@@ -341,7 +355,7 @@ export default function NoBio({ focus, hosted = false, fixtures = false }: { foc
             })()}
           </>}
         </section>
-        <aside className="rail">{view !== "The Pulse" && pulsePanel()}{challengePanel}<p className="rail-foot">{brand.name} <span>·</span> {t(brand.tagline)}</p></aside>
+        <aside className="rail">{view !== "The Pulse" && pulsePanel()}{challengePanel}<p className="rail-foot">{brand.name} <span>·</span> {t(brand.tagline)}<br /><a href="/privacy">{t("Privacy")}</a> · <a href="/terms">{t("Terms")}</a> · <a href="/guidelines">{t("Guidelines")}</a></p></aside>
       </div>
     </main>
   </>;
@@ -381,6 +395,9 @@ function PostCard({ post, snap, change, tell, pending, initialOpen, prefs }: {
   const publicLink = () => new URL("/p/"+post.id,window.location.origin).href;
   async function react(kind: Reaction) {
     if (await change({ action:"reaction",post:post.id,kind,active:reaction !== kind })) setPicker(false);
+  }
+  async function card(format: CardFormat) {
+    try { await downloadJokeCard(post,format,t,language); } catch { tell("The joke card could not be made. Try again."); }
   }
   async function nativeShare() {
     try { await navigator.share({ title:brand.name, url:publicLink() }); }
@@ -435,7 +452,7 @@ function PostCard({ post, snap, change, tell, pending, initialOpen, prefs }: {
     } catch { tell("Clipboard unavailable. Open the joke link and copy it from the address bar."); }
   }
   return <article className="post">
-    <div className="post-meta">{snap.localFixtures && post.id.startsWith("fc80b200-2cd0-4ae9-b2f6-") && <small className="challenge-tag">{t("Sample joke")}</small>}<AuthorLabel country={post.country} /><a href={"/p/"+post.id}>{date(post.created,language)}</a>
+    <div className="post-meta">{isSample(post.id) && <small className="challenge-tag">{t("Sample joke")}</small>}<AuthorLabel country={post.country} /><a href={"/p/"+post.id}>{date(post.created,language)}</a>
       {post.challenge?.startsWith(challengePrefix) && <small className="challenge-tag">{t("Daily Comedy Challenge")}</small>}
       {post.country && owned && <button className="plain" disabled={pending}
         onClick={() => void change({ action:"remove-country", post:post.id }, "Country removed from this joke.")}>{t("Remove country")}</button>}
@@ -484,8 +501,8 @@ function PostCard({ post, snap, change, tell, pending, initialOpen, prefs }: {
       <a href={"/p/"+post.id}>{t("Open joke")}</a>
       <a href={"https://x.com/intent/post?"+new URLSearchParams({ url:publicLink() })} target="_blank" rel="noopener noreferrer">{t("Share to X")}</a>
       <a href={"https://wa.me/?"+new URLSearchParams({ text:publicLink() })} target="_blank" rel="noopener noreferrer">{t("Share to WhatsApp")}</a>
-      <a href={"/api/card/"+post.id} download>{t("Download joke card")}</a>
-      <a href={"/api/card/"+post.id+"?format=story"} download>{t("Download Story image")}</a>
+      <button className="plain" onClick={() => void card("wide")}>{t("Download joke card")}</button>
+      <button className="plain" onClick={() => void card("story")}>{t("Download Story image")}</button>
     </div>}
     {report && reportForm(null,() => setReport(false))}
     {open && <div className="thread">{thread(null)}<form onSubmit={addReply}>

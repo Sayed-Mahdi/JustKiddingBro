@@ -1,9 +1,9 @@
-# NoBio
+# JustKiddingBro
 
 **No faces. Just funny.**  
 **Seriously unserious.**
 
-NoBio is a global anonymous comedy platform. We want to make the world laugh, regardless of identity, nationality or language. The feed is for jokes, sharp observations, relatable comedy, funny stories and satire.
+JustKiddingBro is a global anonymous comedy platform. We want to make the world laugh, regardless of identity, nationality or language. The feed is for jokes, sharp observations, relatable comedy, funny stories and satire.
 
 Post anonymously, leave a comedy reaction, add a witty reply or share a joke card. Latest, Trending and Surprise Me make discovery simple. The MVP does not classify jokes or personalize the feed. The Pulse collects the five jokes getting the most laughs, and Daily Comedy Challenges give everyone a new premise. My Space keeps your activity private. Choose a translation language or view the original, and explore actual country activity on the flag-textured globe.
 
@@ -27,7 +27,7 @@ npx playwright install chromium
 npm test
 ```
 
-Tests use isolated loopback servers and a temporary database. `npm start` serves a production build. Set `NOBIO_LOCAL_MODE=1` only when running that build locally with the development backend enabled. The local API is disabled in production by default.
+Tests use isolated loopback servers and a temporary database. `npm run test:worker` runs the browser tests against the release build in the Cloudflare Workers runtime with a local D1 database.
 
 Local moderation is available to a workspace operator.
 
@@ -39,26 +39,20 @@ npm run moderate -- restore <post-id>
 
 ## Development status
 
-Local guest sessions, anonymous posting, owner edits and deletion, six reactions, replies, joke sharing and Story exports, Daily Comedy Challenges, Pulse, My Space, one-time recovery codes, data export, reporting and World Activity are available. Translation uses supported on-device models by default. A reader can opt into an explicitly configured local server fallback. The Supabase backend is available for provider acceptance. Hosted Auth, email, Google and Turnstile require configuration and end-to-end verification. Staffed moderation remains a release gate. Set `NOBIO_PUBLIC_URL` to a trusted origin for canonical URLs and branded share-card URLs when a public deployment is authorized.
+Ready for a first deployment once the settings in [launch readiness](docs/LAUNCH_READINESS.md) exist.
 
 | Document | Scope |
 | --- | --- |
 | [Product specification](docs/product.md) | Current comedy-first scope, voice and compatibility |
-| [System architecture](docs/architecture.md) | Target components, feature flows and recovery |
-| [Database design](docs/database.md) | Target PostgreSQL tables, constraints and access policies |
+| [System architecture](docs/architecture.md) | How the static app, Worker and D1 fit together |
+| [Database design](docs/database.md) | Migrations, triggers and free-plan budgets |
 | [The Pulse](docs/pulse.md) | Laugh ranking and eligibility |
 | [Trust and safety](docs/trust-and-safety.md) | Production security, privacy and moderation |
 | [World and language](docs/world-and-language.md) | Presence, country consent and translation |
 | [Milestone 0](docs/milestone-0.md) | Historical planning baseline and roadmap |
-| [Technical handover](docs/TECHNICAL_HANDOVER.md) | Historical implementation review and cost estimates |
+| [Cloudflare setup](docs/CLOUDFLARE_SETUP.md) | Production settings, release, rollback and restore |
 
-See the [production readiness review](docs/production-review.md) for open launch blockers and translation candidates. For labeled screenshots and restart verification, build the app and run `node scripts/review-capture.mjs /tmp/nobio-review` with Playwright Chromium installed. The script uses a separate loopback port and a temporary SQLite database.
-
-See the [launch readiness audit](docs/LAUNCH_READINESS.md) for the release decision, environment setup, and gated deployment runbook.
-
-See [Supabase setup and acceptance](docs/SUPABASE_SETUP.md) for project configuration, environment variables, migrations and provider tests.
-
-The compact public masthead defaults to **JustKiddingBro**. See the [deployment runbook](docs/DEPLOYMENT.md) for Cloudflare, Supabase, Resend and Vercel setup, costs and launch acceptance.
+The masthead name defaults to **JustKiddingBro**.
 
 ### Review the populated feed locally
 

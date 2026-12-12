@@ -6,7 +6,7 @@ import ts from "typescript";
 export function interfaceMessageKeys() {
   const keys=new Set(JSON.parse(readFileSync(new URL("./interface-dynamic-keys.json",import.meta.url),"utf8")));
   const files=["app/nobio.tsx","app/private-settings.tsx","app/world-controls.tsx","app/globe.tsx","app/recover/page.tsx","lib/turnstile.ts",
-    "lib/translation.ts","lib/local.ts","lib/supabase-server.ts","app/api/nobio/route.ts","app/api/translate/route.ts"];
+    "lib/translation.ts","lib/joke-card.ts","lib/store.ts","lib/api.ts","lib/turnstile-server.ts"];
   for (const name of files) {
     const tree=ts.createSourceFile(name,readFileSync(resolve(name),"utf8"),ts.ScriptTarget.Latest,true);
     function literals(node) {

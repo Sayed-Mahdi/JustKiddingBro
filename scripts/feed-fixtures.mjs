@@ -1,11 +1,11 @@
 import { existsSync, readFileSync } from "node:fs";
-import { registerHooks } from "node:module";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { openDatabase } from "../lib/dev-database.ts";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
-const database = fileURLToPath(new URL("../.nobio/development.sqlite", import.meta.url));
-if (process.env.VERCEL || process.env.VERCEL_ENV || process.env.NODE_ENV === "production") {
+const database = fileURLToPath(new URL("../.nobio/d1.sqlite", import.meta.url));
+if (process.env.NODE_ENV === "production") {
   throw new Error("Feed fixtures may run only in local development.");
 }
 
@@ -19,7 +19,7 @@ const mode = process.argv[2];
 
 function clean(sql) {
   for (const id of ids) {
-    for (const table of ["likes","bookmarks","reports","pulse_entries","comments"]) {
+    for (const table of ["likes","bookmarks","reports","reply_reports","pulse_entries","comments"]) {
       sql.prepare("DELETE FROM "+table+" WHERE post=?").run(id);
     }
     sql.prepare("DELETE FROM posts WHERE id=?").run(id);
@@ -29,18 +29,7 @@ function clean(sql) {
 
 async function update() {
   if (mode==="cleanup" && !existsSync(database)) return;
-  process.env.NOBIO_LOCAL_DB=database;
-  const resolver=registerHooks({
-    resolve(specifier, context, nextResolve) {
-      if (context.parentURL?.includes("/lib/") && specifier.startsWith("./") && !specifier.endsWith(".ts")) {
-        return nextResolve(specifier+".ts",context);
-      }
-      return nextResolve(specifier,context);
-    },
-  });
-  const { db } = await import("../lib/local.ts");
-  resolver.deregister();
-  const sql=db();
+  const { store:sql } = openDatabase(database);
   sql.exec("BEGIN IMMEDIATE");
   try {
     if (mode==="cleanup") clean(sql);
@@ -84,7 +73,7 @@ if (mode==="dev") {
   if (!/^\d{4,5}$/.test(port) || Number(port)>65535) throw new Error("Invalid fixture server port.");
   const next=spawn(process.execPath,["node_modules/next/dist/bin/next","dev","--hostname","127.0.0.1","--port",port],{
     cwd:root,stdio:"inherit",env:{
-      ...process.env,NOBIO_BACKEND:"sqlite",NOBIO_LOCAL_DB:database,NOBIO_LOCAL_FIXTURES:"1",
+      ...process.env,NOBIO_LOCAL_DB:database,NOBIO_LOCAL_FIXTURES:"1",
       NOBIO_PUBLIC_URL:"http://127.0.0.1:"+port,
       NOBIO_RECOVERY_MAIL_KEY:"",NOBIO_RECOVERY_TEST_MAIL_URL:"",
     },

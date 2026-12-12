@@ -108,10 +108,10 @@ async function sendBatch(jobs:Job[]) {
 
 function sendWaiting() {
   flush=undefined;
-  while (activeBatches<2 && waiting.length) {
+  while (activeBatches<3 && waiting.length) {
     const target=waiting[0].target;
     const jobs:Job[]=[];
-    for (let index=0;index<waiting.length && jobs.length<8;) {
+    for (let index=0;index<waiting.length && jobs.length<4;) {
       if (waiting[index].target===target) jobs.push(...waiting.splice(index,1));
       else index++;
     }

@@ -5,30 +5,32 @@
   "scripts": {
     "test": "playwright test",
     "dev": "next dev --hostname 127.0.0.1",
-    "build": "next build --webpack",
-    "start": "next start --hostname 127.0.0.1",
+    "build": "next build",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "moderate": "node scripts/moderate.mjs",
-    "test:unit": "node --test --test-isolation=none tests/*.unit.mjs",
+    "test:unit": "node --experimental-transform-types --no-warnings --test tests/*.unit.mjs",
     "fixtures:seed": "node --experimental-transform-types scripts/feed-fixtures.mjs seed",
     "fixtures:cleanup": "node --experimental-transform-types scripts/feed-fixtures.mjs cleanup",
     "fixtures:dev": "node --experimental-transform-types scripts/feed-fixtures.mjs dev",
-    "test:db": "node scripts/test-database.mjs",
-    "verify:translation": "node --env-file-if-exists=.env.development.local --env-file-if-exists=.env.local --experimental-transform-types scripts/verify-translation.mjs"
+    "verify:translation": "node --env-file-if-exists=.env.development.local --env-file-if-exists=.env.local --experimental-transform-types scripts/verify-translation.mjs",
+    "test:worker": "next build && NOBIO_TEST_TARGET=worker playwright test",
+    "preview": "next build && wrangler dev",
+    "deploy": "npm run release:check && next build && wrangler deploy",
+    "db:local": "wrangler d1 migrations apply justkiddingbro --local",
+    "db:remote": "wrangler d1 migrations apply justkiddingbro --remote",
+    "data:import": "node --experimental-transform-types --no-warnings scripts/import-development-data.mjs",
+    "release:check": "node --experimental-transform-types --no-warnings scripts/release-check.mjs",
+    "secrets:setup": "node scripts/setup-secrets.mjs"
   },
   "dependencies": {
-    "@supabase/ssr": "0.12.7",
-    "@supabase/supabase-js": "2.120.0",
     "franc-min": "6.2.0",
     "next": "16.4.6",
     "react": "19.3.1",
-    "react-dom": "19.3.1",
-    "satori": "0.64.3",
-    "sharp": "0.35.6"
+    "react-dom": "19.3.1"
   },
   "devDependencies": {
-    "@electric-sql/pglite": "0.6.3",
+    "@cloudflare/workers-types": "^5.20261210.1",
     "@playwright/test": "1.66.0",
     "@tailwindcss/postcss": "4.3.3",
     "@types/node": "24.19.5",
@@ -37,7 +39,8 @@
     "eslint": "9.39.5",
     "eslint-config-next": "16.4.6",
     "tailwindcss": "4.3.3",
-    "typescript": "5.9.3"
+    "typescript": "5.9.3",
+    "wrangler": "^4.173.1"
   },
   "engines": {
     "node": ">=24"

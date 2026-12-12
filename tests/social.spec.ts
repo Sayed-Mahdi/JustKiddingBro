@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { expect, test } from "@playwright/test";
 
@@ -48,12 +49,12 @@ test("isolated guests can converse, rank, save and report a joke", async ({ page
   const postId = permalink!.split("/").at(-1)!;
   const legacy = await reader.request.post("/api/nobio", {
     headers: { origin: "http://127.0.0.1:3100" },
-    data: { action: "like", post: postId, active: true },
+    data: { action: "reaction", kind: "laugh", post: postId, active: true },
   });
   expect(legacy.ok()).toBe(true);
   const legacyState = await legacy.json();
-  expect(legacyState.posts.find((item: { id: string }) => item.id === postId)).toMatchObject({ laughs: 1, likes: 1 });
-  expect(legacyState.laughed).toEqual(legacyState.liked);
+  expect(legacyState.posts.find((item: { id: string }) => item.id === postId)).toMatchObject({ laughs: 1 });
+  expect(legacyState.laughed).toContain(postId);
   const unauthorized = await reader.request.post("/api/nobio", {
     headers: { origin: "http://127.0.0.1:3100" },
     data: { action: "edit",post:postId,body:"Nonowner edit attempt" },
@@ -77,14 +78,14 @@ test("isolated guests can converse, rank, save and report a joke", async ({ page
   await expect(reader.getByRole("status")).toHaveText(/Report sent/);
   await post.getByRole("button", { name: "Share" }).click();
   const url = await post.getByRole("link", { name: "Open joke" }).getAttribute("href");
-  const image = await reader.request.get((await post.getByRole("link", { name: "Download joke card" }).getAttribute("href"))!);
-  expect(image.status()).toBe(200);
-  expect(image.headers()["content-type"]).toContain("image/png");
-  expect(image.headers()["content-disposition"]).toContain("nobio-joke.png");
-  const story=await reader.request.get((await post.getByRole("link",{name:"Download Story image"}).getAttribute("href"))!);
-  const png=await story.body();
-  expect(story.status()).toBe(200);
-  expect([png.readUInt32BE(16),png.readUInt32BE(20)]).toEqual([1080,1920]);
+  for (const [name,file,size] of [["Download joke card","justkiddingbro-joke.png",[1200,630]],["Download Story image","justkiddingbro-joke-story.png",[1080,1920]]] as const) {
+    const waiting = reader.waitForEvent("download");
+    await post.getByRole("button", { name }).click();
+    const download = await waiting;
+    expect(download.suggestedFilename()).toBe(file);
+    const png = readFileSync(await download.path());
+    expect([png.readUInt32BE(16),png.readUInt32BE(20)]).toEqual(size);
+  }
 
   for (const [name, navigate] of [
     ["Trending",async () => { await reader.getByRole("button", { name:"Trending",exact:true }).click(); }],
@@ -144,7 +145,6 @@ test("isolated guests can converse, rank, save and report a joke", async ({ page
   moderate("hide");
   await reader.reload();
   await expect(reader.getByText("This joke is unavailable.")).toBeVisible();
-  expect((await reader.request.get("/api/card/" + id)).status()).toBe(404);
   moderate("restore");
   await reader.reload();
   await expect(reader.locator("article")).toContainText(joke);
@@ -178,7 +178,7 @@ test("language settings and private fallback when country detection is unavailab
   await page.goto("/");
   await page.getByRole("button", { name: "World activity" }).click();
   const world = page.getByRole("dialog", { name: "World activity" });
-  await expect(world.getByText("Local development activity")).toBeVisible();
+  await expect(world.getByText(process.env.NOBIO_TEST_TARGET === "worker" ? "Privacy-filtered community activity" : "Local development activity")).toBeVisible();
   await expect(world.getByText("No country has enough activity to display yet.")).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(world).not.toBeVisible();
@@ -213,9 +213,6 @@ test("language settings and private fallback when country detection is unavailab
   const originalPost = page.locator("article").filter({ hasText: original });
   const link = await originalPost.locator(".post-meta a").getAttribute("href");
   const post = page.locator("article").filter({has:page.locator(`.post-meta a[href="${link}"]`)});
-  const card = await page.request.get("/api/card/"+link!.split("/").at(-1));
-  expect(card.ok()).toBeTruthy();
-  expect((await card.body()).subarray(1,4).toString()).toBe("PNG");
   await post.getByRole("button", { name: "Replies" }).click();
   await post.getByRole("textbox", { name: "Write a reply" }).fill("My punchline needed a passport.");
   await post.getByRole("button", { name: "Post reply" }).click();
@@ -254,8 +251,8 @@ test("textured country polygons are selectable with privacy-filtered activity", 
     for (let i = 0; i < 18; i++) {
       const key = "isolated-presence-test-" + i;
       db.prepare("INSERT INTO sessions VALUES (?,?)").run(key, window + 86400000);
-      db.prepare("INSERT INTO presence VALUES (?,?,?,?)").run(key, time, time, i < 6 ? "DE" : i < 11 ? "BE" : i < 16 ? "AU" : "NZ");
-      db.prepare("INSERT INTO presence_buckets VALUES (?,?)").run(window - 60000, key);
+      db.prepare("INSERT INTO presence(owner,joined,seen,country) VALUES (?,?,?,?)").run(key, time, time, i < 6 ? "DE" : i < 11 ? "BE" : i < 16 ? "AU" : "NZ");
+      db.prepare("INSERT INTO presence_buckets(bucket,owner) VALUES (?,?)").run(window - 60000, key);
     }
     db.close();
   `, String(info.config.metadata.database)]);
@@ -349,7 +346,7 @@ test("on-demand comment and reply translation when automatic translation is off"
   await nested.getByRole("button", { name: "Translate to English" }).click();
   await expect(nested.locator(".reply-text")).toHaveText(first!);
 
-  const snapshot = await (await request.get("/api/nobio")).json();
+  const snapshot = await (await request.get("/api/nobio?feed=Latest")).json();
   const entry = snapshot.posts.find((item: { body: string }) => item.body === "Un contexte pour les réponses.");
   const id = entry.comments.find((item: { body: string }) => item.body === "Une réponse en français.").id;
   const data = { target:"en",items:[{ kind:"comment",id }] };
@@ -384,7 +381,7 @@ test("the flag surface covers countries and disconnected island territories", as
   expect(samples).toEqual(["DZ","","ID","ID","PR","UM"]);
 });
 
-test("default globe shows muted flag textures, supports zoom and explains empty activity", async ({ page }) => {
+test("default globe shows terrain, labels its decorative animation, supports zoom and explains empty activity", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.route("**/api/world", route => route.fulfill({
     json: { asOf: 0, active: null, activeCountries: 0, regions: [] },
@@ -406,6 +403,7 @@ test("default globe shows muted flag textures, supports zoom and explains empty 
       return Array.from(canvas.getContext("2d")!.getImageData(Math.floor(position.x*scale),Math.floor(position.y*scale),1,1).data);
     },point);
   }
+  await expect(dialog.getByText("Decorative animation · Not live activity")).toBeVisible();
   const neutralLand = await color(algeria);
   expect(neutralLand).not.toEqual(await color(ocean));
   expect(neutralLand[3]).toBe(255);
@@ -444,7 +442,11 @@ test("authors can revise and remove their joke and recover or export privately",
   const href=(await revised.locator(".post-meta a").getAttribute("href"))!;
   const id=href.split("/").at(-1)!;
   const meta=await (await page.request.get(href)).text();
-  expect(meta).toContain("/api/card/"+id);
+  expect(meta).toContain("/og.png");
+  if (process.env.NOBIO_TEST_TARGET === "worker") {
+    expect(meta).toContain("My to-do list asked for legal representation.");
+    expect(meta).toContain("/p/"+id);
+  }
   await page.getByRole("button",{name:"My Space"}).click();
   await page.getByRole("button",{name:"Settings",exact:true}).click();
   await page.getByRole("button",{name:"Generate recovery key"}).click();
@@ -467,7 +469,7 @@ test("authors can revise and remove their joke and recover or export privately",
   await device.getByRole("button",{name:"Delete joke",exact:true}).click();
   await device.getByRole("button",{name:"Confirm delete joke"}).click();
   await expect(device.getByText("Joke deleted.")).toBeVisible();
-  expect((await device.request.get("/api/card/"+id)).status()).toBe(404);
+  expect((await (await device.request.get("/api/nobio?post="+id)).json()).posts.some((item:{id:string})=>item.id===id)).toBe(false);
   await device.getByRole("button",{name:"Settings",exact:true}).click();
   await device.getByRole("textbox",{name:"Type DELETE to delete your guest and its content"}).fill("DELETE");
   await device.getByRole("button",{name:"Delete guest data"}).click();

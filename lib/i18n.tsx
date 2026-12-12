@@ -13,9 +13,10 @@ export function useText() {
   return (text:string)=>Object.hasOwn(messages,text) ? messages[text] : text;
 }
 
+const reveal=()=>{ delete document.documentElement.dataset.loadingLanguage; };
+
 function rememberLocale(locale: InterfaceLocale) {
   try { localStorage.setItem("jkb-interface-language",locale); } catch {}
-  document.cookie="jkb_locale="+locale+"; Max-Age=31536000; Path=/; SameSite=Lax"+(location.protocol==="https:"?"; Secure":"");
 }
 
 export function InterfaceLanguage({children,initialLocale,initialMessages}:{
@@ -36,6 +37,7 @@ export function InterfaceLanguage({children,initialLocale,initialMessages}:{
           navigator.languages.length ? preferredLocale(navigator.languages) : initialLocale;
       } catch {}
       if (next===initialLocale) {
+        reveal();
         rememberLocale(next);
         return;
       }
@@ -43,7 +45,8 @@ export function InterfaceLanguage({children,initialLocale,initialMessages}:{
         if (!active || revision.current!==version) return;
         setCurrent({language:next,messages});
         rememberLocale(next);
-      }).catch(()=>{});
+        requestAnimationFrame(reveal);
+      }).catch(reveal);
     });
     return ()=>{active=false;cancelAnimationFrame(frame);};
   },[initialLocale]);

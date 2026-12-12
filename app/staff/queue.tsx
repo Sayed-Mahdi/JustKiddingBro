@@ -7,8 +7,7 @@ import type { FormEvent } from "react";
 type Item = { kind:"post" | "comment"; id:string; post:string; body:string; hidden:boolean };
 type Open = Item & { reports:number; reasons:string[]; since:number };
 type Recent = Item & { note:string; decided:number; decided_hide:boolean };
-type State = { staff:boolean; verified:boolean; open?:Open[]; recent?:Recent[] };
-type Factor = { enrolled:boolean; secret?:string; qr?:string };
+type State = { verified:boolean; open?:Open[]; recent?:Recent[] };
 
 async function call(body?: Record<string,unknown>) {
   const response = await fetch("/api/staff",body ? { method:"POST",headers:{ "Content-Type":"application/json" },body:JSON.stringify(body) } : { cache:"no-store" });
@@ -34,16 +33,14 @@ function Review({ item, decide, children }: { item: Item; decide: (item: Item, d
 
 export function StaffQueue() {
   const [state,setState] = useState<State>();
-  const [factor,setFactor] = useState<Factor>();
+  const [key,setKey] = useState("");
   const [code,setCode] = useState("");
   const [message,setMessage] = useState("");
   const attempt = useCallback(async (run: () => Promise<void>) => {
     try { setMessage(""); await run(); } catch (error) { setMessage(error instanceof Error ? error.message : "The request could not be completed."); }
   },[]);
   const load = useCallback(() => attempt(async () => {
-    const next: State = await call();
-    setState(next);
-    if (next.staff && !next.verified) setFactor(await call({ action:"factor" }));
+    setState(await call());
   }),[attempt]);
   useEffect(() => {
     const frame = requestAnimationFrame(() => void load());
@@ -55,20 +52,18 @@ export function StaffQueue() {
   });
   async function verify(event: FormEvent) {
     event.preventDefault();
-    await attempt(async () => { await call({ action:"factor",code }); setCode(""); setFactor(undefined); await load(); });
+    await attempt(async () => { await call({ action:"sign-in",key,code }); setCode(""); setKey(""); await load(); });
   }
   return <main className="shell"><section className="main-column">
     <h1 className="page-title">Staff review</h1>
     {message && <p role="alert" className="notice error">{message}</p>}
-    {state && !state.staff && <p className="empty">This account is not on the staff list.</p>}
-    {state?.staff && !state.verified && factor && <form className="settings" onSubmit={verify}>
-      {!factor.enrolled && <><p>Scan this in an authenticator app, or enter the key by hand.</p>
-        {/* eslint-disable-next-line @next/next/no-img-element -- A one-time data URI from the auth provider. */}
-        {factor.qr && <img src={factor.qr} alt="Two-factor setup code" width={180} height={180} />}<code>{factor.secret}</code></>}
+    {state && !state.verified && <form className="settings" onSubmit={verify}>
+      <label>Staff key <input type="password" autoComplete="current-password" required value={key} onChange={event => setKey(event.target.value)} /></label>
       <label>Six-digit code <input inputMode="numeric" autoComplete="one-time-code" pattern="\d{6}" required value={code} onChange={event => setCode(event.target.value)} /></label>
-      <button className="primary">Verify</button>
+      <button className="primary">Sign in</button>
     </form>}
     {state?.verified && <>
+      <button className="plain" onClick={() => void attempt(async () => { await call({ action:"sign-out" }); await load(); })}>Sign out</button>
       <h2>Open reports ({state.open?.length ?? 0})</h2>
       {state.open?.map(item => <Review key={item.id} item={item} decide={decide}>
         <p className="muted">{item.reports} {item.reports === 1 ? "report" : "reports"} · {item.reasons.join(", ")} · since {new Date(item.since).toLocaleString("en")}</p></Review>)}

@@ -1,5 +1,4 @@
 import { expect, test } from "@playwright/test";
-import { detectedCountry } from "../lib/country-detection";
 import { countries, countryName } from "../lib/world";
 
 const origin = "http://127.0.0.1:3100";
@@ -42,7 +41,6 @@ test("separate guests cannot see or modify each other's private activity", async
       expect((await (await author.get("/api/nobio")).json()).session).toBe(false);
       expect((await author.post("/api/nobio",{headers,data:{action:"restore-guest",code}})).status()).toBe(400);
       expect((await recovered.post("/api/nobio",{headers,data:{action:"delete",post:id}})).ok()).toBe(true);
-      expect((await stranger.get("/api/card/"+id)).status()).toBe(404);
       expect((await (await stranger.post("/api/translate",{
         headers:{origin,"x-nobio-translate":"1"},data:{target:"fr",items:[{kind:"post",id}]},
       })).json()).items).toEqual([{kind:"post",id,state:"missing"}]);
@@ -51,32 +49,18 @@ test("separate guests cannot see or modify each other's private activity", async
   } finally { await author.dispose(); await stranger.dispose(); }
 });
 
-test("local backend refuses non-loopback hosts and caps guest presence bursts", async ({ request }) => {
-  const external = { host:"example.test" };
-  for (const path of ["/api/nobio","/api/world","/api/card/does-not-exist"]) {
-    expect((await request.get(path,{headers:external})).status()).toBe(503);
+test("the development store refuses other hosts and presence needs a session", async ({ request }) => {
+  if (process.env.NOBIO_TEST_TARGET !== "worker") {
+    for (const path of ["/api/nobio","/api/world"]) expect((await request.get(path,{headers:{ host:"example.test" }})).status()).toBe(503);
   }
   expect((await request.post("/api/world",{headers:{origin,"x-nobio-presence":"1"}})).status()).toBe(401);
   expect((await request.post("/api/nobio",{headers,data:{action:"session"}})).ok()).toBe(true);
-  const responses = await Promise.all(Array.from({length:26},()=>request.post("/api/world",{
-    headers:{origin,"x-nobio-presence":"1"},
-  })));
-  expect(responses.some(response=>response.status()===429)).toBe(true);
-  expect(responses.every(response=>[200,429].includes(response.status()))).toBe(true);
+  expect((await request.post("/api/world",{headers:{origin}})).status()).toBe(403);
+  expect((await request.post("/api/world",{headers:{origin,"x-nobio-presence":"1"}})).status()).toBe(200);
 });
 
-test("country detection validates the edge provider, origin credential and all ISO flags", async ({ request }) => {
+test("visitors cannot supply their own country and every ISO flag exists", async ({ request }) => {
   const secret="a".repeat(64);
-  const vercel={ VERCEL:"1" };
-  const cloudflare={ NOBIO_GEO_PROVIDER:"cloudflare",NOBIO_CLOUDFLARE_ORIGIN_SECRET:secret };
-  const matching=new Headers({ "cf-ipcountry":"AQ","x-nobio-geo-origin":secret,"x-vercel-ip-country":"DE" });
-  expect(detectedCountry(matching,{})).toBeNull();
-  expect(detectedCountry(matching,vercel)).toBe("DE");
-  expect(detectedCountry(matching,cloudflare)).toBe("AQ");
-  expect(detectedCountry(new Headers({"cf-ipcountry":"DE"}),cloudflare)).toBeNull();
-  for (const code of ["XX","T1","XK","DE, FR"]) {
-    expect(detectedCountry(new Headers({"x-vercel-ip-country":code}),vercel)).toBeNull();
-  }
   expect(countryName("DE","es")).toBe("Alemania");
   expect(countries).toHaveLength(249);
   const { access }=await import("node:fs/promises");

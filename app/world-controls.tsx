@@ -102,7 +102,7 @@ function WorldView({ hosted }: { hosted: boolean }) {
       } catch { if (!controller.signal.aborted) setFailed(true); }
     }
     void refresh();
-    const timer = setInterval(refresh,15000);
+    const timer = setInterval(refresh,60000);
     return () => { controller.abort(); clearInterval(timer); };
   },[]);
   const activeRegions = data?.regions.filter(row => row.active !== null) ?? [];

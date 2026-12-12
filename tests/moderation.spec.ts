@@ -1,7 +1,15 @@
+import { createHmac } from "node:crypto";
 import { expect,test } from "@playwright/test";
 
 const origin="http://127.0.0.1:3100";
 const headers={origin};
+function authenticatorCode() {
+  const bits=[..."JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP"].map(letter=>"ABCDEFGHIJKLMNOPQRSTUVWXYZ234567".indexOf(letter).toString(2).padStart(5,"0")).join("");
+  const counter=Buffer.alloc(8);
+  counter.writeBigUInt64BE(BigInt(Math.floor(Date.now()/30000)));
+  const hash=createHmac("sha1",Buffer.from(bits.match(/.{8}/g)!.map(byte=>parseInt(byte,2)))).update(counter).digest();
+  return String((hash.readUInt32BE(hash[19]&15)&0x7fffffff)%1000000).padStart(6,"0");
+}
 
 test("a reported reply can be hidden, restored and deleted by its author",async ({browser,request},info)=>{
   const joke="A moderation joke about a very calm pigeon.";
@@ -27,6 +35,9 @@ test("a reported reply can be hidden, restored and deleted by its author",async 
 
     const staff=await reader.newPage();
     await staff.goto("/staff");
+    await staff.getByLabel("Staff key").fill("ab".repeat(32));
+    await staff.getByLabel("Six-digit code").fill(authenticatorCode());
+    await staff.getByRole("button",{name:"Sign in"}).click();
     const card=staff.locator("article").filter({hasText:"A reply that staff should look at."}).first();
     await expect(card).toContainText("1 report · Threats");
     await expect(card.getByRole("button",{name:"Hide"})).toBeDisabled();

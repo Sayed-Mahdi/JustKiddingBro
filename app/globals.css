@@ -387,7 +387,7 @@ body { background-image: radial-gradient(#4537000c .7px, transparent .7px); back
   .mast-controls > .theme { padding-inline: 9px; }
 }
 
-.feed-scroll { max-height: clamp(410px, 75dvh, 740px); overflow-y: auto; scrollbar-gutter: stable; padding: 2px 5px 4px; margin-inline: -5px; }
+.feed-scroll { position: relative; max-height: clamp(410px, 75dvh, 612px); overflow-y: auto; scrollbar-gutter: stable; padding: 2px 5px 4px; margin-inline: -5px; }
 .feed-scroll .post { margin-top: 0; }
 .feed-scroll .post + .post { margin-top: 7px; }
 .feed-more { min-height: 38px; display: flex; align-items: center; justify-content: center; font-size: 12px; }
@@ -430,3 +430,22 @@ body { background-image: radial-gradient(#4537000c .7px, transparent .7px); back
 .rank-heading .rank-copy { min-width: 0; }
 .reply-tool { margin-inline-start: 10px; }
 .comment .warning { color: var(--error); }
+
+html[data-loading-language] body { visibility: hidden; }
+
+/* The globe sits on paper by day and ink by night. */
+.world-hero { background: radial-gradient(ellipse at 50% 58%,#fffdf6 0,#f6edd0 62%,#efe2b8 100%); color: #171717; }
+.world-hero .world-lede p, .world-hero .globe-hint, .world-hero .globe-legend { color: #5b5340; }
+[data-theme="dark"] .world-hero { background: radial-gradient(ellipse at 50% 58%,#23262b 0,#1b1c1f 58%,#131314 100%); color: #fff8dd; }
+[data-theme="dark"] .world-hero .world-lede p, [data-theme="dark"] .world-hero .globe-hint, [data-theme="dark"] .world-hero .globe-legend { color: #ddd2b3; }
+.geographic-globe { margin-bottom: 26px; }
+.globe-motion, .globe-zoom { bottom: -6px; }
+.globe-legend { position: absolute; inset-inline: 0; bottom: -31px; margin: 0; text-align: center; font-size: 11px; }
+.geographic-globe canvas { border-radius: 50%; }
+
+.legal { max-width: 68ch; margin-inline: auto; line-height: 1.6; }
+.legal h2 { margin-top: 1.4em; }
+.legal ul { list-style: disc; padding-inline-start: 1.3em; }
+.legal li { margin-block: .5em; }
+
+.composer .composer-country { display: inline-flex; align-items: center; gap: 6px; margin: 0; font: inherit; font-size: 13px; letter-spacing: normal; color: var(--muted); min-height: 32px; }

@@ -16,18 +16,10 @@ Set the server-only `NOBIO_TRANSLATION_URL` to a trusted LibreTranslate-compatib
 
 The browser maintains bounded in-memory detection and translation caches. The fallback coalesces concurrent cache misses and keeps up to 500 translations in process for one hour. Keys include content type and ID, text, source, target and provider endpoint. It rechecks source visibility before serving cached or newly translated text, caps provider misses per minute, and times out provider calls. This local cache and quota are process-scoped. A hosted service requires shared quota enforcement and an explicit provider privacy review. Automated tests use an isolated provider double. No provider is connected to the main local app.
 
-## Supabase and release design
+## Country sharing
 
-- Extend the public post projection with nullable `country_code` and `source_language`, and put optional guest presence country/consent in a restricted relation. Persist no coordinates, cities or raw IPs for this feature.
-- Accept heartbeats through a rate-limited authenticated operation that binds the viewer UID, deduplicates per guest and bucket, and expires raw membership in 24 hours. Store only entry times needed for the join window. Account deletion and suspension affect eligibility.
-- Build bounded jobs to publish a common aggregate snapshot on a fixed cadence. Apply the same thresholds and rounding to every exposed segment. Keep row-level data behind staff-independent service access. Use published values for ordering, and avoid alternate filter combinations or precise endpoints that allow subtraction. Review snapshot revisions, complementary suppression and privacy risks from sparse or manipulated traffic before public release.
-- Treat explicit country sharing as revocable and decouple presence consent from post consent. Confirm terms, retention and consent semantics before storing geography in the hosted database. Add tests for concurrent consent changes, expired presence and moderation next to the isolated local tests.
-- Keep original-language labels distinct from translated text. Review translated humor against representative examples with native speakers before release. The optional fallback needs a reviewed provider before hosted use. Interface chrome is currently in English.
+Cloudflare supplies a country code with each request. It is used only when the guest has turned on "Show my country", which is off by default. The code is saved with each new joke or reply. Turning the composer switch off affects new content, and Settings can clear earlier labels. Cities, coordinates and raw addresses are never stored.
 
 ## Globe assets
 
-The map uses Natural Earth's public-domain 1:10m administrative map units, including disconnected polygons and interior holes. The build places a complete flag over each connected component's extent, then clips it to the polygon. The U.S. Minor Outlying Islands use their ISO territory code. Geographic areas without a matching flag remain neutral. Detail is bounded by the 4096 × 2048 surface and on-screen zoom, so very small islands may need magnification. [Natural Earth map units](https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-0-details/) · [Country flag artwork](https://hampusborgos.github.io/country-flags/)
-
-The browser loads the compressed surface, matching country mask and code list when the panel opens. It samples both textures with the same inverse projection for display and picking. The render raster is capped at 360 pixels per side. Motion respects reduced-motion preferences and stops drawing when the page is hidden. No external mapping or asset requests occur at runtime.
-
-To regenerate from a local copy of Natural Earth's `ne_10m_admin_0_map_units.geojson`, run `python3 scripts/build-globe-textures.py /path/to/ne_10m_admin_0_map_units.geojson` with Pillow installed. The script uses the bundled flag atlas and writes a matching static preview.
+`scripts/build-globe-earth.py` makes the satellite maps and border lines from NASA Blue Marble Next Generation (July) and Natural Earth 1:50m data, both public domain. `surface-ids.png` maps pixels to countries for selection and comes from `scripts/build-globe-textures.py`. The larger map loads only after zooming in.

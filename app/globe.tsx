@@ -5,11 +5,11 @@ import { useInterface, useText } from "../lib/i18n";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { countryName } from "../lib/world";
-import { createGlobeSurface } from "../lib/globe-surface";
+import { createGlobeSurface, globeRadius, type Surface } from "../lib/globe-surface";
+import { advance, arc, stage, type Connection, type Vector } from "../lib/globe-connections";
 import type { RegionActivity } from "../lib/world";
 
 type Coordinate = [number, number];
-type Vector = [number, number, number];
 type Geography = { centers: Record<string, Coordinate> };
 const zoomLevels = [1, 1.3, 1.65, 2.1];
 const rad = Math.PI / 180;
@@ -68,20 +68,17 @@ export function countryStats(region: RegionActivity | undefined, t: (message:str
   return available.flatMap(([count,label]) => count === null ? [] : [count.toLocaleString(language)+"+ "+t(label)]).join(" · ") || t("Not enough activity yet");
 }
 
-const grid = [
-  ...Array.from({ length: 12 }, (_, i) => Array.from({ length: 61 }, (_, j) => vector([i*30,j*3-90]))),
-  ...Array.from({ length: 5 }, (_, i) => Array.from({ length: 121 }, (_, j) => vector([j*3,i*30-60]))),
-];
-function connection(a: Vector, b: Vector) {
-  const angle = Math.acos(Math.max(-1,Math.min(1,a[0]*b[0]+a[1]*b[1]+a[2]*b[2])));
-  if (Math.sin(angle) < .001) return [];
-  return Array.from({ length: 47 }, (_, index): Vector => {
-    const t = index/46;
-    const height = 1 + .1*Math.sin(Math.PI*t);
-    const first = height*Math.sin((1-t)*angle)/Math.sin(angle);
-    const second = height*Math.sin(t*angle)/Math.sin(angle);
-    return [first*a[0]+second*b[0],first*a[1]+second*b[1],first*a[2]+second*b[2]];
-  });
+// Well-spread places for the decorative animation. They say nothing about who is here.
+const showcase = ["US","BR","GB","NG","IN","JP","AU","ZA","MX","TR","ID","CA","EG","AR","FR","KR"];
+const flagImages = new Map<string,HTMLImageElement>();
+function flagImage(code: string) {
+  let image = flagImages.get(code);
+  if (!image) {
+    image = new window.Image();
+    image.src = "/flags/"+code.toLowerCase()+".svg";
+    flagImages.set(code,image);
+  }
+  return image.complete && image.naturalWidth ? image : null;
 }
 
 export default function Globe({ regions, activeOnly, selected, onSelect }: {
@@ -95,6 +92,7 @@ export default function Globe({ regions, activeOnly, selected, onSelect }: {
   const [zoom,setZoom] = useState(0);
   const [hover,setHover] = useState<string>();
   const country = regions.find(region => region.country === hover);
+  const live = regions.filter(region => region.active !== null).length>=2;
   const controls = useRef({ regions, activeOnly, selected, onSelect, paused, zoom });
   const motion = useRef({ lon: 13, lat: 14, holdUntil: 0 });
   useEffect(() => { controls.current = { regions,activeOnly,selected,onSelect,paused,zoom }; },[regions,activeOnly,selected,onSelect,paused,zoom]);
@@ -107,18 +105,25 @@ export default function Globe({ regions, activeOnly, selected, onSelect }: {
     const target = element;
     let disposed = false;
     let frame = 0;
-    let surface: Awaited<ReturnType<typeof createGlobeSurface>> | undefined;
+    let surface: Surface | undefined;
     let hoverPoint: Coordinate | undefined;
     let hoveredCode: string | undefined;
     let drag: { x: number; y: number; moved: boolean } | undefined;
     const media = matchMedia("(prefers-reduced-motion: reduce)");
     const camera = motion.current;
     let previous = 0;
-    let activeKey = "";
+    let activeKey: string | undefined;
+    let sharpness = 1;
+    let slow = 0;
     let previousView = "";
     let selectedCode: string | undefined;
     let activeCountries = new Set<string>();
-    let arcs: Vector[][] = [];
+    let places: string[] = [];
+    let connections: Connection[] = [];
+    const arcs = new Map<string,Vector[]>();
+    // Only runs while the globe moves, so pausing holds every arrow where it is.
+    let clock = 0;
+    let level = zoomLevels[controls.current.zoom];
 
     function move(dx: number, dy: number) {
       camera.lon -= dx;
@@ -178,12 +183,16 @@ export default function Globe({ regions, activeOnly, selected, onSelect }: {
     function draw(time: number, data: Geography) {
       if (disposed) return;
       frame = requestAnimationFrame(next => draw(next,data));
-      if (document.hidden || time-previous<32) return;
+      if (document.hidden) return;
       const elapsed = previous ? Math.min(time-previous,50) : 0;
       previous = time;
       const settings = controls.current;
       const still = media.matches || settings.paused;
+      if (!still) clock += elapsed/1000;
       if (!still && !drag && time>camera.holdUntil) camera.lon += elapsed*.0045;
+      const wanted = zoomLevels[settings.zoom];
+      level = still || Math.abs(wanted-level)<.002 ? wanted : level+(wanted-level)*Math.min(1,elapsed/130);
+      if (wanted>1.3) void surface?.sharpen().then(sharper => { if (sharper) previousView = ""; });
       if (selectedCode !== settings.selected) {
         selectedCode = settings.selected;
         const center = selectedCode && data.centers[selectedCode];
@@ -196,21 +205,25 @@ export default function Globe({ regions, activeOnly, selected, onSelect }: {
       if (key !== activeKey) {
         activeKey = key;
         activeCountries = new Set(key ? key.split(",") : []);
-        const points = key.split(",").flatMap(code => data.centers[code] ? [vector(data.centers[code])] : []);
-        arcs = points.slice(1,7).map(point => connection(points[0],point));
+        const real = [...activeCountries].filter(code => data.centers[code]);
+        places = real.length>=2 ? real.slice(0,16) : showcase;
+        connections = [];
       }
       const width = target.clientWidth;
       if (!width) return;
-      const view = [camera.lon,camera.lat,activeKey,selectedCode,width,still,settings.zoom,settings.activeOnly].join("|");
+      const view = [camera.lon,camera.lat,activeKey,selectedCode,width,still,level,settings.activeOnly,flagImages.size,[...flagImages.values()].filter(image => image.complete).length,document.documentElement.dataset.theme].join("|");
       if (still && view === previousView) return;
       previousView = view;
-      const scale = Math.min(devicePixelRatio || 1,2);
+      // Devices that cannot keep up get fewer pixels rather than a stutter.
+      slow = elapsed>34 ? slow+1 : Math.max(0,slow-1);
+      if (slow>20 && sharpness>.5) { sharpness -= .25; slow = 0; }
+      const scale = Math.min(devicePixelRatio || 1,2)*sharpness;
       const pixels = Math.round(width*scale);
       if (target.width !== pixels || target.height !== pixels) { target.width=pixels; target.height=pixels; }
       context.setTransform(pixels/width,0,0,pixels/width,0,0);
       context.clearRect(0,0,width,width);
-      const zoomScale = zoomLevels[settings.zoom];
-      const center = width/2, radius = width*.424*zoomScale;
+      const zoomScale = level;
+      const center = width/2, radius = width*globeRadius*zoomScale;
       const lon = camera.lon*rad, lat = camera.lat*rad;
       const a = Math.cos(lon), b = Math.sin(lon), c = Math.cos(lat), d = Math.sin(lat);
       function project([x,y,z]: Vector) {
@@ -218,37 +231,90 @@ export default function Globe({ regions, activeOnly, selected, onSelect }: {
         const depth = d*y+c*rotated;
         return { x:center+radius*(a*x-b*z), y:center-radius*(c*y-d*rotated), front:depth>0, depth };
       }
-      function path(line: Vector[]) {
-        let visible = false;
-        for (const point of line) {
-          const p=project(point);
-          if (p.front) {
-            if (visible) context.lineTo(p.x,p.y);
-            else context.moveTo(p.x,p.y);
+      // A raised point stays in view past the horizon until the Earth itself covers it.
+      const seen = (point: ReturnType<typeof project>) => point.depth>0 || Math.hypot(point.x-center,point.y-center)>radius;
+      if (surface) context.drawImage(surface.draw(pixels,{ longitude:lon,latitude:lat,zoom:zoomScale,activeOnly:settings.activeOnly,selected:selectedCode,active:activeCountries }),0,0,width,width);
+
+      const real = activeCountries.size>=2;
+      const shown = settings.activeOnly && !real ? [] : places;
+      const at = (code: string) => project(vector(data.centers[code]));
+      connections = advance(connections,clock,shown,code => at(code).depth);
+      const size = Math.max(.85,Math.min(1.25,width/340));
+      const yellow = "#ffd94a", outline = "rgba(23,23,23,.5)";
+      context.lineCap = context.lineJoin = "round";
+      for (const connection of connections) {
+        const name = connection.from+connection.to;
+        if (!arcs.has(name)) arcs.set(name,arc(vector(data.centers[connection.from]),vector(data.centers[connection.to])));
+        const line = arcs.get(name)!;
+        const now = media.matches ? { dot:1,reach:1,ripple:null,fade:1 } : stage(connection,clock);
+        const from = at(connection.from), to = at(connection.to);
+        context.globalAlpha = now.fade;
+        if (from.front) {
+          context.beginPath(); context.arc(from.x,from.y,3*size*now.dot,0,2*Math.PI);
+          context.fillStyle = yellow; context.fill(); context.strokeStyle = outline; context.lineWidth = .8; context.stroke();
+        }
+        if (now.reach>0 && line.length) {
+          const end = now.reach*(line.length-1), whole = Math.floor(end);
+          const points = line.slice(0,whole+1);
+          if (whole<line.length-1) points.push(line[whole].map((value,axis) => value+(line[whole+1][axis]-value)*(end-whole)) as Vector);
+          const flat = points.map(project);
+          const route = () => {
+            context.beginPath();
+            flat.forEach((point,index) => { if (seen(point)) { if (index && seen(flat[index-1])) context.lineTo(point.x,point.y); else context.moveTo(point.x,point.y); } });
+            context.stroke();
+          };
+          context.strokeStyle = outline; context.lineWidth = 2.5*size; route();
+          context.strokeStyle = yellow; context.lineWidth = 1.35*size; route();
+          const tip = flat.at(-1)!, before = flat.at(-3) ?? flat[0];
+          if (seen(tip) && now.reach>.03) {
+            context.save();
+            context.translate(tip.x,tip.y);
+            context.rotate(Math.atan2(tip.y-before.y,tip.x-before.x));
+            context.beginPath(); context.moveTo(1.5*size,0); context.lineTo(-6*size,-3.1*size); context.lineTo(-4.4*size,0); context.lineTo(-6*size,3.1*size); context.closePath();
+            context.strokeStyle = outline; context.lineWidth = .9; context.stroke(); context.fillStyle = yellow; context.fill();
+            context.restore();
           }
-          visible=p.front;
         }
+        if (now.ripple !== null && to.front) {
+          for (const delay of [0,.3]) {
+            const spread = (now.ripple-delay)/(1-delay);
+            if (spread<=0) continue;
+            context.globalAlpha = now.fade*.75*(1-spread);
+            context.beginPath(); context.ellipse(to.x,to.y,(3+13*spread)*size,(3+13*spread)*size*Math.max(.35,to.depth),Math.atan2(to.y-center,to.x-center)+Math.PI/2,0,2*Math.PI);
+            context.strokeStyle = yellow; context.lineWidth = 1.1; context.stroke();
+          }
+        }
+        context.globalAlpha = 1;
       }
-      surface?.draw(context,width,{
-        longitude:lon,latitude:lat,zoom:zoomScale,time,still,
-        activeOnly:settings.activeOnly,selected:selectedCode,active:activeCountries,
-      });
-      context.beginPath(); context.arc(center,center,radius,0,2*Math.PI);
-      context.strokeStyle="rgba(240,237,218,.28)"; context.lineWidth=.8; context.stroke();
-      context.beginPath(); grid.forEach(path); context.strokeStyle="rgba(237,233,213,.075)"; context.lineWidth=.6; context.stroke();
-      context.lineWidth=1;
-      for (const [index,arc] of arcs.entries()) {
-        context.beginPath(); path(arc); context.strokeStyle="rgba(255,223,89,.23)"; context.stroke();
-        if (!still && arc.length) {
-          const step=Math.floor(time/55+index*13)%arc.length;
-          context.beginPath(); path(arc.slice(step,step+7)); context.strokeStyle="#ffdf59"; context.stroke();
-        }
+
+      const ends = new Set(connections.flatMap(item => [item.from,item.to]));
+      const pins = [...new Set([...shown,...(selectedCode && data.centers[selectedCode] ? [selectedCode] : [])])]
+        .map(code => ({ code,...at(code) })).filter(pin => pin.depth>.12).sort((one,two) => one.y-two.y);
+      const placed: typeof pins = [];
+      for (const pin of [...pins].sort((one,two) => Number(two.code === selectedCode)-Number(one.code === selectedCode) || Number(ends.has(two.code))-Number(ends.has(one.code)))) {
+        if (placed.every(other => Math.abs(other.x-pin.x)>21*size || Math.abs(other.y-pin.y)>15*size)) placed.push(pin);
+      }
+      for (const pin of placed.sort((one,two) => one.y-two.y)) {
+        const image = flagImage(pin.code);
+        if (!image) continue;
+        const [w,h,stem] = [18*size,12*size,8*size];
+        const left = pin.x-w/2, top = pin.y-stem-h;
+        context.globalAlpha = Math.min(1,(pin.depth-.12)*5);
+        context.strokeStyle = "#fffdf4"; context.lineWidth = 1.4;
+        context.beginPath(); context.moveTo(pin.x,pin.y); context.lineTo(pin.x,pin.y-stem); context.stroke();
+        context.save();
+        context.beginPath(); context.roundRect(left,top,w,h,2); context.clip();
+        const fill = Math.max(w/image.naturalWidth,h/image.naturalHeight);
+        context.drawImage(image,left+(w-image.naturalWidth*fill)/2,top+(h-image.naturalHeight*fill)/2,image.naturalWidth*fill,image.naturalHeight*fill);
+        context.restore();
+        context.beginPath(); context.roundRect(left,top,w,h,2); context.lineWidth = 1.2; context.strokeStyle = pin.code === selectedCode ? yellow : "#fffdf4"; context.stroke();
+        context.globalAlpha = 1;
       }
       updateHover();
     }
 
     void Promise.all([geography(),createGlobeSurface()]).then(([data,renderer]) => {
-      if (disposed) return;
+      if (disposed) { renderer.dispose(); return; }
       surface = renderer;
       frame=requestAnimationFrame(time=>draw(time,data));
       setReady(true);
@@ -262,6 +328,7 @@ export default function Globe({ regions, activeOnly, selected, onSelect }: {
     return () => {
       disposed=true;
       cancelAnimationFrame(frame);
+      surface?.dispose();
       target.removeEventListener("pointerdown",down);
       target.removeEventListener("pointermove",pointerMove);
       target.removeEventListener("pointerup",up);
@@ -274,11 +341,12 @@ export default function Globe({ regions, activeOnly, selected, onSelect }: {
   return <div className="geographic-globe">
     {!ready && <Image src="/world/globe-textured-static.png" width={440} height={440} alt="Static simplified view of Earth" />}
     <canvas ref={canvas} hidden={!ready} tabIndex={ready ? 0 : -1} aria-label={t("Interactive Earth. Drag or use arrow keys to rotate. Select a country on the map or use the activity table.")} />
-    {ready && <button type="button" className="globe-motion" aria-pressed={paused} onClick={() => setPaused(!paused)}>{paused ? "Resume motion" : "Pause motion"}</button>}
+    {ready && <button type="button" className="globe-motion" aria-pressed={paused} onClick={() => setPaused(!paused)}>{t(paused ? "Resume motion" : "Pause motion")}</button>}
     {ready && <div className="globe-zoom" aria-label={t("Globe zoom")}>
       <button type="button" onClick={() => setZoom(level => level-1)} disabled={zoom === 0} aria-label={t("Zoom out")}>−</button>
       <button type="button" onClick={() => setZoom(level => level+1)} disabled={zoom === zoomLevels.length-1} aria-label={t("Zoom in")}>+</button>
     </div>}
+    {ready && <p className="globe-legend">{t(live ? "Live · Linking countries active now" : "Decorative animation · Not live activity")}</p>}
     {hover && <div className="flag-preview" role="tooltip">
       <strong>{countryName(hover,language)}</strong>
       <span>{countryStats(country,t,language)}</span>

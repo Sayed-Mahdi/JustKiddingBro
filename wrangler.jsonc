@@ -1,0 +1,24 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "justkiddingbro",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  // The app is static files, which are free and unlimited. Only these two paths run the Worker.
+  "assets": { "directory": "out", "binding": "ASSETS", "run_worker_first": ["/api/*", "/p/*"], "not_found_handling": "404-page" },
+  "d1_databases": [{
+    "binding": "DB",
+    "database_name": "justkiddingbro",
+    "database_id": "f93aa558-9db3-45e7-a426-35e58810b2be",
+    "migrations_dir": "migrations"
+  }],
+  "ai": { "binding": "AI" },
+  // Deploying attaches the domain and creates its DNS records. www redirects to the main address.
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "justkiddingbro.com", "custom_domain": true }, { "pattern": "www.justkiddingbro.com", "custom_domain": true }],
+  "triggers": { "crons": ["17 3 * * *"] },
+  "observability": { "enabled": true },
+  // Secrets (APP_SECRET, TURNSTILE_SECRET_KEY, STAFF_KEY, STAFF_TOTP_SECRET) are set with `wrangler secret put`. See docs/CLOUDFLARE_SETUP.md.
+  "vars": { "NOBIO_PUBLIC_URL": "https://justkiddingbro.com", "TURNSTILE_SITE_KEY": "" }
+}

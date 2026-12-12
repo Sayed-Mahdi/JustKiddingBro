@@ -32,8 +32,7 @@ function fixtures(path: unknown) {
 test("a batch shares provider work, persists results and arrives inside later feed responses",async ({request},info)=>{
   await request.get("/api/nobio");
   const data=fixtures(info.config.metadata.database);
-  const samples=[["hi","मेरी घड़ी भी सोमवार को काम नहीं करती।"],["de","Mein Kalender nimmt sich heute frei."],["tr","Çalar saatim bugün izin aldı."],
-    ["fr","Mon réveil a posé un jour de congé."],["ja","目覚まし時計は今日は休みです。"],["ar","أخذ منبهي إجازة اليوم."],["es","Mi despertador se tomó el día libre."]];
+  const samples=[["hi","मेरी घड़ी भी सोमवार को काम नहीं करती।"],["de","Mein Kalender nimmt sich heute frei."],["tr","Çalar saatim bugün izin aldı."],["ja","目覚まし時計は今日は休みです。"]];
   try {
     const items=samples.map(([language,text])=>({kind:"post",id:data.post("fixture measured "+text,language)}));
     const options={headers,data:{target:"en",items}};
@@ -167,9 +166,12 @@ test("the fallback takes over while Workers AI is out of its free allocation",as
   };
   try {
     const { translateBatch }=await import("../lib/server-translation");
+    const { setDatabase }=await import("../lib/database");
+    const { openDatabase }=await import("../lib/dev-database");
+    setDatabase(openDatabase());
     const available=[{engine:"cloudflare" as const,endpoint:"https://api.cloudflare.com/x",secret:"a"},{engine:"azure" as const,endpoint:"https://api.cognitive.microsofttranslator.com/translate",secret:"b"}];
     const ids=["Der Roboter hat wahrscheinlich die bessere Ausrede.","Der Roboter hat bestimmt eine bessere Ausrede."].map(body=>data.post(body,"de"));
-    const ask=(id:string)=>translateBatch(false,available,[{kind:"post",id}],"en",randomUUID());
+    const ask=(id:string)=>translateBatch(available,[{kind:"post",id}],"en",randomUUID());
     expect((await ask(ids[0]))[0]).toMatchObject({state:"failed"});
     expect((await ask(ids[1]))[0]).toMatchObject({state:"done",value:"The robot probably has the better excuse."});
     expect(hosts).toEqual(["api.cloudflare.com","api.cognitive.microsofttranslator.com"]);
@@ -333,6 +335,7 @@ test("server translation appears automatically on the feed and Pulse using the s
     expect((await cached.json()).items[0]).toMatchObject({state:"done",value:translated});
   } finally {
     database.prepare("DELETE FROM likes WHERE post=?").run(id);
+    database.prepare("DELETE FROM pulse_entries WHERE post=?").run(id);
     database.prepare("DELETE FROM posts WHERE id=?").run(id);
     const removeSession=database.prepare("DELETE FROM sessions WHERE id=?");
     for (const account of [owner,...readers]) removeSession.run(account);
